@@ -222,10 +222,25 @@
 
   <script defer src="script.js?v=5.0.0"></script>
   <script>
-    function handleDeleteSubmit(e) {
+    async function handleDeleteSubmit(e) {
       e.preventDefault();
-      document.getElementById('deleteRequestForm').style.display = 'none';
-      document.getElementById('deleteSuccessMsg').style.display = 'block';
+      const form = document.getElementById('deleteRequestForm');
+      const btn = form.querySelector('button[type="submit"]');
+      const email = document.getElementById('userEmail').value.trim();
+      const reason = document.getElementById('reason').value.trim();
+      if (!email) return;
+      const orig = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Submitting Request...'; }
+      try {
+        const res = await fetch('/api/delete-request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, reason }) });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Could not submit request.');
+        form.style.display = 'none';
+        document.getElementById('deleteSuccessMsg').style.display = 'block';
+      } catch (err) {
+        alert(err.message || 'Submission failed. Please try again.');
+        if (btn) { btn.disabled = false; btn.textContent = orig; }
+      }
     }
   </script>
 </body>

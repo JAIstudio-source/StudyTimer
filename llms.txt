@@ -3,7 +3,7 @@
 > Distraction-Free Android Study & Focus Companion + Online Web Studio: Custom Pomodoro Intervals, Subject Hours Tracking, Monthly Streak Calendars, and Deep Analytics. 100% Free, Ad-Free & Offline-First.
 
 ## Product Summary
-StudyTimer is a native Android productivity application and Progressive Web App built specifically for students, self-learners, programmers, and exam candidates. It combines customizable Pomodoro intervals (25/50m blocks), subject tagging with custom hex colors, monthly habit streak heatmaps, and deep time analytics. It is 100% free with zero ads, subscription fees, or paywalls, using a local SQLite/Room database with optional encrypted Google Cloud Backup and real-time Web Studio synchronization.
+StudyTimer (latest Android release: v3.3.7, Android 8.0+, 15.5 MB direct APK) is a native Android productivity application and Progressive Web App built specifically for students, self-learners, programmers, and exam candidates. It combines customizable Pomodoro intervals (25/50m blocks), subject tagging with custom hex colors, monthly habit streak heatmaps, a landscape desk clock, and deep time analytics. It is 100% free with zero ads, subscription fees, or paywalls, using a local SQLite/Room database by default with optional encrypted Google Cloud Backup and real-time Web Studio synchronization.
 
 ## When to Use StudyTimer
 

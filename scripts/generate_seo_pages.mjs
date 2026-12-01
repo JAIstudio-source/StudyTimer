@@ -16,6 +16,16 @@ const SEO_PAGES = [
     breadcrumbName: 'Pomodoro Timer',
     guideTitle: 'About StudyTimer Online Pomodoro Timer',
     guideIntro: 'StudyTimer opens directly in Pomodoro mode with customizable 25/5 and 50/10 focus intervals, automatic break transitions, ambient soundscapes, and optional Google Cloud Sync with the Android app.',
+    guideSections: [
+      {
+        heading: 'How the 25/5 & 50/10 Pomodoro Method Works',
+        body: 'Start a 25-minute focus sprint followed by a 5-minute break, or switch to 50/10 deep-work blocks in Timer Settings. Every completed session logs automatically to your daily study total, streak calendar, and subject breakdown—with zero ads or pop-ups.'
+      },
+      {
+        heading: 'Built for Distraction-Free Browser & Android Study',
+        body: 'Pair your Pomodoro timer with built-in lofi beats, rain ambience, or custom YouTube streams, and switch to Landscape Desk Clock mode for full-screen focus. Sign in with Google anytime to sync progress between Web and the StudyTimer Android app.'
+      }
+    ],
     faqs: [
       {
         q: 'Can I customize the Pomodoro focus and break lengths?',
@@ -24,6 +34,10 @@ const SEO_PAGES = [
       {
         q: 'Does my Pomodoro progress sync to Android?',
         a: 'Yes. Sign in with your Google account in the sidebar to sync your study sessions, streaks, and subjects between StudyTimer Web and the Android app.'
+      },
+      {
+        q: 'Does this online Pomodoro timer work offline?',
+        a: 'Yes. StudyTimer caches its Web Studio locally via a Service Worker so your Pomodoro timer continues working even if your internet drops.'
       }
     ],
     preset: {
@@ -40,6 +54,16 @@ const SEO_PAGES = [
     breadcrumbName: 'Study Stopwatch',
     guideTitle: 'About StudyTimer Online Study Stopwatch',
     guideIntro: 'StudyTimer Stopwatch lets you count up your uninterrupted study sessions without rigid countdown alarms—ideal for mock tests, problem solving, coding, and long reading blocks.',
+    guideSections: [
+      {
+        heading: 'Why Track Study Hours with a Count-Up Stopwatch?',
+        body: 'When you are deep in a 3-hour practice paper, coding project, or textbook chapter, a rigid countdown alarm can break your flow. Stopwatch mode lets you study as long as you stay focused and log the exact elapsed minutes to your daily goal.'
+      },
+      {
+        heading: 'Automatic Subject Breakdown & Daily Streaks',
+        body: 'Tag any stopwatch session with a custom subject, review your weekly bar charts and pie graphs in Overview & Stats, and keep your monthly consistency calendar green without manual spreadsheets.'
+      }
+    ],
     faqs: [
       {
         q: 'When should I use a study stopwatch instead of Pomodoro?',
@@ -48,6 +72,10 @@ const SEO_PAGES = [
       {
         q: 'Are stopwatch sessions saved to my daily study total?',
         a: 'Yes. Every finished stopwatch session is logged to your daily focus total, streak calendar, and subject breakdown.'
+      },
+      {
+        q: 'Can I pause and resume a stopwatch session?',
+        a: 'Yes. You can pause anytime and either resume or save your completed focus block directly to your study history.'
       }
     ],
     preset: {
@@ -64,6 +92,16 @@ const SEO_PAGES = [
     breadcrumbName: 'NEET Study Timer',
     guideTitle: 'NEET Preparation Timer & Subject Breakdown',
     guideIntro: 'Pre-configured for NEET aspirants with Physics, Chemistry, Biology (Botany), Biology (Zoology), and Mock Tests & PYQs. Track how many hours you invest in each NCERT subject every week.',
+    guideSections: [
+      {
+        heading: 'Balance NCERT Biology, Physics & Chemistry Hours',
+        body: 'NEET UG success depends on consistent daily hours across all three subjects—not just your favorite one. Select Physics, Chemistry, Botany, or Zoology before starting your timer to spot weak-subject gaps in your weekly pie chart.'
+      },
+      {
+        heading: 'Log 3-Hour Mock Tests & PYQ Practice Ad-Free',
+        body: 'Switch between 50/10 Pomodoro blocks for NCERT revision and Stopwatch or 180-minute custom blocks for full-length NTA mock tests, with zero banner ads or paywalls.'
+      }
+    ],
     faqs: [
       {
         q: 'What happens if I sign in with Google on the NEET timer?',
@@ -72,6 +110,10 @@ const SEO_PAGES = [
       {
         q: 'Can I track 3-hour NEET mock tests?',
         a: 'Yes. Switch to Stopwatch mode or set a custom 180-minute Pomodoro block under Mock Tests & PYQs to log full-length NEET practice exams.'
+      },
+      {
+        q: 'Can I sync my NEET study hours with the Android app?',
+        a: 'Yes. Sign in with Google on Web and in the StudyTimer Android app to keep your daily targets, streaks, and subject analytics in sync.'
       }
     ],
     preset: {
@@ -95,6 +137,16 @@ const SEO_PAGES = [
     breadcrumbName: 'JEE Study Timer',
     guideTitle: 'JEE Main & Advanced Study Timer',
     guideIntro: 'Pre-loaded with Physics, Chemistry, Mathematics, and Mock Tests & PYQs so JEE aspirants can balance PCM problem-solving hours and review weekly subject charts.',
+    guideSections: [
+      {
+        heading: 'Track PCM Problem-Solving & Mock Test Hours',
+        body: 'Use 50/10 Pomodoro intervals for heavy Physics and Mathematics problem sets, or switch to Stopwatch mode for 3-hour JEE Main and JEE Advanced mock papers. Every session updates your subject breakdown automatically.'
+      },
+      {
+        heading: 'Stay Consistent with Daily Goals & Peer Leaderboard',
+        body: 'Set a daily study hour target (such as 8 or 10 hours), build an unbroken monthly streak calendar, and optionally join the global student leaderboard to stay accountable.'
+      }
+    ],
     faqs: [
       {
         q: 'Can I track Physics, Chemistry, and Maths hours separately?',
@@ -103,6 +155,10 @@ const SEO_PAGES = [
       {
         q: 'Does it keep my saved subjects if I sign in?',
         a: 'Yes. Signing in with Google syncs your personal subjects and history from your StudyTimer Android or Web account.'
+      },
+      {
+        q: 'Is StudyTimer free for JEE students?',
+        a: 'Yes. All timers, subject analytics, streak calendars, and ambient study sounds are 100% free with zero ads.'
       }
     ],
     preset: {
@@ -125,6 +181,16 @@ const SEO_PAGES = [
     breadcrumbName: 'UPSC Study Timer',
     guideTitle: 'UPSC CSE Study & Answer Writing Tracker',
     guideIntro: 'Built for Civil Services preparation with General Studies, Optional Subject, Current Affairs, CSAT, and Answer Writing presets—helping you maintain consistent daily study streaks.',
+    guideSections: [
+      {
+        heading: 'Separate Prelims, Mains & Answer Writing Hours',
+        body: 'Long UPSC preparation cycles require steady balance across GS Papers, Optional subject depth, daily newspaper/current affairs, CSAT practice, and timed Mains answer writing. Tag each block to see where your week actually goes.'
+      },
+      {
+        heading: 'Offline-First & Zero Distractions',
+        body: 'Study in libraries or low-connectivity rooms without interruptions. StudyTimer runs offline in your browser and on Android 8.0+ with optional encrypted Google cloud backup.'
+      }
+    ],
     faqs: [
       {
         q: 'Can I customize or add GS Paper I–IV subjects?',
@@ -133,6 +199,10 @@ const SEO_PAGES = [
       {
         q: 'Is StudyTimer completely free and ad-free for long sessions?',
         a: 'Yes. StudyTimer has zero ads, no paywalls, and works offline-first so nothing interrupts your study blocks.'
+      },
+      {
+        q: 'Can I use it for timed Mains answer writing practice?',
+        a: 'Yes. Set a custom Pomodoro duration (e.g. 7, 10, or 60 minutes) or use Stopwatch mode under the Answer Writing subject.'
       }
     ],
     preset: {
@@ -261,17 +331,23 @@ for (const page of SEO_PAGES) {
     `<h1 class="sr-only">${page.h1}</h1>`
   );
 
-  // Inject compact collapsible SEO guide & FAQ in footer
+  // Inject expanded visible SEO guide & FAQ in footer (open by default for crawlability)
+  const sectionsHtml = (page.guideSections || [])
+    .map(s => `<h3>${escapeHtml(s.heading)}</h3><p>${escapeHtml(s.body)}</p>`)
+    .join('');
   const faqHtml = page.faqs
     .map(f => `<h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p>`)
     .join('');
+  const presetLinksHtml = `<p style="margin-top:10px;opacity:0.85;">Explore presets: <a href="/pomodoro-timer">Pomodoro Timer</a> · <a href="/stopwatch">Study Stopwatch</a> · <a href="/neet-study-timer">NEET Timer</a> · <a href="/jee-study-timer">JEE Timer</a> · <a href="/upsc-study-timer">UPSC Timer</a> · <a href="/">Android App</a></p>`;
   const guideHtml = `        </div>
         <details class="seo-preset-guide">
           <summary>${escapeHtml(page.guideTitle)} &amp; FAQ</summary>
           <div class="seo-preset-guide-body">
             <h2>${escapeHtml(page.guideTitle)}</h2>
             <p>${escapeHtml(page.guideIntro)}</p>
+            ${sectionsHtml}
             ${faqHtml}
+            ${presetLinksHtml}
           </div>
         </details>
       </footer>`;

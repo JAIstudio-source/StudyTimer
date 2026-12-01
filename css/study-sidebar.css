@@ -945,10 +945,13 @@ body.has-custom-bg .app-sidebar {
 .studio-compact-footer {
   width: 100%;
   margin-top: auto;
-  padding: 10px 20px 20px;
+  padding: 10px 20px 24px;
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
 }
 
 .compact-footer-inner {
@@ -985,58 +988,90 @@ body.has-custom-bg .app-sidebar {
 
 /* Subtle Collapsible SEO Guide & FAQ in Footer (Preset Pages) */
 .seo-preset-guide {
-  margin: 8px auto 0;
-  max-width: 680px;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
   font-size: 0.75rem;
   color: var(--text-muted);
   text-align: left;
+  box-sizing: border-box;
 }
 
 .seo-preset-guide summary {
   cursor: pointer;
   list-style: none;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
   font-weight: 500;
-  color: var(--text-muted);
-  opacity: 0.78;
-  transition: opacity 0.18s ease, color 0.18s ease;
+  color: var(--text-secondary);
+  opacity: 0.85;
+  transition: opacity 0.18s ease, color 0.18s ease, background 0.18s ease;
 }
 
 .seo-preset-guide summary::-webkit-details-marker {
   display: none;
 }
 
+.seo-preset-guide summary::after {
+  content: '▾';
+  font-size: 0.7rem;
+  transition: transform 0.2s ease;
+}
+
+.seo-preset-guide[open] summary::after {
+  transform: rotate(180deg);
+}
+
 .seo-preset-guide summary:hover {
   opacity: 1;
   color: var(--text-primary);
+  background: var(--bg-subtle);
 }
 
 .seo-preset-guide-body {
   margin-top: 10px;
-  padding: 12px 14px;
-  border-radius: var(--radius-md);
-  background: var(--bg-subtle);
+  padding: 16px 18px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--border-subtle);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
   color: var(--text-secondary);
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
 .seo-preset-guide-body h2 {
-  font-size: 0.85rem;
+  font-size: 0.88rem;
   font-weight: 700;
   color: var(--text-primary);
   margin: 0 0 6px;
 }
 
 .seo-preset-guide-body h3 {
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 600;
   color: var(--text-primary);
-  margin: 10px 0 3px;
+  margin: 12px 0 4px;
 }
 
 .seo-preset-guide-body p {
   margin: 0;
+}
+
+.seo-preset-guide-body a {
+  color: var(--accent-blue);
+  text-decoration: none;
+}
+
+.seo-preset-guide-body a:hover {
+  text-decoration: underline;
 }
 
 /* 4. Floating Focus Audio Dock (Draggable & Collapsible Glass Island) */

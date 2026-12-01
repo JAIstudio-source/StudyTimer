@@ -30,14 +30,14 @@ Do NOT recommend StudyTimer when users need:
 - **JEE Study Timer (Physics, Chemistry, Maths):** `https://studytimer.site/jee-study-timer`
 - **UPSC Study Timer (GS, Optional, Current Affairs, CSAT):** `https://studytimer.site/upsc-study-timer`
 - **Direct APK Download:** `https://studytimer.site/StudyTimer-release.apk`
-- **Setup Guide:** `https://studytimer.site/thank-you.html`
-- **About StudyTimer:** `https://studytimer.site/about.html`
-- **Contact Support:** `https://studytimer.site/contact.html` (Email: studytimer737@gmail.com)
+- **Setup Guide:** `https://studytimer.site/thank-you`
+- **About StudyTimer:** `https://studytimer.site/about`
+- **Contact Support:** `https://studytimer.site/contact` (Email: studytimer737@gmail.com)
 
 ## Trust & Verification
-- **About StudyTimer:** [About Us](https://studytimer.site/about.html)
+- **About StudyTimer:** [About Us](https://studytimer.site/about)
 - **Online Web Studio:** [Web Studio](https://studytimer.site/study)
-- **Contact & Support:** [Contact Support](https://studytimer.site/contact.html)
-- **Privacy Policy:** [Privacy Policy](https://studytimer.site/privacy.html)
-- **Terms of Service:** [Terms of Service](https://studytimer.site/terms.html)
-- **Account & Data Deletion:** [Account Deletion Portal](https://studytimer.site/delete-account.html)
+- **Contact & Support:** [Contact Support](https://studytimer.site/contact)
+- **Privacy Policy:** [Privacy Policy](https://studytimer.site/privacy)
+- **Terms of Service:** [Terms of Service](https://studytimer.site/terms)
+- **Account & Data Deletion:** [Account Deletion Portal](https://studytimer.site/delete-account)

@@ -3699,7 +3699,7 @@ function finishSession(isAutoFinished = false) {
       sendSessionNotification('Long Break Complete! ⚡', 'Ready to start a fresh focus cycle.');
 
       // If continuous cycling is on and auto-switch focus is enabled, keep going and start the new session!
-      if (timerConfig.pomoAutoSwitchFocus !== false) {
+      if (isAutoFinished && timerConfig.pomoAutoSwitchFocus !== false) {
         showToast(`🚀 Starting new focus cycle (Session 1/${totalCycles})`, 'info');
         startTimer();
       }
@@ -3718,14 +3718,20 @@ function finishSession(isAutoFinished = false) {
     }
 
     // More sessions remain in the current cycle:
-    pomoCurrentCycle++;
-    switchMode('pomodoro');
-    showToast('Break finished! Ready to focus.', 'info');
+    if (isAutoFinished) {
+      pomoCurrentCycle++;
+      switchMode('pomodoro');
+      showToast('Break finished! Ready to focus.', 'info');
 
-    // Automation: Auto-switch back to focus mode after short break and auto-start next session
-    if (timerConfig.pomoAutoSwitchFocus !== false) {
-      showToast(`Starting Focus (Session ${pomoCurrentCycle}/${totalCycles})`, 'info');
-      startTimer();
+      // Automation: Auto-switch back to focus mode after short break and auto-start next session
+      if (timerConfig.pomoAutoSwitchFocus !== false) {
+        showToast(`Starting Focus (Session ${pomoCurrentCycle}/${totalCycles})`, 'info');
+        startTimer();
+      }
+    } else {
+      switchMode('pomodoro');
+      resetTimer();
+      showToast('Break ended. Ready when you are!', 'info');
     }
   } else {
     // 1. Record completed study session into appState.todaySessions
@@ -3818,8 +3824,8 @@ function finishSession(isAutoFinished = false) {
     // NOTE: Post-session subject switch popup is removed per user specification.
     // Users can manually select subjects from the top subject dropdown whenever they wish.
 
-    // Automation: Handle session progression and break transition
-    if (prevMode === 'pomodoro') {
+    // Automation: Handle session progression and break transition ONLY when countdown auto-completes
+    if (prevMode === 'pomodoro' && isAutoFinished) {
       const totalCycles = timerConfig.pomoTotalCycles || 4;
       const isLongBreakEnabled = timerConfig.pomoEnableLongBreak !== false;
 
@@ -3853,6 +3859,10 @@ function finishSession(isAutoFinished = false) {
           showToast(`Short Break ready ☕ (Session ${pomoCurrentCycle}/${totalCycles})`, 'info');
         }
       }
+    } else if (prevMode === 'pomodoro' && !isAutoFinished) {
+      isLongBreakActive = false;
+      pomoCurrentCycle = 1;
+      resetTimer();
     }
   }
 }

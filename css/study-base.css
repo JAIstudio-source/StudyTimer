@@ -1097,23 +1097,24 @@ html, body {
 
 .timer-track {
   fill: none;
-  stroke: var(--bg-subtle);
-  stroke-width: 12;
+  stroke: rgba(15, 23, 42, 0.16);
+  stroke-width: 8;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.14));
 }
 
 [data-theme="dark"] .timer-track {
-  stroke: rgba(255, 255, 255, 0.06);
+  stroke: rgba(255, 255, 255, 0.16);
 }
 
 .timer-indicator {
   fill: none;
   stroke: var(--accent-blue);
-  stroke-width: 12;
+  stroke-width: 8;
   stroke-linecap: round;
   stroke-dasharray: 867.08; /* 2 * PI * 138 */
   stroke-dashoffset: 0;
   transition: stroke-dashoffset 0.3s ease, stroke 0.3s ease;
-  filter: drop-shadow(0 0 8px rgba(59, 130, 246, 0.35));
+  filter: drop-shadow(0 0 4px rgba(59, 130, 246, 0.32));
 }
 
 .timer-center-content {
@@ -1126,8 +1127,8 @@ html, body {
   align-items: center;
   justify-content: center;
   text-align: center;
-  width: 86%;
-  height: 86%;
+  width: 83%;
+  height: 83%;
   padding: 6px 8px;
   box-sizing: border-box;
   border-radius: 50%;
@@ -2018,15 +2019,16 @@ body.bg-tone-light .btn-timer-primary:hover {
 html[data-bg-tone="light"] body .btn-timer-primary.running,
 body[data-bg-tone="light"] .btn-timer-primary.running,
 body.bg-tone-light .btn-timer-primary.running {
-  background: rgba(234, 88, 12, 0.16) !important;
-  border-color: rgba(234, 88, 12, 0.45) !important;
-  color: #c2410c !important;
+  background: rgba(15, 23, 42, 0.14) !important;
+  border-color: rgba(15, 23, 42, 0.28) !important;
+  color: #0f172a !important;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.1), inset 0 1px 1px rgba(255, 255, 255, 0.75) !important;
 }
 
 html[data-bg-tone="light"] body .btn-timer-primary.running svg.btn-ctrl-icon,
 body[data-bg-tone="light"] .btn-timer-primary.running svg.btn-ctrl-icon,
 body.bg-tone-light .btn-timer-primary.running svg.btn-ctrl-icon {
-  fill: #c2410c !important;
+  fill: #0f172a !important;
 }
 
 html[data-bg-tone="dark"] body .btn-timer-primary,

@@ -854,12 +854,12 @@ body.has-custom-bg .app-sidebar {
 }
 
 .timer-track {
-  stroke-width: 10;
+  stroke-width: 8;
 }
 
 .timer-indicator {
-  stroke-width: 10;
-  filter: drop-shadow(0 0 12px rgba(59, 130, 246, 0.45));
+  stroke-width: 8;
+  filter: drop-shadow(0 0 4px rgba(59, 130, 246, 0.32));
 }
 
 .timer-digital-display {
@@ -1904,8 +1904,12 @@ body.has-custom-bg .app-sidebar {
   }
 
   .btn-timer-primary.running {
-    background: linear-gradient(135deg, #ea580c, #f97316) !important;
-    box-shadow: 0 4px 18px rgba(234, 88, 12, 0.5) !important;
+    background: var(--dyn-btn-bg, rgba(255, 255, 255, 0.18)) !important;
+    border-color: var(--dyn-btn-border, rgba(255, 255, 255, 0.45)) !important;
+    color: var(--dyn-text, #ffffff) !important;
+    backdrop-filter: blur(20px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.35) !important;
   }
 
   .timer-secondary-actions {

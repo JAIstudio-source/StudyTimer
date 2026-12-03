@@ -2065,24 +2065,25 @@ body.zen-controls-faded #btnZenSave {
 
 .zen-timer-track {
   fill: none;
-  stroke: var(--bg-subtle);
-  stroke-width: 10;
+  stroke: rgba(15, 23, 42, 0.16);
+  stroke-width: 8;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.15));
 }
 
 [data-theme="dark"] .zen-timer-track {
-  stroke: rgba(255, 255, 255, 0.05);
+  stroke: rgba(255, 255, 255, 0.16);
 }
 
 .zen-timer-indicator {
   fill: none;
   stroke: var(--accent-blue);
-  stroke-width: 10;
+  stroke-width: 8;
   stroke-linecap: round;
   stroke-dasharray: 1130.97;
   /* 2 * PI * 180 */
   stroke-dashoffset: 0;
   transition: stroke-dashoffset 0.3s ease, stroke 0.3s ease;
-  filter: drop-shadow(0 0 14px rgba(59, 130, 246, 0.45));
+  filter: drop-shadow(0 0 4px rgba(59, 130, 246, 0.32));
 }
 
 .zen-timer-content {
@@ -2693,8 +2694,8 @@ body.focus-autohide .zen-hint-text {
     align-items: center !important;
     justify-content: center !important;
     text-align: center !important;
-    width: 88% !important;
-    height: 88% !important;
+    width: 83% !important;
+    height: 83% !important;
     padding: 2px 4px !important;
     box-sizing: border-box !important;
     border-radius: 50% !important;
@@ -2752,8 +2753,12 @@ body.focus-autohide .zen-hint-text {
   }
 
   .btn-timer-primary.running {
-    background: linear-gradient(135deg, #ea580c, #f97316) !important;
-    box-shadow: 0 4px 18px rgba(234, 88, 12, 0.5) !important;
+    background: var(--dyn-btn-bg, rgba(255, 255, 255, 0.18)) !important;
+    border-color: var(--dyn-btn-border, rgba(255, 255, 255, 0.45)) !important;
+    color: var(--dyn-text, #ffffff) !important;
+    backdrop-filter: blur(20px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.35) !important;
   }
 
   .timer-secondary-actions {

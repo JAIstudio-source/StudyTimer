@@ -1,4 +1,4 @@
-# ⏱️ StudyTimer — Free, Ad-Free Focus Companion & Web Studio
+# ⏱️ StudyTimer — Free, Ad-Free Focus App & StudyTimer Web
 
 <p align="center">
   <img src="assets/logo.png" alt="StudyTimer Logo" width="108" height="108" style="border-radius: 24px;" />
@@ -22,8 +22,8 @@
 
 | Destination | Link |
 | :--- | :--- |
-| 🌐 **Official Website** | [https://studytimer.site](https://studytimer.site/) |
-| ⚡ **Try in Browser (Web Studio)** | [https://studytimer.site/study](https://studytimer.site/study) |
+| 🌐 **Official Website (StudyTimer Web)** | [https://studytimer.site](https://studytimer.site/) |
+| 📱 **Android App Page** | [https://studytimer.site/app](https://studytimer.site/app) |
 | 📥 **Direct APK Download** | [StudyTimer-release.apk (v3.3.6)](https://raw.githubusercontent.com/JAIstudio-source/StudyTimer/main/StudyTimer-release.apk) |
 | 📖 **Privacy Policy** | [Privacy Policy](https://studytimer.site/privacy.html) |
 | 📜 **Terms of Service** | [Terms of Service](https://studytimer.site/terms.html) |
@@ -69,8 +69,8 @@ Most timer and study apps on mobile app stores are overloaded with intrusive 30-
 - **Streak Protection**: Track current and best streaks with automated rollover handling.
 - **Weekly Summary Cards**: Generate and export high-resolution performance cards to share with study groups or mentors.
 
-### 5. ⚡ Web Studio (Try in Browser)
-- Don't have your phone nearby? Open [studytimer.site/study](https://studytimer.site/study) on your laptop or Chromebook.
+### 5. ⚡ StudyTimer Web (Try in Browser)
+- Don't have your phone nearby? Open [studytimer.site](https://studytimer.site/) on your laptop or Chromebook.
 - Full offline IndexedDB support with optional real-time cloud sync.
 
 ---
@@ -121,7 +121,7 @@ In accordance with our strict engineering and privacy mandates:
 2. Tap the downloaded APK to install (enable "Install unknown apps" if prompted).
 3. Open StudyTimer and start your first focus session immediately — zero account required.
 
-### Local Development (Website & Web Studio)
+### Local Development (Website & StudyTimer Web)
 ```bash
 # Clone the repository
 git clone https://github.com/JAIstudio-source/StudyTimer.git

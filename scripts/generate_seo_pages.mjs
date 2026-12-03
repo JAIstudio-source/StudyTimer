@@ -37,7 +37,7 @@ const SEO_PAGES = [
       },
       {
         q: 'Does this online Pomodoro timer work offline?',
-        a: 'Yes. StudyTimer caches its Web Studio locally via a Service Worker so your Pomodoro timer continues working even if your internet drops.'
+        a: 'Yes. StudyTimer caches StudyTimer Web locally via a Service Worker so your Pomodoro timer continues working even if your internet drops.'
       }
     ],
     preset: {
@@ -227,7 +227,7 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;');
 }
 
-const templatePath = path.join(rootDir, 'study.html');
+const templatePath = path.join(rootDir, 'index.html');
 const template = fs.readFileSync(templatePath, 'utf8');
 
 for (const page of SEO_PAGES) {

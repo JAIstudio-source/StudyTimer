@@ -1,11 +1,13 @@
 {
   "cleanUrls": true,
   "redirects": [
-    { "source": "/demo", "destination": "/study", "permanent": true },
-    { "source": "/demo.html", "destination": "/study", "permanent": true }
+    { "source": "/study", "destination": "/", "permanent": true },
+    { "source": "/study.html", "destination": "/", "permanent": true },
+    { "source": "/demo", "destination": "/", "permanent": true },
+    { "source": "/demo.html", "destination": "/", "permanent": true }
   ],
   "rewrites": [
-    { "source": "/study", "destination": "/study.html" },
+    { "source": "/app", "destination": "/app.html" },
     { "source": "/privacy", "destination": "/privacy.html" },
     { "source": "/terms", "destination": "/terms.html" },
     { "source": "/about", "destination": "/about.html" },

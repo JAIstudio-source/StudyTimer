@@ -49,6 +49,7 @@
   <!-- Favicon & Touch Icons -->
   <link rel="icon" href="assets/logo.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/logo.png">
+  <link rel="manifest" href="/manifest.json">
 
   <!-- Schema.org / Google / Reddit Microdata -->
   <meta itemprop="name" content="Aesthetic Online Pomodoro Timer (25/5) | StudyTimer">
@@ -166,7 +167,7 @@
           "name": "Does this online Pomodoro timer work offline?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. StudyTimer caches its Web Studio locally via a Service Worker so your Pomodoro timer continues working even if your internet drops."
+            "text": "Yes. StudyTimer caches StudyTimer Web locally via a Service Worker so your Pomodoro timer continues working even if your internet drops."
           }
         }
       ]
@@ -378,7 +379,7 @@
         </div>
 
         <!-- Android App Download CTA (Visible only when sidebar is expanded) -->
-        <a href="/#download" class="sidebar-android-download-btn" id="btnSidebarAndroidDownload" title="Download StudyTimer for Android">
+        <a href="/app#download" class="sidebar-android-download-btn" id="btnSidebarAndroidDownload" title="Download StudyTimer for Android">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
             <line x1="12" y1="18" x2="12.01" y2="18"></line>
@@ -850,7 +851,7 @@
             <h2>About StudyTimer Online Pomodoro Timer</h2>
             <p>StudyTimer opens directly in Pomodoro mode with customizable 25/5 and 50/10 focus intervals, automatic break transitions, ambient soundscapes, and optional Google Cloud Sync with the Android app.</p>
             <h3>How the 25/5 &amp; 50/10 Pomodoro Method Works</h3><p>Start a 25-minute focus sprint followed by a 5-minute break, or switch to 50/10 deep-work blocks in Timer Settings. Every completed session logs automatically to your daily study total, streak calendar, and subject breakdown—with zero ads or pop-ups.</p><h3>Built for Distraction-Free Browser &amp; Android Study</h3><p>Pair your Pomodoro timer with built-in lofi beats, rain ambience, or custom YouTube streams, and switch to Landscape Desk Clock mode for full-screen focus. Sign in with Google anytime to sync progress between Web and the StudyTimer Android app.</p>
-            <h3>Can I customize the Pomodoro focus and break lengths?</h3><p>Yes. Open Timer Preferences to set any focus duration (such as 25, 50, or 90 minutes), short break, and long break interval.</p><h3>Does my Pomodoro progress sync to Android?</h3><p>Yes. Sign in with your Google account in the sidebar to sync your study sessions, streaks, and subjects between StudyTimer Web and the Android app.</p><h3>Does this online Pomodoro timer work offline?</h3><p>Yes. StudyTimer caches its Web Studio locally via a Service Worker so your Pomodoro timer continues working even if your internet drops.</p>
+            <h3>Can I customize the Pomodoro focus and break lengths?</h3><p>Yes. Open Timer Preferences to set any focus duration (such as 25, 50, or 90 minutes), short break, and long break interval.</p><h3>Does my Pomodoro progress sync to Android?</h3><p>Yes. Sign in with your Google account in the sidebar to sync your study sessions, streaks, and subjects between StudyTimer Web and the Android app.</p><h3>Does this online Pomodoro timer work offline?</h3><p>Yes. StudyTimer caches StudyTimer Web locally via a Service Worker so your Pomodoro timer continues working even if your internet drops.</p>
             <p style="margin-top:10px;opacity:0.85;">Explore presets: <a href="/pomodoro-timer">Pomodoro Timer</a> · <a href="/stopwatch">Study Stopwatch</a> · <a href="/neet-study-timer">NEET Timer</a> · <a href="/jee-study-timer">JEE Timer</a> · <a href="/upsc-study-timer">UPSC Timer</a> · <a href="/">Android App</a></p>
           </div>
         </details>

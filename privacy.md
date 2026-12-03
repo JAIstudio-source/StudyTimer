@@ -10,7 +10,7 @@ At **StudyTimer**, we believe student focus tools should protect user privacy, n
 
 StudyTimer operates primarily on your device without requiring continuous internet connectivity or mandatory account registration:
 - **On Your Android Device:** 100% of your study timers, custom subjects, color tags, Pomodoro intervals, and daily streaks are stored locally in an on-device encrypted SQLite database. You can use the full application completely offline without creating an account or sharing personal information.
-- **On Browser (Try in Browser):** If you use our browser-based timer at [https://studytimer.site/study](https://studytimer.site/study), sessions and preferences are stored locally in your browser's private IndexedDB and LocalStorage cache.
+- **On Browser (Try in Browser):** If you use our browser-based timer at [https://studytimer.site/](https://studytimer.site/), sessions and preferences are stored locally in your browser's private IndexedDB and LocalStorage cache.
 - **Optional Cloud Synchronization:** Cloud features (multi-device backup, streak restoration, opt-in community leaderboard) are completely optional and only activated when you explicitly sign in.
 
 ---

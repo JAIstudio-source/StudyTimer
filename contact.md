@@ -14,9 +14,6 @@
 - Critical bug hotfixes: 48-72 hours via APK release.
 - Account erasure requests: processed within 48 hours.
 
-## Physical & Postal Address
+## Contact Information
 StudyTimer Operations  
-500 Howard Street  
-San Francisco, CA 94105  
-United States  
 Email: studytimer737@gmail.com

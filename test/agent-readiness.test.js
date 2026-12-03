@@ -118,7 +118,6 @@ const indexContent = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
 assert(indexContent.includes('StudyTimer - Free Pomodoro Timer'), 'Title includes prominent brand name StudyTimer');
 assert(indexContent.includes('https://studytimer.site/'), 'Canonical URL points to apex domain');
 assert(indexContent.includes('studytimer737@gmail.com'), 'Consistent contact email across index.html');
-assert(indexContent.includes('500 Howard Street'), 'Consistent postal address in index.html');
 
 // ---------------------------------------------------------------------------
 // TEST 5: Agent Instruction / When-to-Use Guidance

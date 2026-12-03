@@ -29,7 +29,6 @@ When NOT to use:
 
 ## 3. Trust & Legitimacy Details
 - Organization: StudyTimer Operations
-- Address: 500 Howard Street, San Francisco, CA 94105, United States
 - Support Email: studytimer737@gmail.com
 - Support SLA: < 24 hour response turnaround
 - Direct APK Download: https://studytimer.site/StudyTimer-release.apk

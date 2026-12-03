@@ -4726,12 +4726,16 @@ function updateSelectedSubjectUI() {
       metricSubjectVal.style.setProperty('color', '#10b981', 'important');
       metricSubjectVal.style.setProperty('--active-subject-color', '#10b981');
     }
+    if (zenSubjectName) zenSubjectName.textContent = 'Rest & Recharge';
+    if (zenSubjectDot) zenSubjectDot.style.backgroundColor = '#10b981';
   } else {
     const activeSub = (appState.subjects || []).find(s => s.id === appState.selectedSubject?.id) || appState.selectedSubject || DEFAULT_SUBJECTS[0];
     const subColor = (activeSub && (activeSub.color || activeSub.colorHex)) ? (activeSub.color || activeSub.colorHex) : '#3b82f6';
 
     if (triggerName) triggerName.textContent = activeSub.name;
     if (triggerDot) triggerDot.style.backgroundColor = subColor;
+    if (zenSubjectName && activeSub) zenSubjectName.textContent = activeSub.name;
+    if (zenSubjectDot) zenSubjectDot.style.backgroundColor = subColor;
 
     if (metricSubjectVal && activeSub) {
       metricSubjectVal.textContent = activeSub.name;
@@ -5767,10 +5771,6 @@ function renderSelectedDateTimeline(dateStr) {
   if (sessions.length === 0) {
     container.innerHTML = `
       <div class="timeline-empty-state">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <circle cx="12" cy="12" r="10"></circle>
-          <polyline points="12 6 12 12 16 14"></polyline>
-        </svg>
         <p>No study sessions on ${formattedDate}.</p>
         <span>${isToday ? 'Click Start Focus to log your first session!' : 'Select a date with activity dots to view history.'}</span>
       </div>
@@ -7471,10 +7471,6 @@ function renderDayPieHistoryModal(dateStr) {
   if (dateSessions.length === 0) {
     timelineList.innerHTML = `
       <div class="timeline-empty-state" style="padding: 20px 10px;">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <circle cx="12" cy="12" r="10"></circle>
-          <polyline points="12 6 12 12 16 14"></polyline>
-        </svg>
         <p>No study sessions recorded on this date.</p>
       </div>
     `;

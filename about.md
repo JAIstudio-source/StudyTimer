@@ -12,8 +12,7 @@ StudyTimer was engineered to help students, self-taught programmers, and exam ca
 4. **Cloud Backup (Optional):** Encrypted Google Cloud sync backed by Supabase PostgreSQL.
 5. **Data Ownership:** You can wipe all data anytime via the app or https://studytimer.site/delete-account.html.
 
-## Support Contact & Location
+## Support Contact
 - Organization: StudyTimer Operations
-- Address: 500 Howard Street, San Francisco, CA 94105, United States
 - Email: studytimer737@gmail.com
 - Website: https://studytimer.site/

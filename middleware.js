@@ -17,6 +17,8 @@ const MARKDOWN_ROUTE_MAP = {
   '/': '/index.md',
   '/index': '/index.md',
   '/index.html': '/index.md',
+  '/app': '/index.md',
+  '/app.html': '/index.md',
   '/about': '/about.md',
   '/about.html': '/about.md',
   '/contact': '/contact.md',

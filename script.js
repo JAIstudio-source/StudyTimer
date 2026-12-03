@@ -423,13 +423,18 @@ function handleAutoDownloadParam() {
 // ==========================================================================
 
 function initVersionSync() {
-  const versionEl = document.getElementById('heroAppVersion');
-  if (!versionEl) return;
+  const versionEls = [
+    document.getElementById('heroAppVersion'),
+    document.getElementById('footerAppVersion')
+  ].filter(Boolean);
+  if (versionEls.length === 0) return;
   fetch('version.json')
     .then(res => res.ok ? res.json() : null)
     .then(data => {
       if (data && data.versionName) {
-        versionEl.textContent = `v${data.versionName}`;
+        versionEls.forEach(el => {
+          el.textContent = `v${data.versionName}`;
+        });
       }
     })
     .catch(() => {});

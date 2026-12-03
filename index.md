@@ -57,10 +57,10 @@ The Pomodoro technique breaks studying into 25-minute focused bursts followed by
 Yes. You can create unlimited subjects with custom colors and weekly targets to see exactly where your study hours are going.
 
 ### 5. Can I use the web version instead of the Android app?
-Yes! You can use the full Web Studio in your browser at https://studytimer.site/study with optional cloud sync to your Android app.
+Yes! You can use StudyTimer Web right in your browser at https://studytimer.site/ with optional cloud sync to your Android app.
 
 ### 6. What Android version do I need?
-StudyTimer works on Android 8.0 (Oreo) and above. You can install the APK directly without needing the Google Play Store.
+StudyTimer works on Android 8.0 (Oreo) and above. Tap Download for Android, tap Download anyway if your browser shows a standard APK notice, and tap the downloaded file to install.
 
 ## Installation Guidance
 1. Download `StudyTimer-release.apk` from https://studytimer.site/StudyTimer-release.apk
@@ -69,4 +69,4 @@ StudyTimer works on Android 8.0 (Oreo) and above. You can install the APK direct
 
 ## Support & Contact
 - Support Email: studytimer737@gmail.com
-- Organization: StudyTimer, 500 Howard Street, San Francisco, CA 94105, United States
+- Organization: StudyTimer

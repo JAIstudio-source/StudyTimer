@@ -1,0 +1,20 @@
+{
+  "name": "StudyTimer — Online Study Timer & Focus App",
+  "short_name": "StudyTimer",
+  "description": "Free, ad-free online Pomodoro timer, stopwatch, subject tracker, and ambient focus studio.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "/assets/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

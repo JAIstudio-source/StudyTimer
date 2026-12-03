@@ -1841,6 +1841,11 @@ body.has-custom-bg .app-sidebar {
     justify-content: center !important;
   }
 
+  .timer-track,
+  .timer-indicator {
+    stroke-width: 12 !important;
+  }
+
   .timer-center-content {
     position: absolute !important;
     top: 50% !important;
@@ -1853,8 +1858,8 @@ body.has-custom-bg .app-sidebar {
     align-items: center !important;
     justify-content: center !important;
     text-align: center !important;
-    width: 88% !important;
-    height: 88% !important;
+    width: 82% !important;
+    height: 82% !important;
     padding: 2px 4px !important;
     box-sizing: border-box !important;
     border-radius: 50% !important;

@@ -1,7 +1,7 @@
 {
     "apkUrl": "https://raw.githubusercontent.com/JAIstudio-source/StudyTimer/main/StudyTimer-release.apk",
     "url": "https://get-studytimer.vercel.app/?download=true",
-    "versionCode": 52,
-    "versionName": "3.3.8",
-    "releaseNotes": "• Accurate Leaderboard Time: Your leaderboard study time now stays in sync with your real focus timer\n• 5-Minute Class Reminders: Get a heads-up notification 5 minutes before a scheduled class starts, even if another timer is already running\n• Smoother & More Reliable: Improved cloud backup and restore, smoother Stats and Planner screens, and better accuracy for Pomodoro and late-night study sessions"
+    "versionCode": 53,
+    "versionName": "3.3.9",
+    "releaseNotes": "• Fixed pause/break causing wrong focus calculation in Insights\n• Optimized leaderboard for better live status\n• Fixed some known issues"
 }

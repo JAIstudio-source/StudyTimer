@@ -22,7 +22,11 @@ StudyTimer is provided 100% free of charge for personal academic, professional, 
 - **Local Storage:** All study session logs and statistics are stored locally on your device by default. You are responsible for maintaining your device backups.
 - **Optional Cloud Sync:** If you opt into cloud backup and leaderboard sync, you are responsible for maintaining the confidentiality of your Google Sign-In or email credentials.
 - **Fair Play on Leaderboards:** To preserve a motivating, authentic student environment, automated bot spamming, script-generated session spoofing, or 24/7 unattended timer runs are strictly prohibited. We reserve the right to disqualify or shadowban fraudulent entries from public community rankings.
-- **Content Moderation:** Usernames and profile bios must adhere to community safety guidelines. We automatically filter profanity and abusive terms.
+- **Content Moderation:** Usernames, mottos, profile photos, and subject names must adhere to our Community Guidelines:
+  - **Display Names & Mottos:** No profanity, slurs, hate speech, sexual content, disguised/leetspeak variations, impersonation (`Admin`, `Moderator`, `Official`), or spam links/phone numbers.
+  - **Profile Photos:** Personal photos, study setups, pets, nature, and cartoon/anime avatars are allowed. No nudity, suggestive imagery, gore, hate symbols, or offensive text-in-images.
+  - **Subject Names:** Blocked terms cannot be used across display names, mottos, or subjects.
+  - **Enforcement:** Edits violating guidelines are automatically reverted to your previous approved details. Repeated or severe violations may result in score adjustment, streak reset, temporary suspension, or leaderboard removal.
 
 ---
 

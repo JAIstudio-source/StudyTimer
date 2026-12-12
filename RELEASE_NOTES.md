@@ -1,9 +1,10 @@
-# StudyTimer 3.3.9 🚀
+# StudyTimer 3.4.0 🚀
 
 ### What's New:
-- **Insights Focus Accuracy**: Fixed pause/break causing wrong focus calculation in Insights.
-- **Leaderboard Optimization**: Optimized leaderboard for better live status.
-- **Bug Fixes**: Fixed some known issues.
+- New PYQ Question Practice mode for JEE & NEET with custom question counts, pace tracking, and solutions
+- Fresh gradient wallpapers, updated typography, and cleaner profile cards
+- Tasks widget now syncs directly with your Goal Matrix and Planner history
+- Smoother layout spacing and reliability fixes for background timer and app blocker
 
 ---
 
@@ -11,4 +12,4 @@
 - Android 9 (API 28) through Android 16 (API 36)
 
 ## Installation
-Install `StudyTimer-release.apk` (v3.3.9). Updating preserves all your study logs, streaks, and settings.
+Install `StudyTimer-release.apk` (v3.4.0). Updating preserves all your study logs, streaks, and settings.

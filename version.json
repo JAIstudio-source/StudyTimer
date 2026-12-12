@@ -1,7 +1,7 @@
 {
     "apkUrl": "https://raw.githubusercontent.com/JAIstudio-source/StudyTimer/main/StudyTimer-release.apk",
     "url": "https://get-studytimer.vercel.app/?download=true",
-    "versionCode": 53,
-    "versionName": "3.3.9",
-    "releaseNotes": "• Fixed pause/break causing wrong focus calculation in Insights\n• Optimized leaderboard for better live status\n• Fixed some known issues"
+    "versionCode": 54,
+    "versionName": "3.4.0",
+    "releaseNotes": "• New PYQ Question Practice mode for JEE & NEET with custom question counts, pace tracking, and solutions\n• Fresh gradient wallpapers, updated typography, and cleaner profile cards\n• Tasks widget now syncs directly with your Goal Matrix and Planner history\n• Smoother layout spacing and reliability fixes for background timer and app blocker"
 }

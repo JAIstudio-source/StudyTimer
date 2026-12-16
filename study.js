@@ -73,6 +73,240 @@ async function initSupabaseConfig() {
 initSupabaseConfig();
 
 // ============================================================================
+// WEB TELEMETRY, REMOTE CONFIG, BLOCKED TERMS & BROADCASTS
+// ============================================================================
+const WEB_APP_VERSION = 'web-3.3.6';
+let _webAppOpenSent = false;
+let _webUserIdentifiedId = null;
+let _webBootstrapLoaded = false;
+let _webLoginTimestamp = 0;
+const REMOTE_BLOCKED_TERMS = new Set();
+const webRemoteConfig = {
+  maintenance_mode: false,
+  disable_cloud_sync: false,
+  disable_leaderboard: false
+};
+
+async function initWebServerControls() {
+  if (_webBootstrapLoaded) return;
+  const client = getSupabase();
+  if (!client) return;
+  _webBootstrapLoaded = true;
+
+  try {
+    const [termsRes, rcRes, bcRes] = await Promise.all([
+      client.from('blocked_terms').select('term'),
+      client.from('app_remote_config').select('key, value'),
+      client.from('app_broadcasts').select('*').eq('is_active', true).order('created_at', { ascending: false }).limit(5)
+    ]);
+
+    if (!termsRes.error && Array.isArray(termsRes.data)) {
+      termsRes.data.forEach(r => {
+        if (r && r.term) REMOTE_BLOCKED_TERMS.add(String(r.term).trim().toLowerCase());
+      });
+    }
+
+    if (!rcRes.error && Array.isArray(rcRes.data)) {
+      rcRes.data.forEach(r => {
+        if (!r || !r.key) return;
+        const k = String(r.key).toLowerCase();
+        const rawVal = r.value;
+        const boolVal = (rawVal === true || rawVal === 'true' || rawVal?.enabled === true || rawVal?.value === true);
+        if (k === 'maintenance_mode' || k === '__rc_maintenance_mode__') webRemoteConfig.maintenance_mode = boolVal;
+        if (k === 'disable_cloud_sync' || k === '__rc_disable_cloud_sync__') webRemoteConfig.disable_cloud_sync = boolVal;
+        if (k === 'disable_leaderboard' || k === '__rc_disable_leaderboard__') webRemoteConfig.disable_leaderboard = boolVal;
+      });
+      if (webRemoteConfig.maintenance_mode && typeof showToast === 'function') {
+        showToast('StudyTimer is currently in scheduled maintenance mode.', 'info');
+      }
+    }
+
+    if (!bcRes.error && Array.isArray(bcRes.data) && bcRes.data.length > 0) {
+      const uid = appState?.currentUser?.id || null;
+      const activeBc = bcRes.data.find(b => !b.target_user_id || (uid && b.target_user_id === uid));
+      if (activeBc && activeBc.id) {
+        let dismissed = false;
+        try { dismissed = Boolean(localStorage.getItem(`studytimer_bc_dismissed_${activeBc.id}`)); } catch (_) {}
+        if (!dismissed && typeof showToast === 'function') {
+          showToast(`${activeBc.title ? activeBc.title + ': ' : ''}${activeBc.message || ''}`.trim(), 'info');
+          if (activeBc.can_dismiss !== false) {
+            try { localStorage.setItem(`studytimer_bc_dismissed_${activeBc.id}`, '1'); } catch (_) {}
+          }
+        }
+      }
+    }
+  } catch (e) {
+    console.warn('Web server controls bootstrap notice:', e);
+  }
+}
+
+async function submitWebUserReport(reportedUserId, reportedName, reason, context = 'leaderboard') {
+  const client = getSupabase();
+  const user = appState?.currentUser;
+  if (!client || !user?.id || !reportedUserId || !reason) return false;
+  try {
+    const { error } = await client.from('user_reports').insert({
+      reporter_id: user.id,
+      reported_user_id: String(reportedUserId),
+      reported_name: sanitizeString(reportedName || 'Student', 60),
+      context: sanitizeString(context, 40),
+      reason: sanitizeString(reason, 300),
+      status: 'pending'
+    });
+    return !error;
+  } catch (_) {
+    return false;
+  }
+}
+
+async function submitWebFeedbackReport(message, type = 'bug', userContact = '') {
+  const client = getSupabase();
+  if (!client || !message) return false;
+  try {
+    const { anonId, hwId } = getWebAnonIds();
+    const { error } = await client.from('feedback_reports').insert({
+      type: sanitizeString(type, 30),
+      status: 'open',
+      user_contact: sanitizeString(userContact || appState?.currentUser?.email || '', 120),
+      message: sanitizeString(message, 2000),
+      diagnostics: {
+        platform: 'web',
+        app_version: WEB_APP_VERSION,
+        device_model: getWebDeviceLabel(),
+        anonymous_id: anonId,
+        device_hardware_id: hwId,
+        user_id: appState?.currentUser?.id || null
+      }
+    });
+    return !error;
+  } catch (_) {
+    return false;
+  }
+}
+
+function getWebAnonIds() {
+  let anonId = null;
+  let hwId = null;
+  try {
+    anonId = localStorage.getItem('studytimer_web_anon_id');
+    if (!anonId) {
+      anonId = 'anon_web_' + (crypto?.randomUUID ? crypto.randomUUID().replace(/-/g, '').slice(0, 16) : Math.random().toString(36).slice(2, 14));
+      localStorage.setItem('studytimer_web_anon_id', anonId);
+    }
+    hwId = localStorage.getItem('studytimer_web_hw_id');
+    if (!hwId) {
+      hwId = 'web_' + anonId.replace(/^anon_web_/, '');
+      localStorage.setItem('studytimer_web_hw_id', hwId);
+    }
+  } catch (_) {
+    anonId = anonId || 'anon_web_ephemeral';
+    hwId = hwId || 'web_ephemeral';
+  }
+  return { anonId, hwId };
+}
+
+function getWebDeviceLabel() {
+  const ua = (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent : '';
+  let browser = 'Browser';
+  if (/Edg\//i.test(ua)) browser = 'Edge';
+  else if (/Chrome\//i.test(ua) && !/Chromium/i.test(ua)) browser = 'Chrome';
+  else if (/Firefox\//i.test(ua)) browser = 'Firefox';
+  else if (/Safari\//i.test(ua) && !/Chrome/i.test(ua)) browser = 'Safari';
+
+  let os = 'Web';
+  if (/Windows/i.test(ua)) os = 'Windows';
+  else if (/Android/i.test(ua)) os = 'Android Web';
+  else if (/iPhone|iPad|iPod/i.test(ua)) os = 'iOS';
+  else if (/Mac OS X|Macintosh/i.test(ua)) os = 'macOS';
+  else if (/Linux/i.test(ua)) os = 'Linux';
+
+  return `Web (${browser} / ${os})`.slice(0, 80);
+}
+
+function getWebRegionInfo() {
+  const locale = (typeof navigator !== 'undefined' && navigator.language) ? navigator.language : 'en-US';
+  const parts = locale.split(/[-_]/);
+  const language = (parts[0] || 'en').toLowerCase();
+  const countryCode = (parts[1] && parts[1].length === 2) ? parts[1].toUpperCase() : null;
+  let countryName = null;
+  if (countryCode && typeof Intl !== 'undefined' && Intl.DisplayNames) {
+    try {
+      countryName = new Intl.DisplayNames(['en'], { type: 'region' }).of(countryCode) || null;
+    } catch (_) {}
+  }
+  return { locale, language, countryCode, countryName };
+}
+
+async function trackWebAnalyticsEvent(eventName, properties = {}, explicitUser = null) {
+  const client = getSupabase();
+  if (!client) return;
+  try {
+    const user = explicitUser || appState?.currentUser || null;
+    const { anonId, hwId } = getWebAnonIds();
+    const region = getWebRegionInfo();
+    const now = Date.now();
+    const displayName = user
+      ? (appState?.userProfile?.displayName || user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0] || 'Student')
+      : null;
+
+    await client.from('app_analytics_events').insert({
+      anonymous_id: anonId,
+      user_id: user?.id || null,
+      user_name: displayName,
+      user_email: user?.email || null,
+      is_authenticated: Boolean(user?.id),
+      event_name: eventName,
+      event_id: `${anonId}_${eventName}_${now}_${Math.random().toString(36).slice(2, 8)}`,
+      app_version: WEB_APP_VERSION,
+      device_model: getWebDeviceLabel(),
+      device_hardware_id: hwId,
+      platform: 'web',
+      country_code: region.countryCode,
+      country_name: region.countryName,
+      language: region.language,
+      locale: region.locale,
+      timestamp: now,
+      properties: properties || {}
+    });
+  } catch (e) {
+    console.warn('Web analytics telemetry notice:', e);
+  }
+}
+
+async function recordWebTermsConsentIfNeeded(user, displayName) {
+  const client = getSupabase();
+  if (!client || !user?.id) return;
+  const storageKey = `studytimer_web_terms_recorded_${user.id}`;
+  try {
+    if (localStorage.getItem(storageKey)) return;
+  } catch (_) {}
+
+  try {
+    const nowMs = Date.now();
+    const isoNow = new Date(nowMs).toISOString();
+    const { hwId } = getWebAnonIds();
+    const { error } = await client.from('user_terms_consents').insert({
+      user_id: user.id,
+      user_email: user.email || '',
+      user_name: displayName || 'Student',
+      terms_version: 'v1.0',
+      accepted_at: isoNow,
+      accepted_at_iso: isoNow,
+      accepted_at_epoch: nowMs,
+      device_hardware_id: hwId,
+      device_model: getWebDeviceLabel(),
+      app_version: WEB_APP_VERSION,
+      platform: 'web'
+    });
+    if (!error) {
+      try { localStorage.setItem(storageKey, isoNow); } catch (_) {}
+    }
+  } catch (e) {
+    console.warn('Web terms consent notice:', e);
+  }
+}
+
+// ============================================================================
 // 2. STATE MANAGEMENT & PREFERENCES
 // ============================================================================
 const DEFAULT_SUBJECTS = [
@@ -424,6 +658,11 @@ async function initAuth() {
 
 
     // 1. Check for pending auth payload stashed by instant head sanitizer
+    initWebServerControls();
+    if (!_webAppOpenSent) {
+      _webAppOpenSent = true;
+      trackWebAnalyticsEvent('app_open', { path: window.location.pathname || '/' });
+    }
     let authPayload = window.__STUDYTIMER_PENDING_AUTH__ || null;
     if (!authPayload) {
       try {
@@ -578,6 +817,9 @@ function cleanAuthParamsFromUrl() {
 function handleUserSignedIn(user) {
   if (!user) return;
   const isNewlySignedIn = !appState.currentUser || appState.currentUser.id !== user.id;
+  if (isNewlySignedIn || _webLoginTimestamp === 0) {
+    _webLoginTimestamp = Date.now();
+  }
   
   appState.currentUser = user;
 
@@ -650,6 +892,12 @@ function handleUserSignedIn(user) {
 
   initUserSyncRealtime();
   pullDataFromCloud();
+
+  if (_webUserIdentifiedId !== user.id) {
+    _webUserIdentifiedId = user.id;
+    trackWebAnalyticsEvent('user_identified', { auth_provider: user.app_metadata?.provider || 'google' }, user);
+    recordWebTermsConsentIfNeeded(user, name);
+  }
   
   if (isNewlySignedIn) {
     showToast(`Welcome, ${name}! Live Cloud Sync active. ☁️`, 'success');
@@ -1069,6 +1317,55 @@ function mergeCloudDataIntoLocal(data) {
     }
   }
 
+  // Preserve Android exam countdowns if present
+  if (cloudPrefs.__exam_countdowns_data__) {
+    appState.examCountdownsData = cloudPrefs.__exam_countdowns_data__;
+  }
+
+  // Enforce admin controls (force logout, ban, streak reset, subject overrides)
+  try {
+    const forceLogoutBefore = Number(data.force_logout_before) || 0;
+    if (forceLogoutBefore > 0 && (_webLoginTimestamp === 0 || forceLogoutBefore > _webLoginTimestamp)) {
+      console.warn('Admin force logout triggered on web');
+      if (supabaseClient?.auth) supabaseClient.auth.signOut().catch(() => {});
+      handleUserSignedOut();
+      return { mergedSubjects: 0, mergedGoals: 0, mergedTimeline: 0 };
+    }
+
+    if (data.ban_until) {
+      const banMs = Date.parse(data.ban_until);
+      if (!isNaN(banMs) && banMs > Date.now()) {
+        appState.isBannedUntil = data.ban_until;
+      }
+    }
+
+    const adminStreakResetAt = Number(data.admin_streak_reset_at) || 0;
+    if (adminStreakResetAt > 0) {
+      let lastAppliedReset = 0;
+      try { lastAppliedReset = Number(localStorage.getItem('__last_admin_streak_reset_at__')) || 0; } catch (_) {}
+      if (adminStreakResetAt > lastAppliedReset) {
+        appState.streakCount = 0;
+        try { localStorage.setItem('__last_admin_streak_reset_at__', String(adminStreakResetAt)); } catch (_) {}
+      }
+    }
+
+    if (data.admin_subject_overrides && typeof data.admin_subject_overrides === 'object') {
+      const overrides = data.admin_subject_overrides;
+      (appState.subjects || []).forEach(sub => {
+        const ov = overrides[sub.id];
+        if (ov && typeof ov === 'object') {
+          if (ov.name) sub.name = sanitizeString(ov.name, 40);
+          if (ov.color || ov.colorHex) {
+            sub.color = ov.color || ov.colorHex;
+            sub.colorHex = sub.color;
+          }
+        }
+      });
+    }
+  } catch (adminCtrlErr) {
+    console.warn('Admin control enforcement notice:', adminCtrlErr);
+  }
+
   // 9. USER PROFILE & MODERATION STATUS
   const serverProfileStatus = data.profile_status || 'approved';
   const remoteVerifiedName = data.user_name || cloudPrefs.auth_user_name || '';
@@ -1159,6 +1456,7 @@ function mergeCloudDataIntoLocal(data) {
 }
 
 async function pullDataFromCloud(isUserTriggered = false) {
+  if (webRemoteConfig.disable_cloud_sync) return;
   if (!supabaseClient || !appState.currentUser) {
     if (isUserTriggered) showToast('Please sign in to sync with Android app', 'info');
     return;
@@ -1254,6 +1552,7 @@ async function pullDataFromCloud(isUserTriggered = false) {
 
 async function pushDataToCloud(silent = false, force = false) {
   saveLocalState();
+  if (webRemoteConfig.disable_cloud_sync) return;
   if (!supabaseClient || !appState.currentUser) return;
 
   const now = Date.now();
@@ -1381,7 +1680,8 @@ async function pushDataToCloud(silent = false, force = false) {
       __subject_tags_data__: JSON.stringify(subjectTagsObj),
       custom_subjects_json: JSON.stringify(customSubjectsForAndroid),
       __planner_goals_data__: JSON.stringify(androidPlannerGoals),
-      __user_profile__: JSON.stringify(appState.userProfile)
+      __user_profile__: JSON.stringify(appState.userProfile),
+      ...(appState.examCountdownsData ? { __exam_countdowns_data__: appState.examCountdownsData } : {})
     };
 
     if (appState.dailyFocusTotals) {
@@ -6283,6 +6583,13 @@ function hasProfanity(text) {
     if (compactStr.includes(acr)) return true;
   }
 
+  // 6. Dynamic Server Blocked Terms
+  if (REMOTE_BLOCKED_TERMS.size > 0) {
+    for (const term of REMOTE_BLOCKED_TERMS) {
+      if (term && (normalized.includes(term) || cleanNoPunct.includes(term))) return true;
+    }
+  }
+
   return false;
 }
 
@@ -7796,6 +8103,7 @@ function getStartOfMonthDateStr() {
 let isLeaderboardFetchInProgress = false;
 
 async function fetchLeaderboard(forceRefresh = false, showSpinning = false) {
+  if (webRemoteConfig.disable_leaderboard) return;
   const now = Date.now();
   const period = currentLeaderboardPeriod || 'daily';
   startResetCountdownTimer();

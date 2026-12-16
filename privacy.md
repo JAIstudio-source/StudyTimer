@@ -1,6 +1,6 @@
 # Privacy Policy for StudyTimer
 
-> **Last Updated:** November 2026 &bull; **Effective Date:** August 14, 2026 &bull; **Applicable to:** StudyTimer Android App & Web Platform
+> **Last Updated:** December 2026 &bull; **Effective Date:** August 14, 2026 &bull; **Applicable to:** StudyTimer Android App & Web Platform
 
 At **StudyTimer**, we believe student focus tools should protect user privacy, not exploit it. We built StudyTimer from the ground up with a strict **offline-first architecture**, zero third-party advertising trackers, and transparent data practices fully compliant with India’s **Digital Personal Data Protection Act, 2023 (DPDP Act)** and global privacy regulations.
 

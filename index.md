@@ -1,6 +1,6 @@
-# StudyTimer - Native Android Study & Focus Timer
+# StudyTimer - Free Online Study Timer & Android Focus App
 
-> Track your study progress and every focus session with StudyTimer for Android. Configurable Pomodoro intervals, custom subject tagging, daily streak calendars, and deep focus analytics. 100% free and ad-free.
+> Track your study progress and every focus session with StudyTimer Web (`https://studytimer.site/`) and StudyTimer for Android (v3.4.0). Configurable Pomodoro intervals, PYQ Question Practice (JEE, NEET, CA Foundation), Goal Matrix, daily streak calendars, live student leaderboards, and deep focus analytics. 100% free and ad-free.
 
 ## Quick Links
 - **Download Free APK:** https://studytimer.site/StudyTimer-release.apk
@@ -12,16 +12,16 @@
 
 ## Key Features
 
-### 1. Active Pomodoro Focus Engine
-- Customizable work intervals (25m / 50m / custom)
+### 1. Active Pomodoro, Stopwatch & PYQ Practice
+- Customizable work intervals (25m / 50m / custom) & classic stopwatch
 - Short (5m) and long (15m) rest blocks
-- Ambient audio soundscapes and vibration cues
-- Real-time visual stamina countdown dial
+- Ambient audio soundscapes, studio backgrounds, and YouTube focus loops
+- **PYQ Question Practice (Android v3.4.0):** Chapter-wise JEE Main, NEET & CA Foundation practice with pace tracking & KaTeX solutions
 
-### 2. Custom Course Subjects & Target Goals
+### 2. Custom Subjects, Planner & Goal Matrix
 - Unlimited custom subjects (e.g. Physics, Coding, Mathematics, Organic Chemistry)
 - Hex color badges and tags
-- Daily and weekly target hour goals with visual progress bars
+- Daily Planner, Weekly Goal Matrix, and Android home screen widgets (`Study`, `Tasks`, `Matrix Goal`)
 
 ### 3. Visual Monthly Streak Calendars
 - Day-by-day habit chains
@@ -33,10 +33,10 @@
 - Subject percentage distributions
 - 7-day, 30-day, and all-time trend charts
 
-### 5. 100% Offline-First Architecture
-- Built on local encrypted SQLite / Room database
+### 5. 100% Offline-First Architecture & Live Leaderboard
+- Built on local SQLite (Android) and IndexedDB (StudyTimer Web)
 - Works without internet connectivity or cellular data
-- Optional encrypted Google Cloud Sync via Supabase PostgreSQL
+- Optional 2-way Cloud Sync & Live Student Leaderboard via Supabase PostgreSQL
 
 ### 6. Zero Ads & 100% Free
 - No banner ads, no popups, no video interstitials
@@ -60,7 +60,7 @@ Yes. You can create unlimited subjects with custom colors and weekly targets to 
 Yes! You can use StudyTimer Web right in your browser at https://studytimer.site/ with optional cloud sync to your Android app.
 
 ### 6. What Android version do I need?
-StudyTimer works on Android 8.0 (Oreo) and above. Tap Download for Android, tap Download anyway if your browser shows a standard APK notice, and tap the downloaded file to install.
+StudyTimer works on Android 9.0 (Pie) through Android 16. Tap Download for Android, tap Download anyway if your browser shows a standard APK notice, and tap the downloaded file to install.
 
 ## Installation Guidance
 1. Download `StudyTimer-release.apk` from https://studytimer.site/StudyTimer-release.apk

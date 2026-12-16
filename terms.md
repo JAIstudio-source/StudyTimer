@@ -1,6 +1,6 @@
 # Terms of Service & User Agreement - StudyTimer
 
-> **Effective Date:** November 2026 &bull; **Applicable to:** StudyTimer Android App & Web Platform
+> **Effective Date:** December 2026 &bull; **Applicable to:** StudyTimer Android App & Web Platform
 
 Welcome to **StudyTimer**. By downloading, installing, or accessing our Android application or web tools at [https://studytimer.site](https://studytimer.site/), you agree to be bound by the following Terms of Service. If you do not agree to these terms, please do not use the application.
 

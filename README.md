@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-v3.3.6-emerald?style=flat-square&color=10b981" alt="Version 3.3.6" />
+  <img src="https://img.shields.io/badge/version-v3.4.0-emerald?style=flat-square&color=10b981" alt="Version 3.4.0" />
   <img src="https://img.shields.io/badge/android-9.0_%E2%80%94_16.0-blue?style=flat-square&color=3b82f6" alt="Android Compatibility" />
   <img src="https://img.shields.io/badge/ads-0%25_zero_ads-purple?style=flat-square&color=8b5cf6" alt="Zero Ads" />
   <img src="https://img.shields.io/badge/privacy-offline_first-success?style=flat-square&color=059669" alt="Offline First" />
@@ -24,7 +24,7 @@
 | :--- | :--- |
 | 🌐 **Official Website (StudyTimer Web)** | [https://studytimer.site](https://studytimer.site/) |
 | 📱 **Android App Page** | [https://studytimer.site/app](https://studytimer.site/app) |
-| 📥 **Direct APK Download** | [StudyTimer-release.apk (v3.3.6)](https://raw.githubusercontent.com/JAIstudio-source/StudyTimer/main/StudyTimer-release.apk) |
+| 📥 **Direct APK Download** | [StudyTimer-release.apk (v3.4.0)](https://raw.githubusercontent.com/JAIstudio-source/StudyTimer/main/StudyTimer-release.apk) |
 | 📖 **Privacy Policy** | [Privacy Policy](https://studytimer.site/privacy.html) |
 | 📜 **Terms of Service** | [Terms of Service](https://studytimer.site/terms.html) |
 | 🗑️ **Account & Data Deletion** | [Self-Serve Deletion Portal](https://studytimer.site/delete-account.html) |
@@ -47,15 +47,15 @@ Most timer and study apps on mobile app stores are overloaded with intrusive 30-
 
 ## ✨ Key Features
 
-### 1. ⏳ Flexible Focus Modes
+### 1. ⏳ Flexible Focus Modes & PYQ Practice
 - **Classic Stopwatch**: Tap to start, pause, and log unstructured study sessions with millisecond precision.
 - **Customizable Pomodoro**: Preset 25/5 or 50/10 intervals, or dial in custom focus/break periods with automated session cycles.
+- **PYQ Question Practice (Android v3.4.0)**: Chapter-wise JEE Main, NEET & CA Foundation practice with custom question counts, pace tracking, and KaTeX solutions.
 - **Dynamic Landscape Desk Clock**: Transform your phone or tablet into an ambient desk clock while studying.
 
-### 2. 📚 Subject & Tag Tracking
-- Unlimited custom subjects (e.g., *Mathematics*, *Organic Chemistry*, *Data Structures*, *Constitutional Law*).
-- Custom hex color palettes to categorize and visually differentiate focus areas.
-- Target study goals per subject with daily and weekly progress meters.
+### 2. 📚 Subject Tracking, Planner & Goal Matrix
+- Unlimited custom subjects (e.g., *Mathematics*, *Organic Chemistry*, *Data Structures*, *Constitutional Law*) with custom hex colors.
+- **Daily Planner & Weekly Goal Matrix**: Organize tasks, sync with Android home screen widgets (`Study`, `Tasks`, `Matrix Goal`), and track daily/weekly targets.
 
 ### 3. 🎧 Ambient Study Soundscapes
 - Built-in soothing background sounds engineered to mask distractions and trigger deep focus:
@@ -69,9 +69,9 @@ Most timer and study apps on mobile app stores are overloaded with intrusive 30-
 - **Streak Protection**: Track current and best streaks with automated rollover handling.
 - **Weekly Summary Cards**: Generate and export high-resolution performance cards to share with study groups or mentors.
 
-### 5. ⚡ StudyTimer Web (Try in Browser)
-- Don't have your phone nearby? Open [studytimer.site](https://studytimer.site/) on your laptop or Chromebook.
-- Full offline IndexedDB support with optional real-time cloud sync.
+### 5. ⚡ StudyTimer Web & Live Leaderboard
+- Don't have your phone nearby? Open [studytimer.site](https://studytimer.site/) on your laptop, tablet, or phone.
+- Full offline IndexedDB support, **Studio Backgrounds (Wallpapers, Videos & YouTube Loops)**, **Live Student Leaderboard**, and optional real-time Supabase cloud sync.
 
 ---
 

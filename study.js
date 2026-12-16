@@ -75,7 +75,7 @@ initSupabaseConfig();
 // ============================================================================
 // WEB TELEMETRY, REMOTE CONFIG, BLOCKED TERMS & BROADCASTS
 // ============================================================================
-const WEB_APP_VERSION = 'web-3.3.6';
+const WEB_APP_VERSION = 'web-3.4.0';
 let _webAppOpenSent = false;
 let _webUserIdentifiedId = null;
 let _webBootstrapLoaded = false;

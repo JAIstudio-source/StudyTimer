@@ -1536,13 +1536,13 @@ html body .studio-compact-footer .compact-footer-inner .footer-link-btn {
 }
 
 @media (max-width: 520px) {
-  /* Fit all 4 mode tabs cleanly inside 358px with ZERO overflow! */
+  /* Fit all 3 mode tabs cleanly inside 358px with ZERO overflow! */
   html[data-bg-tone] body .timer-mode-selector,
   html body .timer-mode-selector {
     width: 100% !important;
     max-width: 360px !important;
     display: grid !important;
-    grid-template-columns: repeat(4, 1fr) !important;
+    grid-template-columns: repeat(3, 1fr) !important;
     padding: 3px !important;
     gap: 2px !important;
   }
@@ -2364,8 +2364,8 @@ html body:not(.has-custom-bg) #viewFocusStudio .daily-quote-capsule { order: 4; 
 
 /* 13.2 Mode tabs: quiet outlined capsule, no shadow, no glow */
 html body:not(.has-custom-bg) #viewFocusStudio .timer-mode-selector {
-  max-width: 420px !important;
-  width: 100% !important;
+  max-width: 100% !important;
+  width: auto !important;
   padding: 4px !important;
   gap: 2px !important;
   background: transparent !important;
@@ -3555,5 +3555,68 @@ html body:not(.has-custom-bg) #viewFocusStudio .timer-plan-line {
   .timer-plan-line {
     font-size: 11.5px;
     padding: 0 8px;
+  }
+}
+
+/* ==========================================================================
+   17. FIXES — mode pill fit, plain footer links, theme-aware action icons
+   ========================================================================== */
+
+/* 17.1 Secondary action icons follow the button text color in every theme */
+html body #viewFocusStudio .btn-timer-subtle svg,
+html body #viewFocusStudio .btn-finish-session svg {
+  color: inherit !important;
+  stroke: currentColor !important;
+}
+
+html body:not(.has-custom-bg) #viewFocusStudio .btn-timer-subtle,
+html body:not(.has-custom-bg) #viewFocusStudio .btn-finish-session {
+  color: #c9c9d1 !important;
+}
+
+[data-theme="light"] body:not(.has-custom-bg) #viewFocusStudio .btn-timer-subtle,
+[data-theme="light"] body:not(.has-custom-bg) #viewFocusStudio .btn-finish-session {
+  color: #3f3f46 !important;
+}
+
+html body:not(.has-custom-bg) #viewFocusStudio .btn-timer-subtle:disabled:not(.saved-success),
+html body:not(.has-custom-bg) #viewFocusStudio .btn-finish-session:disabled:not(.saved-success) {
+  color: #c9c9d1 !important;
+  opacity: 0.6 !important;
+}
+
+[data-theme="light"] body:not(.has-custom-bg) #viewFocusStudio .btn-timer-subtle:disabled:not(.saved-success),
+[data-theme="light"] body:not(.has-custom-bg) #viewFocusStudio .btn-finish-session:disabled:not(.saved-success) {
+  color: #3f3f46 !important;
+  opacity: 0.55 !important;
+}
+
+/* 17.2 Footer: no pill box in any mode, plain link texts only */
+html body .studio-compact-footer .compact-footer-inner,
+html body.has-custom-bg .studio-compact-footer .compact-footer-inner,
+html[data-theme="light"] body.has-custom-bg .studio-compact-footer .compact-footer-inner {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 0 !important;
+  gap: 18px !important;
+}
+
+html body .studio-compact-footer .compact-footer-inner a,
+html body .studio-compact-footer .compact-footer-inner .footer-link-btn {
+  color: var(--text-secondary) !important;
+}
+
+html body .studio-compact-footer .compact-footer-inner a:hover,
+html body .studio-compact-footer .compact-footer-inner .footer-link-btn:hover {
+  color: var(--text-primary) !important;
+}
+
+@media (max-width: 560px) {
+  html body .studio-compact-footer .compact-footer-inner {
+    gap: 12px 16px !important;
   }
 }

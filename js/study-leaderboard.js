@@ -5,6 +5,125 @@
 // PROFILE CUSTOMIZATION SYSTEM
 // ----------------------------------------------------------------------------
 
+// Android-parity profile rate limits & cooldown (matches ProfileSyncService.kt)
+const PROFILE_SUBMIT_COOLDOWN_MS = 15000;
+const PROFILE_MAX_EDITS_PER_DAY = 2;
+const PROFILE_RATE_KEY = 'studytimer_profile_edit_rate_v1';
+let _lastProfileSubmitMs = 0;
+
+function getProfileRateState() {
+  const today = new Date().toISOString().slice(0, 10);
+  try {
+    const raw = JSON.parse(localStorage.getItem(PROFILE_RATE_KEY) || '{}');
+    if (raw.date !== today) return { date: today, name: 0, bio: 0, image: 0 };
+    return {
+      date: today,
+      name: Number(raw.name) || 0,
+      bio: Number(raw.bio) || 0,
+      image: Number(raw.image) || 0
+    };
+  } catch (_) {
+    return { date: today, name: 0, bio: 0, image: 0 };
+  }
+}
+
+function canEditProfileFieldToday(field) {
+  return (getProfileRateState()[field] || 0) < PROFILE_MAX_EDITS_PER_DAY;
+}
+
+function incrementProfileEditCounts(nameChanged, bioChanged, imageChanged) {
+  const state = getProfileRateState();
+  if (nameChanged) state.name += 1;
+  if (bioChanged) state.bio += 1;
+  if (imageChanged) state.image += 1;
+  try {
+    localStorage.setItem(PROFILE_RATE_KEY, JSON.stringify(state));
+  } catch (_) {}
+}
+
+function isProfileSignedIn() {
+  return Boolean(appState.currentUser && appState.currentUser.id && supabaseClient);
+}
+
+function syncProfileTrackChips(value) {
+  const target = (value || '').trim().toLowerCase();
+  document.querySelectorAll('#profileTrackChips .profile-track-chip').forEach(chip => {
+    chip.classList.toggle('active', (chip.dataset.track || '').toLowerCase() === target);
+  });
+}
+
+function setProfileEditMode(isEditing) {
+  const form = document.getElementById('profileCustomizationForm');
+  const editBtn = document.getElementById('btnStartEditProfile');
+  if (!isProfileSignedIn()) {
+    form?.classList.add('hidden');
+    editBtn?.classList.add('hidden');
+    return;
+  }
+  form?.classList.toggle('hidden', !isEditing);
+  editBtn?.classList.toggle('hidden', isEditing);
+}
+
+async function refreshProfileStatusFromCloud() {
+  if (!isProfileSignedIn()) return;
+  const current = appState.userProfile || {};
+  const isPending = current.moderationStatus === 'PENDING_APPROVAL' || current.moderationStatus === 'PENDING' || current.profileStatus === 'pending';
+  if (!isPending) return;
+  try {
+    const { data, error } = await supabaseClient
+      .from('user_sync_data')
+      .select('profile_status, user_name, profile_image_uri, pending_profile_json, updated_at')
+      .eq('user_id', appState.currentUser.id)
+      .maybeSingle();
+    if (error || !data) return;
+
+    const status = (data.profile_status || 'approved').toLowerCase();
+    if (status === 'approved') {
+      const approvedName = data.user_name || current.lastApprovedDisplayName || current.displayName;
+      const approvedAvatar = data.profile_image_uri || current.lastApprovedAvatar || current.avatarUrl;
+      appState.userProfile = {
+        ...current,
+        displayName: approvedName,
+        lastApprovedDisplayName: approvedName,
+        pendingDisplayName: null,
+        avatarUrl: approvedAvatar,
+        lastApprovedAvatar: approvedAvatar,
+        avatarPreset: approvedAvatar,
+        moderationStatus: 'APPROVED',
+        profileStatus: 'approved',
+        photoApproved: true
+      };
+      appState.approvedDisplayName = approvedName;
+      saveLocalState();
+      renderUserProfileUI();
+      updateProfileLivePreview();
+      document.getElementById('profilePendingNote')?.classList.add('hidden');
+    } else if (status === 'rejected') {
+      const fallbackName = current.lastApprovedDisplayName || data.user_name || 'Student';
+      const fallbackAvatar = current.lastApprovedAvatar || data.profile_image_uri || '';
+      const fallbackBio = current.lastApprovedBio || '';
+      appState.userProfile = {
+        ...current,
+        displayName: fallbackName,
+        pendingDisplayName: null,
+        bio: fallbackBio,
+        mood: fallbackBio,
+        avatarUrl: fallbackAvatar,
+        avatarPreset: fallbackAvatar,
+        moderationStatus: 'APPROVED',
+        profileStatus: 'approved',
+        photoApproved: true
+      };
+      saveLocalState();
+      renderUserProfileUI();
+      updateProfileLivePreview();
+      document.getElementById('profilePendingNote')?.classList.add('hidden');
+    }
+  } catch (err) {
+    console.debug('Profile status refresh skipped:', err);
+  }
+}
+
 function openProfileModal() {
   const modal = document.getElementById('profileModalOverlay');
   if (!modal) return;
@@ -27,6 +146,25 @@ function openProfileModal() {
   selectedBannerTheme = 'banner-midnight';
   selectedCountryFlag = '🌐';
 
+  const signedIn = isProfileSignedIn();
+  const guestCard = document.getElementById('profileGuestCard');
+  const emailEl = document.getElementById('previewUserEmail');
+  const pendingNote = document.getElementById('profilePendingNote');
+
+  guestCard?.classList.toggle('hidden', signedIn);
+  if (emailEl) {
+    if (signedIn && appState.currentUser?.email) {
+      emailEl.textContent = appState.currentUser.email;
+      emailEl.classList.remove('hidden');
+    } else {
+      emailEl.textContent = '';
+      emailEl.classList.add('hidden');
+    }
+  }
+
+  const isPending = signedIn && (profile.moderationStatus === 'PENDING_APPROVAL' || profile.moderationStatus === 'PENDING' || profile.profileStatus === 'pending');
+  pendingNote?.classList.toggle('hidden', !isPending);
+
   const nameInput = document.getElementById('inputProfileDisplayName');
   const bioInput = document.getElementById('inputProfileBio') || document.getElementById('inputProfileMood');
   const examInput = document.getElementById('inputProfileExam');
@@ -34,13 +172,13 @@ function openProfileModal() {
   const participateToggle = document.getElementById('checkLeaderboardParticipate') || document.getElementById('checkLeaderboardPublic');
   const liveStatusToggle = document.getElementById('checkShareLiveStatus');
 
-  if (nameInput) {
-    nameInput.value = profile.displayName || 
-                      appState.currentUser?.user_metadata?.full_name || 
-                      appState.currentUser?.user_metadata?.name || 
-                      appState.currentUser?.email?.split('@')[0] || 
+  const initialName = profile.pendingDisplayName ||
+                      profile.displayName ||
+                      appState.currentUser?.user_metadata?.full_name ||
+                      appState.currentUser?.user_metadata?.name ||
+                      appState.currentUser?.email?.split('@')[0] ||
                       'Student';
-  }
+  if (nameInput) nameInput.value = initialName;
   if (bioInput) bioInput.value = profile.bio || profile.mood || profile.motto || '';
   if (examInput) examInput.value = profile.targetExam || profile.examTarget || 'Self-Study';
   if (goalInput) goalInput.value = profile.dailyGoalMinutes || appState.dailyGoalMinutes || 120;
@@ -51,63 +189,19 @@ function openProfileModal() {
     liveStatusToggle.checked = profile.leaderboard_share_live_status !== false;
   }
 
-  // Reset Submenu Tabs to Photo & Avatar by default
-  switchProfileTab('tab-avatar');
-
-  // Check if avatar is a custom photo vs preset
-  const isCustomPhoto = /^(http|https|data:|assets\/|\/|blob:)/i.test((selectedAvatarPreset || '').trim());
-  const photoPreviewImg = document.getElementById('customPhotoPreviewImg');
-  const photoFallback = document.getElementById('customPhotoPreviewFallback');
-  const btnRemovePhoto = document.getElementById('btnRemoveCustomPhoto');
-  const photoUrlInput = document.getElementById('inputProfilePhotoUrl');
-  const statusCard = document.getElementById('photoUrlStatusCard');
-  const statusIcon = document.getElementById('photoUrlStatusIcon');
-  const statusTitle = document.getElementById('photoUrlStatusTitle');
-  const statusDesc = document.getElementById('photoUrlStatusDesc');
-
-  if (photoPreviewImg && photoFallback) {
-    if (isCustomPhoto) {
-      photoPreviewImg.src = selectedAvatarPreset;
-      photoPreviewImg.classList.remove('hidden');
-      photoFallback.classList.add('hidden');
-      btnRemovePhoto?.classList.remove('hidden');
-      
-      const isAutoAuthAvatar = selectedAvatarPreset.includes('supabase.co') || 
-                               selectedAvatarPreset.includes('googleusercontent.com') ||
-                               selectedAvatarPreset.includes('google.com') ||
-                               selectedAvatarPreset.startsWith('data:image/');
-      if (photoUrlInput) {
-        photoUrlInput.value = (selectedAvatarPreset.startsWith('http') && !isAutoAuthAvatar) ? selectedAvatarPreset : '';
-      }
-      if (statusCard) {
-        statusCard.className = 'photo-url-status-card is-valid';
-        statusCard.classList.remove('hidden');
-        if (statusIcon) statusIcon.textContent = '✓';
-        if (statusTitle) statusTitle.textContent = 'Photo Active';
-        if (statusDesc) statusDesc.textContent = (profile.moderationStatus === 'APPROVED' || profile.photoApproved) ? 'Verified' : 'In review';
-      }
-    } else {
-      photoPreviewImg.src = '';
-      photoPreviewImg.classList.add('hidden');
-      const curDisplayName = profile.displayName || appState.currentUser?.user_metadata?.full_name || 'Student';
-      photoFallback.textContent = curDisplayName.trim().charAt(0).toUpperCase() || 'S';
-      photoFallback.classList.remove('hidden');
-      btnRemovePhoto?.classList.add('hidden');
-      if (photoUrlInput) photoUrlInput.value = '';
-      if (statusCard) statusCard.classList.add('hidden');
-    }
-  }
-
+  syncProfileTrackChips(examInput?.value || 'Self-Study');
+  setProfileEditMode(false);
   updateProfileLivePreview();
   lockBodyScroll();
   modal.classList.remove('hidden');
 
-  // Ensure modal and form start at the top showing the Hero Profile Card
   const modalCard = document.getElementById('profileModalCard');
-  const formBody = document.getElementById('profileCustomizationForm');
-  if (formBody) formBody.scrollTop = 0;
   if (modalCard) modalCard.scrollTop = 0;
   modal.scrollTop = 0;
+
+  if (isPending) {
+    refreshProfileStatusFromCloud();
+  }
 }
 
 function switchProfileTab(tabName) {
@@ -143,20 +237,17 @@ function updateProfileLivePreview() {
   const previewGoalBadge = document.getElementById('previewGoalBadge');
   const previewMottoText = document.getElementById('previewMottoText') || document.getElementById('previewBioText');
 
-  const rawName = (nameInput?.value.trim() || 'Student').slice(0, 24);
-  const examVal = (examInput?.value.trim() || 'Self-Study').slice(0, 40);
-  const bioVal = (bioInput?.value.trim() || '🎯 Consistency over intensity').slice(0, 150);
+  const rawName = (nameInput?.value.trim() || appState.userProfile?.displayName || 'Student').slice(0, 24);
+  const examVal = (examInput?.value.trim() || appState.userProfile?.targetExam || 'Self-Study').slice(0, 40);
+  const bioVal = (bioInput?.value.trim() || appState.userProfile?.bio || '').slice(0, 150);
   const goalVal = parseInt(goalInput?.value || '120', 10) || 120;
-
-  if (previewCard) previewCard.className = 'profile-hero-showcase';
-  if (previewAvatarCircle) previewAvatarCircle.className = 'hero-avatar-circle';
 
   if (previewAvatarIcon) {
     const isUrl = /^(http|https|data:|assets\/|\/|blob:)/i.test((selectedAvatarPreset || '').trim());
     const fallbackInit = escapeHtml((rawName || 'S').trim().charAt(0).toUpperCase() || 'S');
     const bgColor = getGoogleAvatarColor(rawName);
     if (isUrl) {
-      previewAvatarIcon.innerHTML = '<img src="' + selectedAvatarPreset + '" alt="Avatar Preview" style="width:100%; height:100%; object-fit:cover; border-radius:50%;" onerror="this.outerHTML=\'<span class=&quot;avatar-initial&quot; style=&quot;background:' + bgColor + ';color:#ffffff;font-weight:700;&quot;>' + fallbackInit + '</span>\'">';
+      previewAvatarIcon.innerHTML = '<img src="' + selectedAvatarPreset + '" alt="Avatar Preview" style="width:100%; height:100%; object-fit:cover; border-radius:50%;" onerror="this.outerHTML=\'<span class=&quot;avatar-initial&quot; style=&quot;background:' + bgColor + ';color:#ffffff;font-weight:700;display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;&quot;>' + fallbackInit + '</span>\'">';
     } else {
       previewAvatarIcon.innerHTML = '<span class="avatar-initial" style="background:' + bgColor + ';color:#ffffff;font-weight:700;display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;">' + fallbackInit + '</span>';
     }
@@ -164,9 +255,17 @@ function updateProfileLivePreview() {
 
   if (previewDisplayName) previewDisplayName.textContent = rawName;
   if (previewRolePill) previewRolePill.textContent = 'Scholar';
-  if (previewExamBadge) previewExamBadge.textContent = '🎯 ' + examVal;
-  if (previewGoalBadge) previewGoalBadge.textContent = '⏱️ ' + goalVal + 'm Goal';
-  if (previewMottoText) previewMottoText.textContent = bioVal;
+  if (previewExamBadge) previewExamBadge.textContent = examVal;
+  if (previewGoalBadge) previewGoalBadge.textContent = goalVal + 'm Goal';
+  if (previewMottoText) {
+    if (bioVal) {
+      previewMottoText.textContent = '\u201C' + bioVal + '\u201D';
+      previewMottoText.classList.remove('hidden');
+    } else {
+      previewMottoText.textContent = '';
+      previewMottoText.classList.add('hidden');
+    }
+  }
 }
 
 // Simple deterministic hash for stealth IDs
@@ -286,6 +385,20 @@ async function notifyAdminModerationWebhook(payload) {
 
 async function handleSaveProfile(e) {
   e.preventDefault();
+  const signedIn = isProfileSignedIn();
+  if (!signedIn) {
+    showToast('Please sign in with Google to save your profile.', 'warning');
+    return;
+  }
+
+  const now = Date.now();
+  const elapsed = now - _lastProfileSubmitMs;
+  if (elapsed < PROFILE_SUBMIT_COOLDOWN_MS) {
+    const waitSecs = Math.max(1, Math.ceil((PROFILE_SUBMIT_COOLDOWN_MS - elapsed) / 1000));
+    showToast(`Please wait ${waitSecs} seconds before submitting another profile update.`, 'warning');
+    return;
+  }
+
   const nameInput = document.getElementById('inputProfileDisplayName');
   const bioInput = document.getElementById('inputProfileBio') || document.getElementById('inputProfileMood');
   const examInput = document.getElementById('inputProfileExam');
@@ -293,131 +406,187 @@ async function handleSaveProfile(e) {
   const participateToggle = document.getElementById('checkLeaderboardParticipate') || document.getElementById('checkLeaderboardPublic');
   const liveStatusToggle = document.getElementById('checkShareLiveStatus');
 
-  const displayName = (nameInput?.value.trim() || 'Student').slice(0, 24);
+  const displayName = (nameInput?.value.trim() || '').slice(0, 24);
   const bio = (bioInput?.value.trim() || '').slice(0, 150);
   const targetExam = (examInput?.value.trim() || 'Self-Study').slice(0, 40);
   const dailyGoalMinutes = Math.min(960, Math.max(15, parseInt(goalInput?.value || '120', 10) || 120));
   const isParticipate = participateToggle ? Boolean(participateToggle.checked) : true;
   const isShareLive = liveStatusToggle ? Boolean(liveStatusToggle.checked) : true;
 
-  // Profanity Defense Check
-  if (hasProfanity(displayName) || hasProfanity(bio) || hasProfanity(targetExam)) {
-    showToast('Please keep display names, bio, and target exam respectful & friendly', 'error');
+  if (!displayName) {
+    showToast('Please enter a valid display name.', 'error');
     return;
   }
 
-  // Attempt Supabase Storage upload for custom base64 photo
-  let avatarValueToSave = sanitizeAvatar(selectedAvatarPreset || '');
-  if (avatarValueToSave.startsWith('data:image/') && supabaseClient && appState.currentUser) {
-    const storageUrl = await uploadAvatarToSupabaseStorage(avatarValueToSave, appState.currentUser.id);
-    if (storageUrl) {
-      avatarValueToSave = storageUrl;
-      selectedAvatarPreset = storageUrl;
-    }
+  // Step 1: Pre-sanitization profanity check (0 API calls)
+  if (hasProfanity(displayName) || (bio && hasProfanity(bio)) || hasProfanity(targetExam)) {
+    showToast('Display name, motto, or track contains inappropriate words.', 'error');
+    return;
   }
 
-  const isCustomPhoto = /^(http|https|data:|blob:)/i.test(avatarValueToSave.trim());
   const prevProfile = appState.userProfile || {};
-  const previousApprovedAvatar = (prevProfile.moderationStatus === 'APPROVED' && prevProfile.avatarUrl)
-    ? prevProfile.avatarUrl
-    : (prevProfile.lastApprovedAvatar || prevProfile.avatarPreset || '');
+  const preservedApprovedName = (prevProfile.lastApprovedDisplayName || '').trim() || prevProfile.displayName || 'Student';
+  const preservedApprovedBio = (prevProfile.lastApprovedBio !== undefined ? prevProfile.lastApprovedBio : prevProfile.bio) || '';
+  const preservedApprovedAvatar = prevProfile.lastApprovedAvatar || prevProfile.avatarUrl || prevProfile.avatarPreset || '';
 
-  const isPhotoChanged = isCustomPhoto && (avatarValueToSave !== prevProfile.avatarUrl && avatarValueToSave !== prevProfile.avatarPreset);
-  const isNameChanged = Boolean(prevProfile.displayName && displayName.trim() !== prevProfile.displayName.trim());
-  const isBioChanged = Boolean(prevProfile.bio !== undefined && bio.trim() !== (prevProfile.bio || prevProfile.mood || '').trim());
+  const candidateAvatar = sanitizeAvatar(selectedAvatarPreset || '');
+  const isDataUpload = candidateAvatar.startsWith('data:image/');
+  const isNameChanged = displayName !== preservedApprovedName.trim();
+  const isBioChanged = Boolean(bio && bio !== preservedApprovedBio.trim());
+  const isPhotoChanged = Boolean(candidateAvatar && candidateAvatar !== preservedApprovedAvatar && /^(http|https|data:image\/)/i.test(candidateAvatar));
 
-  const isStatusApproved = !isCustomPhoto && !isNameChanged;
-  const lastApprovedName = isStatusApproved
-    ? displayName
-    : (prevProfile.lastApprovedDisplayName || appState.approvedDisplayName || (prevProfile.profileStatus === 'approved' ? prevProfile.displayName : 'Student'));
-  const lastApprovedAvatarVal = (!isCustomPhoto && avatarValueToSave)
-    ? avatarValueToSave
-    : (prevProfile.lastApprovedAvatar || previousApprovedAvatar || '');
-
-  appState.userProfile = {
-    ...prevProfile,
-    displayName,
-    lastApprovedDisplayName: lastApprovedName,
-    pendingDisplayName: isNameChanged ? displayName : null,
-    bio,
-    targetExam,
-    dailyGoalMinutes,
-    avatarUrl: avatarValueToSave,
-    lastApprovedAvatar: lastApprovedAvatarVal,
-    avatarPresetId: isCustomPhoto ? 'avatar_custom' : (selectedAvatarPreset || 'avatar_default'),
-    moderationStatus: isStatusApproved ? 'APPROVED' : 'PENDING_APPROVAL',
-    profileStatus: isStatusApproved ? 'approved' : 'pending',
-    photoApproved: !isCustomPhoto,
-    leaderboard_participate: isParticipate,
-    leaderboard_share_live_status: isShareLive,
-    // Backward compatibility aliases
-    mood: bio,
-    motto: bio,
-    examTarget: targetExam,
-    avatarPreset: avatarValueToSave,
-    fallbackSticker: isCustomPhoto ? previousApprovedAvatar : avatarValueToSave,
-    isPublicLeaderboard: isParticipate,
-    avatarRing: 'glow-gold',
-    bannerTheme: 'banner-midnight',
-    countryFlag: '🌐',
-    updatedAt: Date.now()
-  };
-
-  if (isStatusApproved) {
-    appState.approvedDisplayName = displayName;
+  // Step 2: Daily per-field rate limit (matches Android: 2/day per field)
+  if (isPhotoChanged && !canEditProfileFieldToday('image')) {
+    showToast(`You can update your profile photo up to ${PROFILE_MAX_EDITS_PER_DAY} times per day. Try again tomorrow.`, 'warning');
+    return;
   }
-  appState.dailyGoalMinutes = dailyGoalMinutes;
-
-  saveLocalState();
-  renderUserProfileUI();
-  closeProfileModal();
-
-  if (isCustomPhoto || isNameChanged) {
-    showToast('Profile saved! Submitted for admin review', 'success');
-  } else {
-    showToast('Profile updated successfully!', 'success');
+  if (isNameChanged && !canEditProfileFieldToday('name')) {
+    showToast(`You can update your display name up to ${PROFILE_MAX_EDITS_PER_DAY} times per day. Try again tomorrow.`, 'warning');
+    return;
+  }
+  if (isBioChanged && !canEditProfileFieldToday('bio')) {
+    showToast(`You can update your motto up to ${PROFILE_MAX_EDITS_PER_DAY} times per day. Try again tomorrow.`, 'warning');
+    return;
   }
 
-  const requiresModeration = isNameChanged || isBioChanged || isPhotoChanged || hasProfanity(displayName) || hasProfanity(bio);
-  if (requiresModeration) {
-    notifyAdminModerationWebhook({
-      user_id: appState.currentUser?.id || 'guest_' + Date.now(),
-      display_name: displayName,
-      previous_name: prevProfile.displayName || '',
-      email: appState.currentUser?.email || '',
-      status_mood: bio,
-      previous_bio: prevProfile.bio || prevProfile.mood || '',
-      avatar_url: avatarValueToSave,
-      previous_avatar: prevProfile.avatarUrl || prevProfile.avatarPreset || '',
-      photo_changed: isPhotoChanged
-    });
+  const saveBtn = document.getElementById('btnSaveProfile');
+  const origText = saveBtn?.textContent || 'Save Changes';
+  if (saveBtn) {
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Saving...';
   }
 
-  const publicAvatarUrl = getPublicLeaderboardAvatarUrl(appState.userProfile);
-  if (supabaseClient && appState.currentUser) {
-    try {
-      await supabaseClient
-        .from('daily_leaderboard')
-        .update({
-          avatar_ring: selectedAvatarRing || 'glow-gold',
-          country_flag: countryFlag || '🌐',
-          avatar_url: publicAvatarUrl,
-          is_stealth: Boolean(isStealth)
-        })
-        .eq('user_id', appState.currentUser.id);
-    } catch (dbErr) {
-      console.warn('Leaderboard direct avatar ring sync error:', dbErr);
+  _lastProfileSubmitMs = now;
+
+  try {
+    // Step 3: Upload compressed photo to Supabase Storage if newly selected
+    let effectivePublicAvatar = candidateAvatar;
+    if (isDataUpload) {
+      const storageUrl = await uploadAvatarToSupabaseStorage(candidateAvatar, appState.currentUser.id);
+      if (storageUrl) {
+        effectivePublicAvatar = storageUrl;
+        selectedAvatarPreset = storageUrl;
+      } else {
+        effectivePublicAvatar = preservedApprovedAvatar;
+      }
     }
-  }
 
-  await pushDataToCloud(false, true);
+    const effectivePhotoChanged = Boolean(effectivePublicAvatar && effectivePublicAvatar !== preservedApprovedAvatar && /^https?:\/\//i.test(effectivePublicAvatar));
+    const requiresModeration = isNameChanged || isBioChanged || effectivePhotoChanged;
+    const nowMs = Date.now();
 
-  leaderboardTimeframeCache.daily = { data: null, timestamp: 0 };
-  leaderboardTimeframeCache.weekly = { data: null, timestamp: 0 };
-  leaderboardTimeframeCache.monthly = { data: null, timestamp: 0 };
-  const lbModal = document.getElementById('leaderboardModalOverlay');
-  if (lbModal && !lbModal.classList.contains('hidden')) {
-    fetchLeaderboard(true);
+    const changedFields = [];
+    if (isNameChanged) changedFields.push('name');
+    if (isBioChanged) changedFields.push('bio');
+    if (effectivePhotoChanged) changedFields.push('image');
+
+    const pendingJson = {
+      changed_fields: changedFields,
+      display_name: displayName,
+      displayName: displayName,
+      last_approved_name: preservedApprovedName,
+      mood: bio,
+      bio: bio,
+      last_approved_bio: preservedApprovedBio,
+      exam_target: targetExam,
+      targetExam: targetExam,
+      avatar_preset: effectivePhotoChanged ? 'avatar_custom' : (prevProfile.avatarPresetId || 'avatar_default'),
+      avatarPreset: effectivePhotoChanged ? 'avatar_custom' : (prevProfile.avatarPresetId || 'avatar_default'),
+      avatar_url: effectivePublicAvatar,
+      avatarUrl: effectivePublicAvatar,
+      last_approved_avatar: preservedApprovedAvatar,
+      photo_changed: effectivePhotoChanged,
+      submitted_at: nowMs
+    };
+
+    const patchObj = requiresModeration
+      ? {
+          profile_status: 'pending',
+          pending_profile_json: JSON.stringify(pendingJson),
+          updated_at: nowMs
+        }
+      : {
+          profile_status: 'approved',
+          user_name: displayName,
+          profile_image_uri: effectivePublicAvatar,
+          pending_profile_json: null,
+          updated_at: nowMs
+        };
+
+    // Step 4: Direct Supabase PATCH matching Android ProfileSyncService.kt
+    // (Backend Edge Function moderate-profile handles Gemini moderation + Telegram fallback)
+    const { error } = await supabaseClient
+      .from('user_sync_data')
+      .update(patchObj)
+      .eq('user_id', appState.currentUser.id);
+
+    if (error) {
+      _lastProfileSubmitMs = 0;
+      console.error('Profile sync error:', error);
+      showToast('Failed to sync profile. Check your connection and try again.', 'error');
+      return;
+    }
+
+    appState.userProfile = {
+      ...prevProfile,
+      displayName,
+      lastApprovedDisplayName: requiresModeration ? preservedApprovedName : displayName,
+      pendingDisplayName: isNameChanged ? displayName : null,
+      bio,
+      lastApprovedBio: requiresModeration ? preservedApprovedBio : bio,
+      targetExam,
+      dailyGoalMinutes,
+      avatarUrl: effectivePublicAvatar,
+      lastApprovedAvatar: requiresModeration ? preservedApprovedAvatar : effectivePublicAvatar,
+      avatarPresetId: effectivePhotoChanged ? 'avatar_custom' : (prevProfile.avatarPresetId || 'avatar_default'),
+      moderationStatus: requiresModeration ? 'PENDING_APPROVAL' : 'APPROVED',
+      profileStatus: requiresModeration ? 'pending' : 'approved',
+      photoApproved: !effectivePhotoChanged,
+      leaderboard_participate: isParticipate,
+      leaderboard_share_live_status: isShareLive,
+      mood: bio,
+      motto: bio,
+      examTarget: targetExam,
+      avatarPreset: effectivePublicAvatar,
+      fallbackSticker: preservedApprovedAvatar,
+      isPublicLeaderboard: isParticipate,
+      updatedAt: nowMs
+    };
+
+    if (!requiresModeration) {
+      appState.approvedDisplayName = displayName;
+    }
+    appState.dailyGoalMinutes = dailyGoalMinutes;
+
+    if (requiresModeration) {
+      incrementProfileEditCounts(isNameChanged, isBioChanged, effectivePhotoChanged);
+    }
+
+    saveLocalState();
+    renderUserProfileUI();
+    setProfileEditMode(false);
+    document.getElementById('profilePendingNote')?.classList.toggle('hidden', !requiresModeration);
+    updateProfileLivePreview();
+    showToast('✓ Profile updated.', 'success');
+
+    // Only trigger full cloud sync when no moderation is pending so we never
+    // race with moderate-profile and overwrite user_name / profile_image_uri.
+    if (!requiresModeration) {
+      await pushDataToCloud(false, true);
+    }
+
+    leaderboardTimeframeCache.daily = { data: null, timestamp: 0 };
+    leaderboardTimeframeCache.weekly = { data: null, timestamp: 0 };
+    leaderboardTimeframeCache.monthly = { data: null, timestamp: 0 };
+    const lbModal = document.getElementById('leaderboardModalOverlay');
+    if (lbModal && !lbModal.classList.contains('hidden')) {
+      fetchLeaderboard(true);
+    }
+  } finally {
+    if (saveBtn) {
+      saveBtn.disabled = false;
+      saveBtn.textContent = origText;
+    }
   }
 }
 
@@ -427,7 +596,10 @@ function initProfileCustomizationSystem() {
 
   // Close triggers
   document.getElementById('btnCloseProfileModal')?.addEventListener('click', closeProfileModal);
-  document.getElementById('btnCancelProfileModal')?.addEventListener('click', closeProfileModal);
+  document.getElementById('btnCancelProfileModal')?.addEventListener('click', () => {
+    setProfileEditMode(false);
+    updateProfileLivePreview();
+  });
   document.getElementById('profileModalOverlay')?.addEventListener('click', (e) => {
     if (e.target.id === 'profileModalOverlay') closeProfileModal();
   });
@@ -438,14 +610,44 @@ function initProfileCustomizationSystem() {
   document.getElementById('navUserAvatarWrap')?.addEventListener('click', openProfileModal);
   document.getElementById('btnTopbarUser')?.addEventListener('click', openProfileModal);
 
-  // Quick Change Photo button on Hero Avatar Showcase
-  document.getElementById('btnHeroQuickChangePhoto')?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    switchProfileTab('tab-avatar');
-    document.getElementById('inputProfilePhotoFile')?.click();
+  // Edit Profile toggle & Sign in CTA
+  document.getElementById('btnStartEditProfile')?.addEventListener('click', () => setProfileEditMode(true));
+  document.getElementById('btnProfileSignInGoogle')?.addEventListener('click', () => {
+    closeProfileModal();
+    if (typeof signInWithGoogle === 'function') {
+      signInWithGoogle();
+    } else {
+      document.getElementById('btnGoogleSignIn')?.click();
+    }
   });
+
+  // Focus track chips
+  document.querySelectorAll('#profileTrackChips .profile-track-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const track = chip.dataset.track || 'Self-Study';
+      const examInput = document.getElementById('inputProfileExam');
+      if (examInput) examInput.value = track;
+      syncProfileTrackChips(track);
+      updateProfileLivePreview();
+    });
+  });
+
+  document.getElementById('inputProfileExam')?.addEventListener('input', (e) => {
+    syncProfileTrackChips(e.target.value);
+    updateProfileLivePreview();
+  });
+
+  // Avatar circle opens file picker directly (with daily edit limit check for signed-in users)
   document.getElementById('heroAvatarCircleWrap')?.addEventListener('click', () => {
-    switchProfileTab('tab-avatar');
+    if (!isProfileSignedIn()) {
+      showToast('Please sign in with Google to update your profile photo.', 'info');
+      return;
+    }
+    if (!canEditProfileFieldToday('image')) {
+      showToast(`You can update your profile photo up to ${PROFILE_MAX_EDITS_PER_DAY} times per day.`, 'warning');
+      return;
+    }
+    document.getElementById('inputProfilePhotoFile')?.click();
   });
 
   // Tab navigation

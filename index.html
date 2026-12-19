@@ -89,7 +89,7 @@
   <link rel="stylesheet" href="style.css?v=5.4.1">
   <link rel="stylesheet" href="css/study-base.css?v=5.3.0">
   <link rel="stylesheet" href="css/study-workspace.css?v=5.3.0">
-  <link rel="stylesheet" href="css/study-leaderboard.css?v=5.3.0">
+  <link rel="stylesheet" href="css/study-leaderboard.css?v=5.4.3">
   <link rel="stylesheet" href="css/study-themes.css?v=5.3.0">
   <link rel="stylesheet" href="css/study-audio.css?v=5.3.0">
   <link rel="stylesheet" href="css/study-sidebar.css?v=5.4.1">
@@ -1068,163 +1068,90 @@
        PROFILE CUSTOMIZATION & AVATAR MODAL
        ======================================================== -->
   <div class="modal-overlay hidden" id="profileModalOverlay">
-    <div class="modal-card modal-card-profile" id="profileModalCard">
-      <button class="modal-close-btn" id="btnCloseProfileModal" aria-label="Close Profile Settings">&times;</button>
-      
-      <!-- Pinned Top Header, Live Profile Card Preview & Tabs Navigation -->
-      <div class="profile-modal-top-pinned">
-        <div class="modal-header">
-          <div class="modal-icon-wrap" style="background: rgba(139, 92, 246, 0.12); color: #8b5cf6;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-              <circle cx="12" cy="7" r="4"></circle>
-            </svg>
-          </div>
-          <div>
-            <h3 class="modal-title">Customize Profile</h3>
-            <p class="modal-subtitle">Personalize your student identity &amp; card.</p>
-          </div>
-        </div>
-
-        <!-- Live Profile Card Preview (Fixed at Top) -->
-        <div class="profile-hero-wrap">
-          <div class="profile-hero-showcase" id="previewProfileCard">
-            <div class="hero-showcase-body">
-              <div class="hero-avatar-col">
-                <div class="hero-avatar-circle-wrap" id="heroAvatarCircleWrap" title="Click to Change Photo">
-                  <div class="hero-avatar-circle" id="previewAvatarCircle">
-                    <span class="hero-avatar-icon" id="previewAvatarIcon"><span class="avatar-initial">S</span></span>
-                  </div>
-                  <button type="button" class="hero-avatar-edit-badge" id="btnHeroQuickChangePhoto" title="Change Photo" aria-label="Change Photo">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
-                  </button>
-                </div>
-              </div>
-              <div class="hero-details-col">
-                <div class="hero-name-row">
-                  <strong class="hero-name" id="previewDisplayName">Student</strong>
-                  <span class="hero-role-pill" id="previewRolePill">Scholar</span>
-                </div>
-                <div class="hero-tags-row">
-                  <span class="hero-exam-pill" id="previewExamBadge">🎯 Self-Study</span>
-                  <span class="hero-goal-pill" id="previewGoalBadge">⏱️ 120m Goal</span>
-                </div>
-                <p class="hero-motto" id="previewMottoText">🎯 Consistency over intensity</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Customization Submenu Navigation Tabs (Fixed under Profile Card) -->
-        <div class="profile-submenu-nav-wrap">
-          <div class="profile-submenu-nav" id="profileSubmenuNav" role="tablist">
-            <button type="button" class="profile-tab-btn active" data-tab="tab-avatar" role="tab" aria-selected="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
-              <span>Photo</span>
-            </button>
-            <button type="button" class="profile-tab-btn" data-tab="tab-identity" role="tab" aria-selected="false">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-              <span>Identity</span>
-            </button>
-            <button type="button" class="profile-tab-btn" data-tab="tab-privacy" role="tab" aria-selected="false">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-              <span>Privacy</span>
-            </button>
-          </div>
-        </div>
+    <div class="modal-card modal-card-profile profile-sheet" id="profileModalCard" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+      <div class="profile-sheet-header">
+        <h3 class="profile-sheet-title" id="profileModalTitle">Profile</h3>
+        <button type="button" class="modal-close-btn" id="btnCloseProfileModal" aria-label="Close Profile">&times;</button>
       </div>
 
-      <form class="modal-body profile-modal-body" id="profileCustomizationForm">
-        
-        <!-- Tab 1: Profile Photo -->
-        <div class="profile-tab-panel active" id="panel-tab-avatar">
-          <div class="photo-upload-box">
-            <div class="photo-upload-container">
-              <div class="photo-upload-preview-wrap">
-                <div class="photo-upload-circle" id="customPhotoPreviewCircle">
-                  <img id="customPhotoPreviewImg" class="hidden" alt="Profile Preview">
-                  <span id="customPhotoPreviewFallback" class="avatar-initial">S</span>
-                </div>
-                <div class="photo-upload-actions">
-                  <div class="photo-btn-group">
-                    <label class="btn btn-primary btn-sm photo-upload-btn" for="inputProfilePhotoFile">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-                      <span>Upload Photo</span>
-                    </label>
-                    <input type="file" id="inputProfilePhotoFile" accept="image/png, image/jpeg, image/webp, image/gif" class="hidden">
-                    <button type="button" class="btn btn-secondary btn-sm hidden" id="btnRemoveCustomPhoto">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-                      <span>Remove</span>
-                    </button>
-                  </div>
-                  <span class="input-hint-sub">PNG, JPG, WebP, GIF</span>
-                </div>
-              </div>
+      <!-- Public Identity Card (Android Parity) -->
+      <div class="profile-identity-card" id="previewProfileCard">
+        <button type="button" class="profile-avatar-btn" id="heroAvatarCircleWrap" title="Change profile photo" aria-label="Change profile photo">
+          <span class="profile-avatar-ring" id="previewAvatarCircle">
+            <span class="profile-avatar-content" id="previewAvatarIcon"><span class="avatar-initial">S</span></span>
+          </span>
+          <span class="profile-avatar-cam" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+          </span>
+        </button>
+        <input type="file" id="inputProfilePhotoFile" accept="image/png, image/jpeg, image/webp, image/gif" class="hidden">
 
-              <!-- URL Input Row -->
-              <div class="photo-url-row">
-                <div class="photo-url-input-wrap">
-                  <input type="url" id="inputProfilePhotoUrl" placeholder="Or paste image URL..." autocomplete="off">
-                  <button type="button" class="btn btn-secondary btn-sm" id="btnApplyPhotoUrl">Apply</button>
-                </div>
-                <!-- Live Image Validation Status Card -->
-                <div class="photo-url-status-card hidden" id="photoUrlStatusCard">
-                  <div class="photo-url-status-left">
-                    <span class="photo-url-status-indicator" id="photoUrlStatusIcon">✓</span>
-                    <div class="photo-url-status-text">
-                      <strong id="photoUrlStatusTitle">Photo Active</strong>
-                      <span id="photoUrlStatusDesc">Verified</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+        <strong class="profile-identity-name" id="previewDisplayName">Student</strong>
+        <span class="profile-identity-email hidden" id="previewUserEmail"></span>
+        <span class="profile-track-pill" id="previewExamBadge">Self-Study</span>
+        <p class="profile-identity-bio hidden" id="previewMottoText"></p>
+
+        <!-- Shown when photo or edit is pending moderation -->
+        <span class="profile-pending-note hidden" id="profilePendingNote">Pending review</span>
+
+        <!-- Signed-in primary action -->
+        <button type="button" class="btn btn-primary profile-edit-trigger" id="btnStartEditProfile">Edit Profile</button>
+      </div>
+
+      <!-- Signed-out Guest Card -->
+      <div class="profile-guest-card hidden" id="profileGuestCard">
+        <strong>Sign in to sync your profile</strong>
+        <p>Back up your study logs, keep your streaks across devices, and appear on the global leaderboard.</p>
+        <button type="button" class="btn btn-primary profile-google-btn" id="btnProfileSignInGoogle">Sign in with Google</button>
+      </div>
+
+      <!-- Collapsible Edit Details Form (Signed-in Users) -->
+      <form class="profile-edit-form hidden" id="profileCustomizationForm">
+        <div class="profile-edit-section-label">Edit Details</div>
+
+        <div class="profile-field">
+          <label for="inputProfileDisplayName">Display Name</label>
+          <input type="text" id="inputProfileDisplayName" maxlength="24" placeholder="e.g. Alex_Studies" required autocomplete="off">
         </div>
 
-        <!-- Tab 2: Identity -->
-        <div class="profile-tab-panel hidden" id="panel-tab-identity">
-          <div class="input-row-grid">
-            <div class="input-group flex-1">
-              <label for="inputProfileDisplayName">Display Name</label>
-              <input type="text" id="inputProfileDisplayName" maxlength="24" placeholder="Your name (e.g. Arjun Sharma)" required autocomplete="off">
-            </div>
-            <div class="input-group flex-1">
-              <label for="inputProfileExam">Target Goal / Exam</label>
-              <input type="text" id="inputProfileExam" maxlength="40" placeholder="e.g. JEE Advanced, NEET, UPSC, Self-Study" autocomplete="off">
-            </div>
+        <div class="profile-field">
+          <label for="inputProfileExam">Focus Track</label>
+          <div class="profile-track-chips" id="profileTrackChips" role="group" aria-label="Focus Track">
+            <button type="button" class="profile-track-chip" data-track="Self-Study">Self-Study</button>
+            <button type="button" class="profile-track-chip" data-track="JEE">JEE</button>
+            <button type="button" class="profile-track-chip" data-track="NEET">NEET</button>
+            <button type="button" class="profile-track-chip" data-track="UPSC">UPSC</button>
+            <button type="button" class="profile-track-chip" data-track="Coding">Coding</button>
+            <button type="button" class="profile-track-chip" data-track="University">University</button>
           </div>
-
-          <div class="input-group">
-            <label for="inputProfileBio">Student Bio / Motto</label>
-            <input type="text" id="inputProfileBio" maxlength="150" placeholder="e.g. Consistency over intensity • Targeting AIR 100" autocomplete="off">
-          </div>
-
-          <div class="input-group">
-            <label for="inputProfileDailyGoal">Daily Focus Goal (Minutes)</label>
-            <input type="number" id="inputProfileDailyGoal" min="15" max="960" step="15" value="120" placeholder="e.g. 120 (2 hours)" autocomplete="off">
-          </div>
+          <input type="text" id="inputProfileExam" maxlength="40" placeholder="Or type a custom track" autocomplete="off">
         </div>
 
-        <!-- Tab 3: Privacy & Leaderboard -->
-        <div class="profile-tab-panel hidden" id="panel-tab-privacy">
-          <!-- Leaderboard Participation Toggle -->
-          <div class="privacy-toggle-row">
-            <div class="privacy-toggle-info">
-              <strong>Participate in Global Leaderboard</strong>
-              <p>Publish your focus hours and compete with fellow students worldwide</p>
+        <div class="profile-field">
+          <label for="inputProfileBio">Bio &amp; Motto</label>
+          <input type="text" id="inputProfileBio" maxlength="150" placeholder="Add a brief bio or study goal..." autocomplete="off">
+        </div>
+
+        <div class="profile-field">
+          <label for="inputProfileDailyGoal">Daily Goal (minutes)</label>
+          <input type="number" id="inputProfileDailyGoal" min="15" max="960" step="15" value="120" autocomplete="off">
+        </div>
+
+        <div class="profile-privacy-list">
+          <div class="profile-toggle-row">
+            <div>
+              <strong>Global Leaderboard</strong>
+              <span>Show your focus hours on public rankings</span>
             </div>
             <label class="toggle-switch">
               <input type="checkbox" id="checkLeaderboardParticipate" checked>
               <span class="toggle-slider"></span>
             </label>
           </div>
-
-          <!-- Live Status Sharing Toggle -->
-          <div class="privacy-toggle-row">
-            <div class="privacy-toggle-info">
-              <strong>Share Live Study Status</strong>
-              <p>Broadcast your active subject and color when the timer is running</p>
+          <div class="profile-toggle-row">
+            <div>
+              <strong>Live Study Status</strong>
+              <span>Share your active subject while studying</span>
             </div>
             <label class="toggle-switch">
               <input type="checkbox" id="checkShareLiveStatus" checked>
@@ -1233,20 +1160,10 @@
           </div>
         </div>
 
-        <!-- Moderation Notice Banner -->
-        <div class="moderation-notice-banner">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="notice-shield-icon">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-          </svg>
-          <span>Profile updates instantly. Moderated for safety</span>
+        <div class="profile-edit-actions">
+          <button type="button" class="btn btn-secondary" id="btnCancelProfileModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveProfile">Save Changes</button>
         </div>
-
-        <!-- Modal Actions -->
-        <div class="modal-actions-row">
-          <button type="button" class="btn btn-secondary flex-1" id="btnCancelProfileModal">Cancel</button>
-          <button type="submit" class="btn btn-primary flex-1" id="btnSaveProfile">Save Profile</button>
-        </div>
-
       </form>
     </div>
   </div>

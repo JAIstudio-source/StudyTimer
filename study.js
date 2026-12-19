@@ -10349,7 +10349,7 @@ const VIDEO_PRESETS = {
   }
 };
 
-let currentBgKey = localStorage.getItem('studytimer_bg_preset') || 'soft_baby_blue';
+let currentBgKey = localStorage.getItem('studytimer_bg_preset') || 'wave_frost_slate';
 if (BG_PRESETS[currentBgKey] === undefined && !VIDEO_PRESETS[currentBgKey] && currentBgKey !== 'custom') {
   currentBgKey = 'none';
   localStorage.setItem('studytimer_bg_preset', 'none');

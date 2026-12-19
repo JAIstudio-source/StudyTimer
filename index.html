@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
   <meta name="color-scheme" content="dark light">
+  <link rel="preload" as="image" href="assets/wallpapers/wave_frost_slate.webp" fetchpriority="high">
 
   <!-- Instant Anti-FOUC Paint Shield (Zero White Flash on Cold Load) -->
   <style>
@@ -246,6 +247,24 @@
 
   <!-- DYNAMIC AMBIENT STUDIO BACKGROUND & GLASS DIMMER -->
   <div class="studio-bg-layer" id="studioBgLayer" aria-hidden="true">
+    <script>
+      (function () {
+        try {
+          var bgKey = localStorage.getItem('studytimer_bg_preset') || 'wave_frost_slate';
+          var layer = document.getElementById('studioBgLayer');
+          if (!layer) return;
+          if (bgKey === 'none') {
+            document.body.classList.remove('has-custom-bg');
+          } else if (bgKey === 'amoled') {
+            layer.style.backgroundColor = '#000000';
+            document.body.classList.add('has-custom-bg');
+          } else if (/^(wave|soft)_[a-z_]+$/.test(bgKey)) {
+            layer.style.backgroundImage = 'url("assets/wallpapers/' + bgKey + '.webp")';
+            document.body.classList.add('has-custom-bg');
+          }
+        } catch (_) {}
+      })();
+    </script>
     <video id="studioBgVideo" class="studio-bg-video hidden" autoplay loop muted playsinline aria-hidden="true"></video>
     <iframe id="studioBgYoutubeIframe" class="studio-bg-yt-iframe hidden" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen aria-hidden="true"></iframe>
   </div>
@@ -345,13 +364,13 @@
         </div>
       </nav>
 
-      <!-- Sidebar Footer (Themes, Settings, Theme toggle) -->
+      <!-- Sidebar Footer (Wallpapers, Settings, Theme toggle) -->
       <div class="sidebar-footer">
         
         <div class="sidebar-tools-row">
-          <button type="button" class="sidebar-tool-btn" id="btnOpenBackgroundModal" title="Studio Ambience & Wallpapers" aria-label="Studio Ambience & Wallpapers">
+          <button type="button" class="sidebar-tool-btn" id="btnOpenBackgroundModal" title="Wallpapers &amp; Studio Ambience" aria-label="Wallpapers and Studio Ambience">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg>
-            <span class="sidebar-tool-label">Themes</span>
+            <span class="sidebar-tool-label">Wallpapers</span>
           </button>
           <button type="button" class="sidebar-tool-btn" id="btnOpenTimerSettings" title="Timer Settings" aria-label="Timer Settings">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
@@ -538,7 +557,7 @@
             </div>
           </div>
 
-          <button type="button" class="topbar-icon-btn" id="btnTopbarBackground" title="Wallpapers &amp; Themes" aria-label="Wallpapers and Studio Themes">
+          <button type="button" class="topbar-icon-btn" id="btnTopbarBackground" title="Wallpapers" aria-label="Wallpapers">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg>
           </button>
 
@@ -1921,7 +1940,7 @@
               <div class="bg-preset-preview" style="background-image: url('assets/wallpapers/thumbs/wave_blush_peach.webp'); background-size: cover; background-position: center;"></div>
               <span>Blush Peach</span>
             </button>
-            <button type="button" class="bg-preset-card" data-bg="wave_frost_slate">
+            <button type="button" class="bg-preset-card active" data-bg="wave_frost_slate">
               <div class="bg-preset-preview" style="background-image: url('assets/wallpapers/thumbs/wave_frost_slate.webp'); background-size: cover; background-position: center;"></div>
               <span>Frost Slate</span>
             </button>
@@ -1933,7 +1952,7 @@
               <div class="bg-preset-preview" style="background-image: url('assets/wallpapers/thumbs/soft_peach_coral.webp'); background-size: cover; background-position: center;"></div>
               <span>Peach Coral</span>
             </button>
-            <button type="button" class="bg-preset-card active" data-bg="soft_baby_blue">
+            <button type="button" class="bg-preset-card" data-bg="soft_baby_blue">
               <div class="bg-preset-preview" style="background-image: url('assets/wallpapers/thumbs/soft_baby_blue.webp'); background-size: cover; background-position: center;"></div>
               <span>Baby Blue</span>
             </button>

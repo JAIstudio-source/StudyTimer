@@ -1011,7 +1011,8 @@ html body .topbar-actions .theme-toggle-btn svg {
 
 .topbar-audio-cluster .custom-audio-select-btn {
   height: 28px;
-  padding: 0 7px;
+  min-width: 152px;
+  padding: 0 12px 0 10px;
   background: transparent !important;
   border: none !important;
   color: var(--text-secondary) !important;
@@ -1019,7 +1020,7 @@ html body .topbar-actions .theme-toggle-btn svg {
   -webkit-backdrop-filter: none !important;
   font-size: 12.5px;
   font-weight: 500;
-  gap: 5px;
+  gap: 8px;
 }
 
 .topbar-audio-cluster .custom-audio-select-btn:hover {
@@ -1028,7 +1029,7 @@ html body .topbar-actions .theme-toggle-btn svg {
 
 .topbar-audio-cluster .custom-audio-btn-label {
   font-size: 12.5px;
-  max-width: 90px;
+  max-width: 170px;
 }
 
 .topbar-audio-cluster .custom-audio-menu {
@@ -1499,11 +1500,28 @@ html body .studio-compact-footer .compact-footer-inner .footer-link-btn {
   }
 
   .topbar-audio-cluster .custom-audio-btn-label {
-    display: none !important;
+    display: inline-block !important;
+    max-width: 78px !important;
+    font-size: 12px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
   }
 
   .topbar-audio-cluster .custom-audio-select-btn {
-    padding: 0 5px !important;
+    min-width: 0 !important;
+    padding: 0 8px 0 6px !important;
+    gap: 6px !important;
+  }
+
+  @media (max-width: 380px) {
+    .topbar-audio-cluster .custom-audio-btn-label {
+      display: none !important;
+    }
+
+    .topbar-audio-cluster .custom-audio-select-btn {
+      padding: 0 5px !important;
+    }
   }
 
   .dl-label-desktop {

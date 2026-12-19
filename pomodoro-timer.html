@@ -68,7 +68,7 @@
   <meta property="og:image:width" content="1024">
   <meta property="og:image:height" content="500">
   <meta property="og:image:type" content="image/png">
-  <meta property="og:image:alt" content="StudyTimer Web â€” Online Focus Timer Preview">
+  <meta property="og:image:alt" content="StudyTimer Web — Online Focus Timer Preview">
   <meta property="og:locale" content="en_US">
 
   <!-- Twitter / X Cards -->
@@ -92,7 +92,7 @@
   <link rel="stylesheet" href="css/study-themes.css?v=5.3.0">
   <link rel="stylesheet" href="css/study-audio.css?v=5.3.0">
   <link rel="stylesheet" href="css/study-sidebar.css?v=5.4.1">
-  <link rel="stylesheet" href="css/study-responsive.css?v=5.3.0">
+  <link rel="stylesheet" href="css/study-responsive.css?v=5.4.2">
 
   <!-- Vercel Web Analytics & Speed Insights -->
   <script>
@@ -268,7 +268,7 @@
   </script>
 </head>
 <body class="demo-page-body">
-  <h1 class="sr-only">Free Aesthetic Online Pomodoro Timer â€” StudyTimer</h1>
+  <h1 class="sr-only">Free Aesthetic Online Pomodoro Timer — StudyTimer</h1>
 
   <!-- DYNAMIC AMBIENT STUDIO BACKGROUND & GLASS DIMMER -->
   <div class="studio-bg-layer" id="studioBgLayer" aria-hidden="true">
@@ -868,8 +868,8 @@
             <div class="cal-days-grid calendar-days-grid" id="calendarDaysGrid" role="grid" aria-label="Calendar Days"></div>
 
             <div class="cal-month-summary-row calendar-footer-summary" id="calMonthSummaryRow">
-              <span class="cal-summary-chip goals-met chip-goals" id="calMonthGoalsCount">âœ“ 0 Goals Met</span>
-              <span class="cal-summary-chip total-study chip-hours" id="calMonthTotalHours">â± 0h Total Study</span>
+              <span class="cal-summary-chip goals-met chip-goals" id="calMonthGoalsCount">✓ 0 Goals Met</span>
+              <span class="cal-summary-chip total-study chip-hours" id="calMonthTotalHours">⏱ 0h Total Study</span>
             </div>
           </div>
 
@@ -950,9 +950,9 @@
           <div class="seo-preset-guide-body">
             <h2>About StudyTimer Online Pomodoro Timer</h2>
             <p>StudyTimer opens directly in Pomodoro mode with customizable 25/5 and 50/10 focus intervals, automatic break transitions, ambient soundscapes, and optional Google Cloud Sync with the Android app.</p>
-            <h3>How the 25/5 &amp; 50/10 Pomodoro Method Works</h3><p>Start a 25-minute focus sprint followed by a 5-minute break, or switch to 50/10 deep-work blocks in Timer Settings. Every completed session logs automatically to your daily study total, streak calendar, and subject breakdownâ€”with zero ads or pop-ups.</p><h3>Built for Distraction-Free Browser &amp; Android Study</h3><p>Pair your Pomodoro timer with built-in lofi beats, rain ambience, or custom YouTube streams, and switch to Landscape Desk Clock mode for full-screen focus. Sign in with Google anytime to sync progress between Web and the StudyTimer Android app.</p>
+            <h3>How the 25/5 &amp; 50/10 Pomodoro Method Works</h3><p>Start a 25-minute focus sprint followed by a 5-minute break, or switch to 50/10 deep-work blocks in Timer Settings. Every completed session logs automatically to your daily study total, streak calendar, and subject breakdown—with zero ads or pop-ups.</p><h3>Built for Distraction-Free Browser &amp; Android Study</h3><p>Pair your Pomodoro timer with built-in lofi beats, rain ambience, or custom YouTube streams, and switch to Landscape Desk Clock mode for full-screen focus. Sign in with Google anytime to sync progress between Web and the StudyTimer Android app.</p>
             <h3>Can I customize the Pomodoro focus and break lengths?</h3><p>Yes. Open Timer Preferences to set any focus duration (such as 25, 50, or 90 minutes), short break, and long break interval.</p><h3>Does my Pomodoro progress sync to Android?</h3><p>Yes. Sign in with your Google account in the sidebar to sync your study sessions, streaks, and subjects between StudyTimer Web and the Android app.</p><h3>Does this online Pomodoro timer work offline?</h3><p>Yes. StudyTimer caches StudyTimer Web locally via a Service Worker so your Pomodoro timer continues working even if your internet drops.</p>
-            <p style="margin-top:10px;opacity:0.85;">Explore presets: <a href="/pomodoro-timer">Pomodoro Timer</a> Â· <a href="/stopwatch">Study Stopwatch</a> Â· <a href="/neet-study-timer">NEET Timer</a> Â· <a href="/jee-study-timer">JEE Timer</a> Â· <a href="/upsc-study-timer">UPSC Timer</a> Â· <a href="/">Android App</a></p>
+            <p style="margin-top:10px;opacity:0.85;">Explore presets: <a href="/pomodoro-timer">Pomodoro Timer</a> · <a href="/stopwatch">Study Stopwatch</a> · <a href="/neet-study-timer">NEET Timer</a> · <a href="/jee-study-timer">JEE Timer</a> · <a href="/upsc-study-timer">UPSC Timer</a> · <a href="/">Android App</a></p>
           </div>
         </details>
       </footer>
@@ -1118,10 +1118,10 @@
                   <span class="hero-role-pill" id="previewRolePill">Scholar</span>
                 </div>
                 <div class="hero-tags-row">
-                  <span class="hero-exam-pill" id="previewExamBadge">ðŸŽ¯ Self-Study</span>
-                  <span class="hero-goal-pill" id="previewGoalBadge">â±ï¸ 120m Goal</span>
+                  <span class="hero-exam-pill" id="previewExamBadge">🎯 Self-Study</span>
+                  <span class="hero-goal-pill" id="previewGoalBadge">⏱️ 120m Goal</span>
                 </div>
-                <p class="hero-motto" id="previewMottoText">ðŸŽ¯ Consistency over intensity</p>
+                <p class="hero-motto" id="previewMottoText">🎯 Consistency over intensity</p>
               </div>
             </div>
           </div>
@@ -1182,7 +1182,7 @@
                 <!-- Live Image Validation Status Card -->
                 <div class="photo-url-status-card hidden" id="photoUrlStatusCard">
                   <div class="photo-url-status-left">
-                    <span class="photo-url-status-indicator" id="photoUrlStatusIcon">âœ“</span>
+                    <span class="photo-url-status-indicator" id="photoUrlStatusIcon">✓</span>
                     <div class="photo-url-status-text">
                       <strong id="photoUrlStatusTitle">Photo Active</strong>
                       <span id="photoUrlStatusDesc">Verified</span>
@@ -1209,7 +1209,7 @@
 
           <div class="input-group">
             <label for="inputProfileBio">Student Bio / Motto</label>
-            <input type="text" id="inputProfileBio" maxlength="150" placeholder="e.g. Consistency over intensity â€¢ Targeting AIR 100" autocomplete="off">
+            <input type="text" id="inputProfileBio" maxlength="150" placeholder="e.g. Consistency over intensity • Targeting AIR 100" autocomplete="off">
           </div>
 
           <div class="input-group">
@@ -1284,7 +1284,7 @@
         <p class="modal-subtitle">Browse past days' subject distribution and session breakdown.</p>
       </div>
 
-      <!-- Date Navigator Row (â—„ Prev Day | Date Display | Next Day â–º | Today) -->
+      <!-- Date Navigator Row (◄ Prev Day | Date Display | Next Day ► | Today) -->
       <div class="day-history-nav-row">
         <button class="day-nav-arrow-btn" id="btnHistoryPrevDay" title="Previous Day">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
@@ -1973,25 +1973,25 @@
           <div class="bg-preset-grid">
             <button type="button" class="bg-preset-card" data-bg="v-clouds">
               <div class="bg-preset-preview v-clouds-bg">
-                <span class="bg-video-badge">â–¶ Stream</span>
+                <span class="bg-video-badge">▶ Stream</span>
               </div>
               <span>Anime Clouds</span>
             </button>
             <button type="button" class="bg-preset-card" data-bg="v-doraemon">
               <div class="bg-preset-preview v-doraemon-bg">
-                <span class="bg-video-badge">â–¶ Stream</span>
+                <span class="bg-video-badge">▶ Stream</span>
               </div>
               <span>Doraemon</span>
             </button>
             <button type="button" class="bg-preset-card" data-bg="v-rain">
               <div class="bg-preset-preview v-rain-bg">
-                <span class="bg-video-badge">â–¶ Stream</span>
+                <span class="bg-video-badge">▶ Stream</span>
               </div>
               <span>Rain Window</span>
             </button>
             <button type="button" class="bg-preset-card" data-bg="v-space">
               <div class="bg-preset-preview v-space-bg">
-                <span class="bg-video-badge">â–¶ Stream</span>
+                <span class="bg-video-badge">▶ Stream</span>
               </div>
               <span>Cosmic Stars</span>
             </button>
@@ -2115,9 +2115,9 @@
             </div>
           </div>
           <div class="music-preview-meta">
-            <span class="music-preview-format-tag" id="customMusicPreviewBadge">â–¶ Click to Play Stream</span>
-            <h4 class="music-preview-title" id="customMusicPreviewTitle">Lofi Chill Beats â€” Focus & Study</h4>
-            <span class="music-preview-channel" id="customMusicPreviewChannel">Focus Ambience â€¢ Official YouTube Stream</span>
+            <span class="music-preview-format-tag" id="customMusicPreviewBadge">▶ Click to Play Stream</span>
+            <h4 class="music-preview-title" id="customMusicPreviewTitle">Lofi Chill Beats — Focus & Study</h4>
+            <span class="music-preview-channel" id="customMusicPreviewChannel">Focus Ambience • Official YouTube Stream</span>
           </div>
         </div>
 

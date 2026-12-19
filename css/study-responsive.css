@@ -813,7 +813,8 @@ html body .floating-topbar-left {
   align-items: center !important;
   gap: 8px !important;
   min-width: 0;
-  flex-shrink: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
 }
 
 html[data-bg-tone] body .topbar-sidebar-toggle-btn,
@@ -844,6 +845,7 @@ html[data-bg-tone] body .mobile-menu-btn:hover {
   align-items: center;
   gap: 7px;
   min-width: 0;
+  overflow: hidden;
 }
 
 .topbar-brand-link {
@@ -882,6 +884,9 @@ html[data-bg-tone] body .mobile-menu-btn:hover {
   font-weight: 500;
   color: var(--text-secondary);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 
 html body .topbar-actions {
@@ -889,7 +894,8 @@ html body .topbar-actions {
   align-items: center !important;
   gap: 6px !important;
   margin-left: auto !important;
-  flex-shrink: 0;
+  flex: 0 1 auto;
+  min-width: 0;
 }
 
 /* Compact Icon-Only Topbar Buttons (Wallpapers, PiP, Fullscreen, Theme) */
@@ -978,7 +984,16 @@ html body .topbar-actions .theme-toggle-btn svg {
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: 9px;
-  flex-shrink: 0;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 210px;
+}
+
+.topbar-audio-cluster .custom-audio-dropdown-wrap {
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  flex: 0 1 auto;
 }
 
 .topbar-audio-cluster .audio-play-toggle-btn {
@@ -1011,8 +1026,9 @@ html body .topbar-actions .theme-toggle-btn svg {
 
 .topbar-audio-cluster .custom-audio-select-btn {
   height: 28px;
-  min-width: 152px;
-  padding: 0 12px 0 10px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0 10px 0 8px;
   background: transparent !important;
   border: none !important;
   color: var(--text-secondary) !important;
@@ -1021,6 +1037,7 @@ html body .topbar-actions .theme-toggle-btn svg {
   font-size: 12.5px;
   font-weight: 500;
   gap: 8px;
+  overflow: hidden;
 }
 
 .topbar-audio-cluster .custom-audio-select-btn:hover {
@@ -1029,7 +1046,12 @@ html body .topbar-actions .theme-toggle-btn svg {
 
 .topbar-audio-cluster .custom-audio-btn-label {
   font-size: 12.5px;
-  max-width: 170px;
+  max-width: 130px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
 }
 
 .topbar-audio-cluster .custom-audio-menu {

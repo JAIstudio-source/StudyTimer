@@ -53,7 +53,7 @@
   <link rel="manifest" href="/manifest.json">
 
   <!-- Schema.org / Google / Reddit Microdata -->
-  <meta itemprop="name" content="StudyTimer Web â€” Free Online Pomodoro Timer &amp; Habit Tracker">
+  <meta itemprop="name" content="StudyTimer Web — Free Online Pomodoro Timer &amp; Habit Tracker">
   <meta itemprop="description" content="Free online Pomodoro study timer with customizable countdown intervals, stopwatch, subject tracking, offline support, and seamless Android cloud sync.">
   <meta itemprop="image" content="https://studytimer.site/assets/og-preview.png">
   <link rel="image_src" href="https://studytimer.site/assets/og-preview.png">
@@ -62,20 +62,20 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="StudyTimer">
   <meta property="og:url" content="https://studytimer.site/">
-  <meta property="og:title" content="StudyTimer Web â€” Free Online Pomodoro Timer &amp; Habit Tracker">
+  <meta property="og:title" content="StudyTimer Web — Free Online Pomodoro Timer &amp; Habit Tracker">
   <meta property="og:description" content="Free online Pomodoro study timer with customizable countdown intervals, stopwatch, subject tracking, offline support, and seamless Android cloud sync.">
   <meta property="og:image" content="https://studytimer.site/assets/og-preview.png">
   <meta property="og:image:secure_url" content="https://studytimer.site/assets/og-preview.png">
   <meta property="og:image:width" content="1024">
   <meta property="og:image:height" content="500">
   <meta property="og:image:type" content="image/png">
-  <meta property="og:image:alt" content="StudyTimer Web â€” Online Focus Timer Preview">
+  <meta property="og:image:alt" content="StudyTimer Web — Online Focus Timer Preview">
   <meta property="og:locale" content="en_US">
 
   <!-- Twitter / X Cards -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:url" content="https://studytimer.site/">
-  <meta name="twitter:title" content="StudyTimer Web â€” Free Online Pomodoro Timer &amp; Habit Tracker">
+  <meta name="twitter:title" content="StudyTimer Web — Free Online Pomodoro Timer &amp; Habit Tracker">
   <meta name="twitter:description" content="Free online Pomodoro study timer with customizable countdown intervals, stopwatch, subject tracking, offline support, and seamless Android cloud sync.">
   <meta name="twitter:image" content="https://studytimer.site/assets/og-preview.png">
   <meta name="twitter:image:alt" content="StudyTimer - Free Pomodoro Timer &amp; Study Habit Tracker Preview">
@@ -93,7 +93,7 @@
   <link rel="stylesheet" href="css/study-themes.css?v=5.3.0">
   <link rel="stylesheet" href="css/study-audio.css?v=5.3.0">
   <link rel="stylesheet" href="css/study-sidebar.css?v=5.4.1">
-  <link rel="stylesheet" href="css/study-responsive.css?v=5.3.0">
+  <link rel="stylesheet" href="css/study-responsive.css?v=5.4.2">
 
   <!-- Vercel Web Analytics & Speed Insights -->
   <script>
@@ -251,7 +251,7 @@
   </script>
 </head>
 <body class="demo-page-body">
-  <h1 class="sr-only">StudyTimer Web â€” Free Online Pomodoro &amp; Aesthetic Study Timer</h1>
+  <h1 class="sr-only">StudyTimer Web — Free Online Pomodoro &amp; Aesthetic Study Timer</h1>
 
   <!-- DYNAMIC AMBIENT STUDIO BACKGROUND & GLASS DIMMER -->
   <div class="studio-bg-layer" id="studioBgLayer" aria-hidden="true">
@@ -866,8 +866,8 @@
             <div class="cal-days-grid calendar-days-grid" id="calendarDaysGrid" role="grid" aria-label="Calendar Days"></div>
 
             <div class="cal-month-summary-row calendar-footer-summary" id="calMonthSummaryRow">
-              <span class="cal-summary-chip goals-met chip-goals" id="calMonthGoalsCount">âœ“ 0 Goals Met</span>
-              <span class="cal-summary-chip total-study chip-hours" id="calMonthTotalHours">â± 0h Total Study</span>
+              <span class="cal-summary-chip goals-met chip-goals" id="calMonthGoalsCount">✓ 0 Goals Met</span>
+              <span class="cal-summary-chip total-study chip-hours" id="calMonthTotalHours">⏱ 0h Total Study</span>
             </div>
           </div>
 
@@ -1106,10 +1106,10 @@
                   <span class="hero-role-pill" id="previewRolePill">Scholar</span>
                 </div>
                 <div class="hero-tags-row">
-                  <span class="hero-exam-pill" id="previewExamBadge">ðŸŽ¯ Self-Study</span>
-                  <span class="hero-goal-pill" id="previewGoalBadge">â±ï¸ 120m Goal</span>
+                  <span class="hero-exam-pill" id="previewExamBadge">🎯 Self-Study</span>
+                  <span class="hero-goal-pill" id="previewGoalBadge">⏱️ 120m Goal</span>
                 </div>
-                <p class="hero-motto" id="previewMottoText">ðŸŽ¯ Consistency over intensity</p>
+                <p class="hero-motto" id="previewMottoText">🎯 Consistency over intensity</p>
               </div>
             </div>
           </div>
@@ -1170,7 +1170,7 @@
                 <!-- Live Image Validation Status Card -->
                 <div class="photo-url-status-card hidden" id="photoUrlStatusCard">
                   <div class="photo-url-status-left">
-                    <span class="photo-url-status-indicator" id="photoUrlStatusIcon">âœ“</span>
+                    <span class="photo-url-status-indicator" id="photoUrlStatusIcon">✓</span>
                     <div class="photo-url-status-text">
                       <strong id="photoUrlStatusTitle">Photo Active</strong>
                       <span id="photoUrlStatusDesc">Verified</span>
@@ -1197,7 +1197,7 @@
 
           <div class="input-group">
             <label for="inputProfileBio">Student Bio / Motto</label>
-            <input type="text" id="inputProfileBio" maxlength="150" placeholder="e.g. Consistency over intensity â€¢ Targeting AIR 100" autocomplete="off">
+            <input type="text" id="inputProfileBio" maxlength="150" placeholder="e.g. Consistency over intensity • Targeting AIR 100" autocomplete="off">
           </div>
 
           <div class="input-group">
@@ -1272,7 +1272,7 @@
         <p class="modal-subtitle">Browse past days' subject distribution and session breakdown.</p>
       </div>
 
-      <!-- Date Navigator Row (â—„ Prev Day | Date Display | Next Day â–º | Today) -->
+      <!-- Date Navigator Row (◄ Prev Day | Date Display | Next Day ► | Today) -->
       <div class="day-history-nav-row">
         <button class="day-nav-arrow-btn" id="btnHistoryPrevDay" title="Previous Day">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
@@ -2001,25 +2001,25 @@
           <div class="bg-preset-grid">
             <button type="button" class="bg-preset-card" data-bg="v-clouds">
               <div class="bg-preset-preview v-clouds-bg">
-                <span class="bg-video-badge">â–¶ Stream</span>
+                <span class="bg-video-badge">▶ Stream</span>
               </div>
               <span>Anime Clouds</span>
             </button>
             <button type="button" class="bg-preset-card" data-bg="v-doraemon">
               <div class="bg-preset-preview v-doraemon-bg">
-                <span class="bg-video-badge">â–¶ Stream</span>
+                <span class="bg-video-badge">▶ Stream</span>
               </div>
               <span>Doraemon</span>
             </button>
             <button type="button" class="bg-preset-card" data-bg="v-rain">
               <div class="bg-preset-preview v-rain-bg">
-                <span class="bg-video-badge">â–¶ Stream</span>
+                <span class="bg-video-badge">▶ Stream</span>
               </div>
               <span>Rain Window</span>
             </button>
             <button type="button" class="bg-preset-card" data-bg="v-space">
               <div class="bg-preset-preview v-space-bg">
-                <span class="bg-video-badge">â–¶ Stream</span>
+                <span class="bg-video-badge">▶ Stream</span>
               </div>
               <span>Cosmic Stars</span>
             </button>
@@ -2143,9 +2143,9 @@
             </div>
           </div>
           <div class="music-preview-meta">
-            <span class="music-preview-format-tag" id="customMusicPreviewBadge">â–¶ Click to Play Stream</span>
-            <h4 class="music-preview-title" id="customMusicPreviewTitle">Lofi Chill Beats â€” Focus & Study</h4>
-            <span class="music-preview-channel" id="customMusicPreviewChannel">Focus Ambience â€¢ Official YouTube Stream</span>
+            <span class="music-preview-format-tag" id="customMusicPreviewBadge">▶ Click to Play Stream</span>
+            <h4 class="music-preview-title" id="customMusicPreviewTitle">Lofi Chill Beats — Focus & Study</h4>
+            <span class="music-preview-channel" id="customMusicPreviewChannel">Focus Ambience • Official YouTube Stream</span>
           </div>
         </div>
 

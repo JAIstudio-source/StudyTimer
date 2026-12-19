@@ -839,24 +839,22 @@ function initDraggableAudioDock() {
 }
 
 function updateCustomAudioSelectUI(presetKey) {
-  const iconSpan = document.getElementById('customAudioSelectedIcon');
   const labelSpan = document.getElementById('customAudioSelectedLabel');
   const items = document.querySelectorAll('.custom-audio-item');
-  
+
   const PRESET_DISPLAY = {
-    'lofi': { icon: '🎧', name: 'Lofi Chill' },
-    'minecraft': { icon: '⛏️', name: 'Minecraft Tracks' },
-    'piano': { icon: '🎹', name: 'Study Piano' },
-    'synthwave': { icon: '🌆', name: 'Synthwave Chill' },
-    'rain': { icon: '🌧️', name: 'Rain & Thunder' },
-    'cafe': { icon: '☕', name: 'Cozy Cafe' },
-    'alpha': { icon: '🧠', name: '432Hz Alpha' },
-    'classical': { icon: '🎻', name: 'Baroque Classical' },
-    'custom': { icon: '🔗', name: 'Custom Stream' }
+    'lofi': { name: 'Lofi Chill' },
+    'minecraft': { name: 'Minecraft Tracks' },
+    'piano': { name: 'Study Piano' },
+    'synthwave': { name: 'Synthwave Chill' },
+    'rain': { name: 'Rain & Thunder' },
+    'cafe': { name: 'Cozy Cafe' },
+    'alpha': { name: '432Hz Alpha' },
+    'classical': { name: 'Baroque Classical' },
+    'custom': { name: 'Custom Stream' }
   };
 
-  const info = PRESET_DISPLAY[presetKey] || { icon: '🎧', name: 'Ambience' };
-  if (iconSpan) iconSpan.textContent = info.icon;
+  const info = PRESET_DISPLAY[presetKey] || { name: 'Ambience' };
   if (labelSpan) labelSpan.textContent = info.name;
 
   items.forEach(it => {

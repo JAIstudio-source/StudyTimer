@@ -144,7 +144,10 @@ function updateProgressAndStreak() {
   const remainingMin = Math.ceil(remainingSec / 60);
 
   const hubStreakCount = document.getElementById('hubStreakCount');
-  if (hubStreakCount) hubStreakCount.textContent = `${appState.streakCount || 1} Day Streak`;
+  if (hubStreakCount) {
+    const sCount = Number(appState.streakCount) || 0;
+    hubStreakCount.textContent = `${sCount} Day${sCount === 1 ? '' : 's'} Streak`;
+  }
 
   const statStudiedToday = document.getElementById('statStudiedToday');
   const statDailyGoal = document.getElementById('statDailyGoal');
@@ -216,7 +219,7 @@ function updateProgressAndStreak() {
   }
 
   if (metricStreakVal) {
-    metricStreakVal.textContent = `🔥 ${appState.streakCount || 0} ${appState.streakCount === 1 ? 'Day' : 'Days'}`;
+    metricStreakVal.textContent = `${appState.streakCount || 0} ${appState.streakCount === 1 ? 'Day' : 'Days'}`;
   }
 
   if (metricGoalVal) {
@@ -763,6 +766,7 @@ function renderActivityHeatmap() {
 
   const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   let lastMonthIndex = -1;
+  let lastLabelCol = -10;
   let currentWeekCol = null;
   let colIndex = 0;
 
@@ -779,11 +783,14 @@ function renderActivityHeatmap() {
       const curMonth = curDate.getMonth();
       if (curMonth !== lastMonthIndex && monthsRow) {
         lastMonthIndex = curMonth;
-        const monthLabel = document.createElement('span');
-        monthLabel.className = 'heatmap-month-label';
-        monthLabel.style.left = `${colIndex * 13}px`;
-        monthLabel.textContent = monthNames[curMonth];
-        monthsRow.appendChild(monthLabel);
+        if (colIndex - lastLabelCol >= 3) {
+          lastLabelCol = colIndex;
+          const monthLabel = document.createElement('span');
+          monthLabel.className = 'heatmap-month-label';
+          monthLabel.style.left = `${colIndex * 13}px`;
+          monthLabel.textContent = monthNames[curMonth];
+          monthsRow.appendChild(monthLabel);
+        }
       }
 
       colIndex++;
@@ -1022,7 +1029,7 @@ function renderSelectedDateTimeline(dateStr) {
           <polyline points="12 6 12 12 16 14"></polyline>
         </svg>
         <p>No study sessions on ${formattedDate}.</p>
-        <span>${isToday ? 'Click Start Focus to log your first session!' : 'Select a date with activity dots to view history.'}</span>
+        <span>${isToday ? 'Switch to Focus to start your first session.' : 'Select a date with activity dots to view history.'}</span>
       </div>
     `;
     return;
@@ -1100,7 +1107,7 @@ function renderPlannerGoals() {
           <polyline points="22 4 12 14.01 9 11.01"></polyline>
         </svg>
         <p>No study goals set for today yet.</p>
-        <span>Click <strong>+ New Goal</strong> above to set tasks, time targets &amp; daily habits!</span>
+        <span>Click <strong>Add Goal</strong> above to set tasks, time targets &amp; daily habits.</span>
       </div>
     `;
     return;

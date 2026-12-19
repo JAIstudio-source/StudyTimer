@@ -243,10 +243,8 @@ async function uploadAvatarToSupabaseStorage(dataUrlOrFile, userId) {
   return null;
 }
 
-// Note: Bot token is intentionally kept here for now (direct Telegram API).
-// TODO (C1): Move to Supabase Edge Function or Cloudflare Worker to hide from client bundle.
-const TELEGRAM_MODERATION_BOT_TOKEN = '';
-const TELEGRAM_MODERATION_CHAT_ID = '6326462250';
+// Profile moderation notifications are dispatched exclusively via the Cloudflare Worker.
+// Telegram bot credentials must never live in client-side JS.
 const APPROVAL_WORKER_URL = 'https://studytimer-approval-bot.jaistudio.workers.dev/notify-new-profile';
 let _lastModerationNotifyMs = 0; // Rate-limit guard (B2)
 
@@ -256,9 +254,7 @@ async function notifyAdminModerationWebhook(payload) {
   _lastModerationNotifyMs = now;
 
   try {
-    const { user_id, display_name, previous_name, email, status_mood, previous_bio, avatar_url, previous_avatar, photo_changed } = payload;
-    const isFlagged = hasProfanity(display_name) || hasProfanity(status_mood);
-    const isCustomPhoto = avatar_url && /^(http|https|data:|blob:)/i.test(avatar_url);
+    const { user_id, display_name, previous_name, email, status_mood, previous_bio, avatar_url, previous_avatar } = payload;
 
     const oldName = (previous_name || '').replace(/[<>&"]/g, '');
     const newName = (display_name || 'Student').replace(/[<>&"]/g, '');
@@ -268,129 +264,23 @@ async function notifyAdminModerationWebhook(payload) {
     const newAvatar = (avatar_url || '').replace(/[<>&"]/g, '');
     const safeEmail = (email || '').replace(/[<>&"]/g, '');
 
-    const nameChanged = Boolean(oldName && newName !== oldName);
-    const bioChanged = Boolean(newBio !== oldBio);
-    const avatarChanged = Boolean(newAvatar !== oldAvatar);
-
-    let header = `🛡️ <b>[PROFILE APPROVAL REQUEST]</b>\n\n`;
-    if (isFlagged) {
-      header = `🚨 <b>[FLAGGED: INAPPROPRIATE CONTENT DETECTED]</b>\n⚠️ <i>Potential vulgar/prohibited words found in public profile!</i>\n\n`;
-    }
-
-    let nameSection = "";
-    if (nameChanged) {
-      nameSection = `👤 <b>Display Name:</b>\n<code>${oldName || "None"}</code> ➔ <b><code>${newName}</code></b>\n\n`;
-    } else {
-      nameSection = `👤 <b>Display Name:</b> <b><code>${newName}</code></b> <i>(Unchanged)</i>\n\n`;
-    }
-
-    let bioSection = "";
-    if (bioChanged && (newBio || oldBio)) {
-      bioSection = `💬 <b>Bio / Motto:</b>\n<i>"${oldBio || "None"}"</i> ➔ <b><i>"${newBio || "None"}"</i></b>\n\n`;
-    } else if (newBio) {
-      bioSection = `💬 <b>Bio / Motto:</b> <i>"${newBio}"</i> <i>(Unchanged)</i>\n\n`;
-    }
-
-    let avatarSection = "";
-    if (isCustomPhoto) {
-      avatarSection = `📸 <b>Profile Photo:</b> ⚠️ <code>Custom Photo Uploaded</code>\n\n`;
-    } else if (avatarChanged) {
-      avatarSection = `🎨 <b>Avatar Sticker:</b> <code>${oldAvatar}</code> ➔ <b><code>${newAvatar}</code></b>\n\n`;
-    }
-
-    const footer = (
-      `──────────────────\n` +
-      `🆔 <b>User ID:</b> <code>${user_id}</code>\n` +
-      `📱 <b>Source:</b> Website${safeEmail ? ` • 📧 <code>${safeEmail}</code>` : ""}`
-    );
-
-    const caption = (header + nameSection + bioSection + avatarSection + footer).slice(0, 1024);
-
-    const keyboard = {
-      inline_keyboard: isFlagged ? [
-        [
-          { text: "❌ Reject & Sanitize", callback_data: `reject:${user_id}` },
-          { text: "⚠️ Force Approve", callback_data: `approve:${user_id}` }
-        ]
-      ] : [
-        [
-          { text: "✅ Approve", callback_data: `approve:${user_id}` },
-          { text: "❌ Reject", callback_data: `reject:${user_id}` }
-        ]
-      ]
-    };
-
-    // Primary: Forward notification to Cloudflare Worker (single clean dispatch)
-    let workerSuccess = false;
-    try {
-      const workerRes = await fetch(APPROVAL_WORKER_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          user_id,
-          display_name: newName,
-          previous_name: oldName,
-          bio: newBio,
-          previous_bio: oldBio,
-          avatar_url: newAvatar,
-          previous_avatar: oldAvatar,
-          email: safeEmail,
-          source: 'Website'
-        })
-      });
-      if (workerRes.ok) {
-        workerSuccess = true;
-      }
-    } catch (workerErr) {
-      console.debug('Approval worker dispatch offline, using fallback:', workerErr);
-    }
-
-    // Fallback: Direct Telegram Dispatch only if Cloudflare Worker is unreachable
-    if (!workerSuccess) {
-      if (isCustomPhoto) {
-        if (avatar_url.startsWith('data:image/')) {
-          const photoBlob = dataURLtoBlob(avatar_url);
-          if (photoBlob) {
-            const formData = new FormData();
-            formData.append('chat_id', TELEGRAM_MODERATION_CHAT_ID);
-            formData.append('photo', photoBlob, 'avatar.jpg');
-            formData.append('caption', caption);
-            formData.append('parse_mode', 'HTML');
-            formData.append('reply_markup', JSON.stringify(keyboard));
-
-            fetch(`https://api.telegram.org/bot${TELEGRAM_MODERATION_BOT_TOKEN}/sendPhoto`, {
-              method: 'POST',
-              body: formData
-            }).catch(err => console.debug('Direct Telegram sendPhoto (Blob) error:', err));
-          }
-        } else if (avatar_url.startsWith('http://') || avatar_url.startsWith('https://')) {
-          fetch(`https://api.telegram.org/bot${TELEGRAM_MODERATION_BOT_TOKEN}/sendPhoto`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              chat_id: TELEGRAM_MODERATION_CHAT_ID,
-              photo: avatar_url,
-              caption: caption,
-              parse_mode: 'HTML',
-              reply_markup: keyboard
-            })
-          }).catch(err => console.debug('Direct Telegram sendPhoto (URL) error:', err));
-        }
-      } else {
-        fetch(`https://api.telegram.org/bot${TELEGRAM_MODERATION_BOT_TOKEN}/sendMessage`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            chat_id: TELEGRAM_MODERATION_CHAT_ID,
-            text: caption,
-            parse_mode: 'HTML',
-            reply_markup: keyboard
-          })
-        }).catch(err => console.debug('Direct Telegram sendMessage error:', err));
-      }
-    }
+    await fetch(APPROVAL_WORKER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        user_id,
+        display_name: newName,
+        previous_name: oldName,
+        bio: newBio,
+        previous_bio: oldBio,
+        avatar_url: newAvatar,
+        previous_avatar: oldAvatar,
+        email: safeEmail,
+        source: 'Website'
+      })
+    });
   } catch (e) {
-    console.debug('Moderation webhook exception:', e);
+    console.debug('Approval worker dispatch unavailable:', e);
   }
 }
 
@@ -1107,6 +997,9 @@ async function fetchLeaderboard(forceRefresh = false, showSpinning = false) {
   const LB_SELECT_COLUMNS = 'user_id,user_name,avatar_url,avatar_ring,country_flag,status_mood,exam_tag,is_stealth,total_seconds,is_studying,current_subject,subject_color,last_active_at,study_date';
 
   try {
+    if (!supabaseClient && typeof initSupabaseConfig === 'function') {
+      await initSupabaseConfig();
+    }
     if (supabaseClient) {
       const todayStr = getLocalDateStr();
       let rankings = null;

@@ -79,20 +79,20 @@
   <meta name="twitter:image" content="https://studytimer.site/assets/og-preview.png">
   <meta name="twitter:image:alt" content="StudyTimer - Free Pomodoro Timer &amp; Study Habit Tracker Preview">
 
-  <!-- Google Fonts -->
+  <!-- Google Fonts (2 weights per family) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   
   <!-- Main & Modular Stylesheets (Loaded directly in parallel to eliminate @import waterfall) -->
-  <link rel="stylesheet" href="style.css?v=5.0.0">
-  <link rel="stylesheet" href="css/study-base.css?v=4.4.5">
-  <link rel="stylesheet" href="css/study-workspace.css?v=4.4.6">
-  <link rel="stylesheet" href="css/study-leaderboard.css?v=4.4.0">
-  <link rel="stylesheet" href="css/study-themes.css?v=4.4.0">
-  <link rel="stylesheet" href="css/study-audio.css?v=4.4.0">
-  <link rel="stylesheet" href="css/study-sidebar.css?v=4.4.6">
-  <link rel="stylesheet" href="css/study-responsive.css?v=4.4.0">
+  <link rel="stylesheet" href="style.css?v=5.3.0">
+  <link rel="stylesheet" href="css/study-base.css?v=5.3.0">
+  <link rel="stylesheet" href="css/study-workspace.css?v=5.3.0">
+  <link rel="stylesheet" href="css/study-leaderboard.css?v=5.3.0">
+  <link rel="stylesheet" href="css/study-themes.css?v=5.3.0">
+  <link rel="stylesheet" href="css/study-audio.css?v=5.3.0">
+  <link rel="stylesheet" href="css/study-sidebar.css?v=5.3.0">
+  <link rel="stylesheet" href="css/study-responsive.css?v=5.3.0">
 
   <!-- Vercel Web Analytics & Speed Insights -->
   <script>
@@ -221,20 +221,24 @@
           document.documentElement.classList.add('sidebar-default-collapsed');
         }
 
-        // Initialize Dynamic Background Tone (Adapts button text between white and black based on wallpaper luminance & dimmer)
+        // Initialize Dynamic Background Tone (Minimal default follows active theme; wallpapers use luminance)
         var savedContrast = localStorage.getItem('studytimer_contrast_mode') || 'auto';
-        var initTone = 'dark';
+        var initTone = savedTheme === 'light' ? 'light' : 'dark';
         if (savedContrast === 'dark') {
           initTone = 'light'; // Force dark text
         } else if (savedContrast === 'light') {
           initTone = 'dark'; // Force light text
         } else {
-          var savedBg = localStorage.getItem('studytimer_bg_preset') || 'clouds';
-          var savedDimmer = parseInt(localStorage.getItem('studytimer_bg_dimmer') || '10', 10);
-          var lightBgs = { 'clouds': 175, 'v-clouds': 170, 'v-doraemon': 165, 'sunset': 142 };
-          var baseL = lightBgs[savedBg] || 40;
-          var effL = baseL * (1 - savedDimmer / 100);
-          initTone = effL >= 120 ? 'light' : 'dark';
+          var savedBg = localStorage.getItem('studytimer_bg_preset') || 'none';
+          if (savedBg === 'none') {
+            initTone = savedTheme === 'light' ? 'light' : 'dark';
+          } else {
+            var savedDimmer = parseInt(localStorage.getItem('studytimer_bg_dimmer') || '10', 10);
+            var lightBgs = { 'clouds': 175, 'v-clouds': 170, 'v-doraemon': 165, 'sunset': 142 };
+            var baseL = lightBgs[savedBg] || 40;
+            var effL = baseL * (1 - savedDimmer / 100);
+            initTone = effL >= 120 ? 'light' : 'dark';
+          }
         }
         document.documentElement.setAttribute('data-bg-tone', initTone);
       } catch (_) {}
@@ -276,7 +280,7 @@
       <!-- Brand Header (Clean logo & studio title, clickable to toggle sidebar) -->
       <div class="sidebar-brand-header" id="sidebarBrandHeader" style="cursor: pointer;" title="Toggle Sidebar">
         <div class="sidebar-brand-link">
-          <img src="assets/logo.png" alt="StudyTimer Logo" class="sidebar-brand-img">
+          <img src="assets/logo.png" alt="StudyTimer Logo" class="sidebar-brand-img" width="30" height="30">
           <div class="sidebar-brand-names">
             <span class="sidebar-brand-title">StudyTimer</span>
             <span class="sidebar-brand-subtitle">Studio</span>
@@ -288,27 +292,27 @@
       <nav class="sidebar-nav-menu">
         <div class="sidebar-nav-label">Workspace</div>
 
-        <button type="button" class="sidebar-nav-item active" data-view="timer" id="navItemTimer" title="Focus">
+        <button type="button" class="sidebar-nav-item active" data-view="timer" id="navItemTimer" title="Focus" aria-label="Focus">
           <svg class="nav-item-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
           <span class="nav-item-text">Focus</span>
         </button>
 
-        <button type="button" class="sidebar-nav-item" data-view="overview" id="navItemOverview" title="Overview & Stats">
+        <button type="button" class="sidebar-nav-item" data-view="overview" id="navItemOverview" title="Overview & Stats" aria-label="Overview & Stats">
           <svg class="nav-item-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
           <span class="nav-item-text">Overview &amp; Stats</span>
         </button>
 
-        <button type="button" class="sidebar-nav-item" data-view="calendar" id="navItemCalendar" title="Calendar & History">
+        <button type="button" class="sidebar-nav-item" data-view="calendar" id="navItemCalendar" title="Calendar & History" aria-label="Calendar & History">
           <svg class="nav-item-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
           <span class="nav-item-text">Calendar &amp; History</span>
         </button>
 
-        <button type="button" class="sidebar-nav-item" data-view="planner" id="navItemPlanner" title="Daily Planner">
+        <button type="button" class="sidebar-nav-item" data-view="planner" id="navItemPlanner" title="Daily Planner" aria-label="Daily Planner">
           <svg class="nav-item-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
           <span class="nav-item-text">Daily Planner</span>
         </button>
 
-        <button type="button" class="sidebar-nav-item" data-view="leaderboard" id="navItemLeaderboard" title="Global Leaderboard">
+        <button type="button" class="sidebar-nav-item" data-view="leaderboard" id="navItemLeaderboard" title="Global Leaderboard" aria-label="Global Leaderboard">
           <svg class="nav-item-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"></circle><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"></path></svg>
           <span class="nav-item-text">Leaderboard</span>
         </button>
@@ -363,15 +367,15 @@
       <div class="sidebar-footer">
         
         <div class="sidebar-tools-row">
-          <button type="button" class="sidebar-tool-btn" id="btnOpenBackgroundModal" title="Studio Ambience & Wallpapers">
+          <button type="button" class="sidebar-tool-btn" id="btnOpenBackgroundModal" title="Studio Ambience & Wallpapers" aria-label="Studio Ambience & Wallpapers">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg>
             <span class="sidebar-tool-label">Themes</span>
           </button>
-          <button type="button" class="sidebar-tool-btn" id="btnOpenTimerSettings" title="Timer Settings">
+          <button type="button" class="sidebar-tool-btn" id="btnOpenTimerSettings" title="Timer Settings" aria-label="Timer Settings">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
             <span class="sidebar-tool-label">Settings</span>
           </button>
-          <button type="button" class="sidebar-tool-btn" id="themeToggleBtn" title="Toggle Light/Dark Theme">
+          <button type="button" class="sidebar-tool-btn" id="themeToggleBtn" title="Toggle Light/Dark Theme" aria-label="Toggle Light/Dark Theme">
             <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
             <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
             <span class="sidebar-tool-label">Theme</span>
@@ -405,71 +409,175 @@
     <!-- 2. MAIN WORKSPACE CANVAS -->
     <main class="studio-main-content" id="studioMainContent">
       
-      <!-- FLOATING TOP BAR (SLIM GLASS ISLAND) -->
+      <!-- TOP BAR -->
       <header class="studio-floating-topbar">
         <div class="floating-topbar-left">
           <button type="button" class="mobile-menu-btn" id="btnMobileMenuToggle" aria-label="Open Navigation">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg>
           </button>
-          <button type="button" class="topbar-sidebar-toggle-btn" id="btnTopSidebarToggle" title="Toggle Sidebar (Expand/Collapse)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line></svg>
+          <button type="button" class="topbar-sidebar-toggle-btn" id="btnTopSidebarToggle" aria-label="Toggle Sidebar" title="Toggle Sidebar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect width="18" height="18" x="3" y="3" rx="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line></svg>
           </button>
-        </div>
-
-        <!-- Centered Daily Motivational Quote Capsule -->
-        <div class="daily-quote-capsule" id="dailyQuoteContainer" title="Click for next quote">
-          <span class="quote-sparkle-icon">✨</span>
-          <span class="quote-text" id="dailyQuoteText">"Small daily improvements over time lead to stunning results."</span>
-          <button type="button" class="quote-refresh-btn" id="btnNextQuote" aria-label="Next quote" title="Next quote">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-          </button>
+          <div class="topbar-brand-group">
+            <a href="/" class="topbar-brand-link" aria-label="StudyTimer Home">
+              <img src="assets/logo.png" alt="StudyTimer" class="topbar-brand-logo" width="28" height="28">
+              <span class="topbar-brand-name">StudyTimer</span>
+            </a>
+            <span class="topbar-divider" aria-hidden="true">/</span>
+            <span class="topbar-view-title" id="topbarViewTitle">Focus</span>
+          </div>
         </div>
 
         <!-- Topbar Right Actions -->
         <div class="topbar-actions">
-          <!-- Custom Music & Streams Menu -->
-          <button type="button" class="topbar-pill-btn" id="btnTopbarAudio" title="Custom Music &amp; Ambience" aria-label="Open Custom Music Menu">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px;">
-              <path d="M9 18V5l12-2v13"></path>
-              <circle cx="6" cy="18" r="3"></circle>
-              <circle cx="18" cy="16" r="3"></circle>
-            </svg>
-            <span>Custom Music</span>
+          <!-- Compact Audio Control Popover -->
+          <div class="topbar-audio-cluster" id="topbarAudioCluster">
+            <button type="button" class="audio-play-toggle-btn" id="btnAudioPlayToggle" aria-label="Play or Pause Focus Audio" title="Play / Pause Audio">
+              <svg class="audio-icon-play" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+              <svg class="audio-icon-pause hidden" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+            </button>
+            <div class="custom-audio-dropdown-wrap" id="customAudioDropdownWrap">
+              <button type="button" class="custom-audio-select-btn" id="btnCustomAudioSelect" aria-haspopup="listbox" aria-expanded="false" aria-label="Focus Audio Soundscapes" title="Focus Audio Soundscapes">
+                <span class="audio-equalizer-bars" id="audioEqualizerBars" aria-hidden="true">
+                  <span class="eq-bar"></span>
+                  <span class="eq-bar"></span>
+                  <span class="eq-bar"></span>
+                </span>
+                <span class="custom-audio-btn-label" id="customAudioSelectedLabel">Lofi Chill</span>
+                <svg class="custom-audio-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+
+              <div class="custom-audio-menu hidden" id="customAudioMenu" role="listbox" aria-label="Focus Soundscapes">
+                <div class="custom-audio-menu-header">
+                  <div>
+                    <span class="custom-audio-menu-title">Focus Audio</span>
+                    <span class="audio-current-name" id="audioCurrentName">Focus Lofi Chill</span>
+                  </div>
+                  <div class="custom-audio-header-meta">
+                    <span class="audio-engine-badge" id="audioEngineBadge" title="Playback Engine Mode">Offline</span>
+                    <button type="button" class="custom-audio-menu-close" id="btnCloseAudioMenu" aria-label="Close music menu" title="Close">&times;</button>
+                  </div>
+                </div>
+                <div class="custom-audio-volume-row">
+                  <svg class="audio-vol-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+                  <input type="range" id="audioVolumeSlider" min="0" max="100" value="100" class="audio-vol-slider" aria-label="Volume">
+                </div>
+                <div class="custom-audio-list">
+                  <button type="button" class="custom-audio-item active" data-value="lofi" role="option" aria-selected="true">
+                    <svg class="audio-item-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+                    <div class="audio-item-meta">
+                      <span class="audio-item-title">Lofi Chill Beats</span>
+                      <span class="audio-item-sub">Smooth beats &amp; study vibes</span>
+                    </div>
+                    <svg class="audio-item-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  </button>
+                  <button type="button" class="custom-audio-item" data-value="minecraft" role="option" aria-selected="false">
+                    <svg class="audio-item-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                    <div class="audio-item-meta">
+                      <span class="audio-item-title">Minecraft Tracks</span>
+                      <span class="audio-item-sub">Peaceful piano &amp; synthscapes</span>
+                    </div>
+                    <svg class="audio-item-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  </button>
+                  <button type="button" class="custom-audio-item" data-value="piano" role="option" aria-selected="false">
+                    <svg class="audio-item-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"></rect><line x1="9" y1="4" x2="9" y2="14"></line><line x1="15" y1="4" x2="15" y2="14"></line></svg>
+                    <div class="audio-item-meta">
+                      <span class="audio-item-title">Peaceful Study Piano</span>
+                      <span class="audio-item-sub">Gentle melodies for deep focus</span>
+                    </div>
+                    <svg class="audio-item-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  </button>
+                  <button type="button" class="custom-audio-item" data-value="synthwave" role="option" aria-selected="false">
+                    <svg class="audio-item-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                    <div class="audio-item-meta">
+                      <span class="audio-item-title">Synthwave Chill</span>
+                      <span class="audio-item-sub">Ambient electronic flow</span>
+                    </div>
+                    <svg class="audio-item-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  </button>
+                  <button type="button" class="custom-audio-item" data-value="rain" role="option" aria-selected="false">
+                    <svg class="audio-item-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"></path><line x1="8" y1="16" x2="8" y2="20"></line><line x1="12" y1="18" x2="12" y2="22"></line><line x1="16" y1="16" x2="16" y2="20"></line></svg>
+                    <div class="audio-item-meta">
+                      <span class="audio-item-title">Rain &amp; Thunder</span>
+                      <span class="audio-item-sub">Calming rain ambience soundscape</span>
+                    </div>
+                    <svg class="audio-item-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  </button>
+                  <button type="button" class="custom-audio-item" data-value="cafe" role="option" aria-selected="false">
+                    <svg class="audio-item-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path></svg>
+                    <div class="audio-item-meta">
+                      <span class="audio-item-title">Cozy Cafe Ambience</span>
+                      <span class="audio-item-sub">Warm coffee shop background</span>
+                    </div>
+                    <svg class="audio-item-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  </button>
+                  <button type="button" class="custom-audio-item" data-value="alpha" role="option" aria-selected="false">
+                    <svg class="audio-item-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3"></circle></svg>
+                    <div class="audio-item-meta">
+                      <span class="audio-item-title">432Hz Alpha Waves</span>
+                      <span class="audio-item-sub">Binaural state for concentration</span>
+                    </div>
+                    <svg class="audio-item-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  </button>
+                  <button type="button" class="custom-audio-item" data-value="classical" role="option" aria-selected="false">
+                    <svg class="audio-item-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+                    <div class="audio-item-meta">
+                      <span class="audio-item-title">Baroque Focus Music</span>
+                      <span class="audio-item-sub">Classical string concertos</span>
+                    </div>
+                    <svg class="audio-item-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  </button>
+                  <div class="custom-audio-menu-divider"></div>
+                  <button type="button" class="custom-audio-item custom-audio-item-custom" data-value="custom" role="option" aria-selected="false">
+                    <svg class="audio-item-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                    <div class="audio-item-meta">
+                      <span class="audio-item-title">Custom YouTube Stream...</span>
+                      <span class="audio-item-sub">Paste any YouTube music link</span>
+                    </div>
+                    <svg class="audio-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                  </button>
+                </div>
+                <select class="audio-preset-select hidden-audio-select" id="audioPresetSelect" aria-label="Select Focus Ambience Track" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;">
+                  <optgroup label="Focus Ambience Tracks">
+                    <option value="lofi">Lofi Chill Beats</option>
+                    <option value="minecraft">Minecraft Tracks</option>
+                    <option value="piano">Peaceful Study Piano</option>
+                    <option value="synthwave">Synthwave Chill</option>
+                    <option value="rain">Rain &amp; Gentle Thunder</option>
+                    <option value="cafe">Cozy Cafe Ambience</option>
+                    <option value="alpha">432Hz Alpha Waves</option>
+                    <option value="classical">Baroque Focus Music</option>
+                  </optgroup>
+                  <optgroup label="Custom Stream">
+                    <option value="custom">Custom Audio Stream / Link...</option>
+                  </optgroup>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="topbar-icon-btn" id="btnTopbarBackground" title="Wallpapers &amp; Themes" aria-label="Wallpapers and Studio Themes">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg>
           </button>
 
-          <!-- Studio Wallpaper & Themes -->
-          <button type="button" class="topbar-pill-btn" id="btnTopbarBackground" title="Wallpapers &amp; Studio Themes" aria-label="Open Studio Backgrounds">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px;">
-              <rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect>
-              <circle cx="8.5" cy="8.5" r="1.5"></circle>
-              <path d="m21 15-5-5L5 21"></path>
-            </svg>
-            <span>Wallpapers</span>
+          <button type="button" class="topbar-icon-btn pip-timer-trigger-btn" id="btnOpenPipTimer" aria-label="Open Floating Mini Timer" title="Mini Picture-in-Picture Timer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"></rect><rect x="12" y="9" width="8" height="6" rx="1"></rect></svg>
           </button>
 
-          <button type="button" class="topbar-pill-btn nav-leaderboard-btn" id="btnDesktopLeaderboard" title="Live Global Leaderboard" aria-label="Open Global Leaderboard">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="nav-lb-trophy-svg"><circle cx="12" cy="8" r="6"></circle><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"></path></svg>
-            <span class="nav-lb-label">Leaderboard</span>
-            <span class="live-pulse-dot"></span>
+          <button type="button" class="topbar-icon-btn zen-timer-trigger-btn" id="btnOpenZenTimer" aria-label="Open Full Screen Timer" title="Full Screen Focus Timer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg>
           </button>
 
-          <!-- Dedicated Floating Mini Picture-in-Picture Window -->
-          <button type="button" class="topbar-pill-btn pip-timer-trigger-btn" id="btnOpenPipTimer" aria-label="Open Floating Mini Timer" title="Floating Always-On-Top Mini Timer (Picture-in-Picture)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px;">
-              <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-              <rect x="12" y="9" width="8" height="6" rx="1" ry="1"></rect>
-            </svg>
-            <span class="pip-btn-label">Mini PiP</span>
+          <button type="button" class="theme-toggle-btn topbar-icon-btn topbar-theme-btn" id="btnTopbarThemeToggle" aria-label="Toggle Light/Dark Theme" title="Toggle Theme">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"></line><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="6.34" y2="17.66"></line><line x1="17.66" y1="6.34" x2="19.07" y2="4.93"></line></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
           </button>
 
-          <!-- Dedicated Full Screen Timer Button -->
-          <button type="button" class="topbar-pill-btn zen-timer-trigger-btn" id="btnOpenZenTimer" aria-label="Open Full Screen Timer" title="Open Full Screen Focus Timer">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10"></circle>
-              <polyline points="12 6 12 12 16 14"></polyline>
-            </svg>
-            <span class="zen-btn-label">Full Screen</span>
-          </button>
+          <a href="/app" class="topbar-download-btn" id="btnTopbarDownload" title="Download StudyTimer Android App">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path></svg>
+            <span class="dl-label-desktop">Get App</span>
+            <span class="dl-label-mobile">App</span>
+          </a>
         </div>
       </header>
 
@@ -482,7 +590,6 @@
           
           <!-- Focus Inactivity Autohide Motivational Quote Banner (Smoothly appears when controls fade out) -->
           <div class="focus-autohide-quote-banner" id="focusAutohideQuoteBanner" aria-hidden="true">
-            <span class="autohide-sparkle">✨</span>
             <span class="autohide-quote-text" id="autohideQuoteText">"Deep focus creates mastery."</span>
           </div>
 
@@ -518,15 +625,15 @@
               <span class="metric-value metric-subject-val" id="metricSubjectVal">General</span>
             </div>
             <div class="metric-card">
-              <span class="metric-label">Today's Focus</span>
+              <span class="metric-label">Today</span>
               <span class="metric-value" id="metricTodayVal">0m</span>
             </div>
             <div class="metric-card">
-              <span class="metric-label">Daily Streak</span>
-              <span class="metric-value highlight-fire" id="metricStreakVal">🔥 0 Days</span>
+              <span class="metric-label">Streak</span>
+              <span class="metric-value highlight-fire" id="metricStreakVal">0 Days</span>
             </div>
             <div class="metric-card">
-              <span class="metric-label">Daily Target</span>
+              <span class="metric-label">Target</span>
               <span class="metric-value" id="metricGoalVal">0%</span>
             </div>
           </div>
@@ -559,8 +666,8 @@
               <svg class="timer-svg" viewBox="0 0 320 320">
                 <defs>
                   <linearGradient id="timerGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#3b82f6"/>
-                    <stop offset="100%" stop-color="#60a5fa"/>
+                    <stop offset="0%" stop-color="#0284C7"/>
+                    <stop offset="100%" stop-color="#38BDF8"/>
                   </linearGradient>
                 </defs>
                 <circle class="timer-track" cx="160" cy="160" r="138"></circle>
@@ -575,7 +682,7 @@
               </div>
             </div>
 
-            <!-- Timer Controls Action Center (Restored Below Timer Ring) -->
+            <!-- Timer Controls Action Center -->
             <div class="timer-controls-area">
               <button class="btn-timer-primary" id="btnToggleTimer">
                 <svg class="btn-ctrl-icon" id="playIcon" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
@@ -588,10 +695,6 @@
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
                   <span>Reset</span>
                 </button>
-                <button class="btn-timer-subtle" id="btnStudioZenTimer" title="Open Full Screen Timer">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg>
-                  <span>Full Screen</span>
-                </button>
                 <button class="btn-timer-subtle btn-finish-session" id="btnFinishSession" title="Finish and save session">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
                   <span>Finish &amp; Save</span>
@@ -599,6 +702,14 @@
               </div>
             </div>
 
+          </div>
+
+          <!-- Quiet Understated Daily Quote Line -->
+          <div class="daily-quote-capsule daily-quote-quiet" id="dailyQuoteContainer" title="Click for next quote">
+            <span class="quote-text" id="dailyQuoteText">"Small daily improvements over time lead to stunning results."</span>
+            <button type="button" class="quote-refresh-btn" id="btnNextQuote" aria-label="Next quote" title="Next quote">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+            </button>
           </div>
 
         </div>
@@ -622,7 +733,7 @@
               </div>
               <div class="streak-badge-hub" id="hubStreakBadge" title="Current Daily Study Streak">
                 <svg class="streak-fire-svg" viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 17c1.38 0 2.5-1.12 2.5-2.5 0-.61-.23-1.17-.61-1.61L12 11.97l-.89.92c-.38.44-.61 1-.61 1.61zM12 2C6.5 2 2 6.5 2 12c0 3.2 1.5 6.05 3.82 7.89.28.22.68.17.9-.11.23-.28.17-.68-.11-.9A8.995 8.995 0 0 1 4 12c0-4.41 3.59-8 8-8s8 3.59 8 8c0 2.65-1.29 4.99-3.28 6.45-.28.21-.35.61-.14.89.21.28.61.35.89.14A9.99 9.99 0 0 0 22 12c0-5.5-4.5-10-10-10z"/></svg>
-                <span class="streak-count" id="hubStreakCount">1 Day Streak</span>
+                <span class="streak-count" id="hubStreakCount">0 Days Streak</span>
               </div>
             </div>
             
@@ -857,147 +968,6 @@
         </details>
       </footer>
 
-      <!-- FLOATING CUSTOM MUSIC & AUDIO DOCK (DRAGGABLE & COLLAPSIBLE) -->
-      <div class="floating-audio-dock" id="floatingAudioDock" title="Custom Music &amp; Ambience (Drag to Move)">
-        <div class="audio-drag-handle" id="audioDragHandle" title="Click &amp; drag to move audio player">
-          <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>
-        </div>
-
-        <div class="audio-equalizer-bars" id="audioEqualizerBars">
-          <span class="eq-bar"></span>
-          <span class="eq-bar"></span>
-          <span class="eq-bar"></span>
-        </div>
-        <span class="audio-current-name" id="audioCurrentName">Focus Lofi Chill</span>
-        
-        <!-- Custom Glassmorphic Track Picker Dropdown -->
-        <div class="custom-audio-dropdown-wrap" id="customAudioDropdownWrap">
-          <button type="button" class="custom-audio-select-btn" id="btnCustomAudioSelect" aria-haspopup="listbox" aria-expanded="false" title="Select Focus Ambience Track">
-            <span class="custom-audio-btn-icon" id="customAudioSelectedIcon">🎧</span>
-            <span class="custom-audio-btn-label" id="customAudioSelectedLabel">Lofi Chill Beats</span>
-            <svg class="custom-audio-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
-          </button>
-          
-          <div class="custom-audio-menu hidden" id="customAudioMenu" role="listbox">
-            <div class="custom-audio-menu-header">
-              <span class="custom-audio-menu-title">Focus Soundscapes</span>
-              <button type="button" class="custom-audio-menu-close" id="btnCloseAudioMenu" aria-label="Close music menu" title="Close">&times;</button>
-            </div>
-            <div class="custom-audio-list">
-              <button type="button" class="custom-audio-item active" data-value="lofi" role="option" aria-selected="true">
-                <span class="audio-item-emoji">🎧</span>
-                <div class="audio-item-meta">
-                  <span class="audio-item-title">Lofi Chill Beats</span>
-                  <span class="audio-item-sub">Smooth beats &amp; study vibes</span>
-                </div>
-                <svg class="audio-item-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-              </button>
-              <button type="button" class="custom-audio-item" data-value="minecraft" role="option" aria-selected="false">
-                <span class="audio-item-emoji">⛏️</span>
-                <div class="audio-item-meta">
-                  <span class="audio-item-title">Minecraft Tracks</span>
-                  <span class="audio-item-sub">Peaceful piano &amp; synthscapes</span>
-                </div>
-                <svg class="audio-item-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-              </button>
-              <button type="button" class="custom-audio-item" data-value="piano" role="option" aria-selected="false">
-                <span class="audio-item-emoji">🎹</span>
-                <div class="audio-item-meta">
-                  <span class="audio-item-title">Peaceful Study Piano</span>
-                  <span class="audio-item-sub">Gentle melodies for deep focus</span>
-                </div>
-                <svg class="audio-item-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-              </button>
-              <button type="button" class="custom-audio-item" data-value="synthwave" role="option" aria-selected="false">
-                <span class="audio-item-emoji">🌆</span>
-                <div class="audio-item-meta">
-                  <span class="audio-item-title">Synthwave Chill</span>
-                  <span class="audio-item-sub">Retro futuristic neon flow</span>
-                </div>
-                <svg class="audio-item-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-              </button>
-              <button type="button" class="custom-audio-item" data-value="rain" role="option" aria-selected="false">
-                <span class="audio-item-emoji">🌧️</span>
-                <div class="audio-item-meta">
-                  <span class="audio-item-title">Rain &amp; Thunder</span>
-                  <span class="audio-item-sub">Calming rain ambience soundscape</span>
-                </div>
-                <svg class="audio-item-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-              </button>
-              <button type="button" class="custom-audio-item" data-value="cafe" role="option" aria-selected="false">
-                <span class="audio-item-emoji">☕</span>
-                <div class="audio-item-meta">
-                  <span class="audio-item-title">Cozy Cafe Ambience</span>
-                  <span class="audio-item-sub">Warm coffee shop background</span>
-                </div>
-                <svg class="audio-item-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-              </button>
-              <button type="button" class="custom-audio-item" data-value="alpha" role="option" aria-selected="false">
-                <span class="audio-item-emoji">🧠</span>
-                <div class="audio-item-meta">
-                  <span class="audio-item-title">432Hz Alpha Waves</span>
-                  <span class="audio-item-sub">Binaural state for concentration</span>
-                </div>
-                <svg class="audio-item-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-              </button>
-              <button type="button" class="custom-audio-item" data-value="classical" role="option" aria-selected="false">
-                <span class="audio-item-emoji">🎻</span>
-                <div class="audio-item-meta">
-                  <span class="audio-item-title">Baroque Focus Music</span>
-                  <span class="audio-item-sub">Classical violin &amp; string concertos</span>
-                </div>
-                <svg class="audio-item-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-              </button>
-              <div class="custom-audio-menu-divider"></div>
-              <button type="button" class="custom-audio-item custom-audio-item-custom" data-value="custom" role="option" aria-selected="false">
-                <span class="audio-item-emoji">🔗</span>
-                <div class="audio-item-meta">
-                  <span class="audio-item-title">Custom YouTube Stream...</span>
-                  <span class="audio-item-sub">Paste any YouTube music link</span>
-                </div>
-                <svg class="audio-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
-              </button>
-            </div>
-          </div>
-
-          <!-- Hidden Native Select (maintains programmatic & test compatibility) -->
-          <select class="audio-preset-select hidden-audio-select" id="audioPresetSelect" aria-label="Select Focus Ambience Track" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;">
-            <optgroup label="🎧 Focus Ambience Tracks">
-              <option value="lofi">🎧 Lofi Chill Beats</option>
-              <option value="minecraft">⛏️ Minecraft Tracks</option>
-              <option value="piano">🎹 Peaceful Study Piano</option>
-              <option value="synthwave">🌆 Synthwave Chill</option>
-              <option value="rain">🌧️ Rain &amp; Gentle Thunder</option>
-              <option value="cafe">☕ Cozy Cafe Ambience</option>
-              <option value="alpha">🧠 432Hz Alpha Waves</option>
-              <option value="classical">🎻 Baroque Focus Music</option>
-            </optgroup>
-            <optgroup label="🔗 Custom Stream">
-              <option value="custom">🔗 Custom Audio Stream / Link...</option>
-            </optgroup>
-          </select>
-        </div>
-        
-        <button type="button" class="audio-play-toggle-btn" id="btnAudioPlayToggle" aria-label="Play / Pause Ambience" title="Play / Pause">
-          <svg class="audio-icon-play" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-          <svg class="audio-icon-pause hidden" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
-        </button>
-
-        <div class="audio-volume-wrap" title="Volume">
-          <svg class="audio-vol-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
-          <input type="range" id="audioVolumeSlider" min="0" max="100" value="100" class="audio-vol-slider" aria-label="Volume">
-        </div>
-
-        <!-- Engine Mode Badge -->
-        <span class="audio-engine-badge" id="audioEngineBadge" title="Playback Engine Mode">Offline</span>
-
-        <button type="button" class="audio-collapse-btn" id="btnAudioCollapse" aria-label="Minimize Audio Dock" title="Minimize / Expand Player">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
-        </button>
-
-        <!-- Off-Screen YouTube Audio Player Anchor is initialized below -->
-      </div>
-
     </main>
 
   </div>
@@ -1007,8 +977,6 @@
        ======================================================== -->
   <div class="modal-overlay hidden" id="leaderboardModalOverlay">
     <div class="modal-card modal-card-leaderboard" id="leaderboardModalCard">
-      <button class="modal-close-btn" id="btnCloseLeaderboardModal" aria-label="Close Leaderboard">&times;</button>
-      
       <!-- Leaderboard Header Control Card -->
       <div class="leaderboard-modal-header">
         <div class="leaderboard-top-bar">
@@ -1034,21 +1002,19 @@
                 <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
               </svg>
             </button>
+            <button class="modal-close-btn lb-inline-close-btn" id="btnCloseLeaderboardModal" aria-label="Close Leaderboard">&times;</button>
           </div>
         </div>
 
         <!-- Daily, Weekly & Monthly Timeframe Tabs -->
         <div class="leaderboard-timeframe-tabs" id="leaderboardTimeframeTabs" role="tablist" aria-label="Leaderboard Period">
           <button class="lb-timeframe-tab active" id="lbTabDaily" data-period="daily" role="tab" aria-selected="true">
-            <span class="lb-tab-icon">☀️</span>
             <span class="lb-tab-label">Daily</span>
           </button>
           <button class="lb-timeframe-tab" id="lbTabWeekly" data-period="weekly" role="tab" aria-selected="false">
-            <span class="lb-tab-icon">📅</span>
             <span class="lb-tab-label">Weekly</span>
           </button>
           <button class="lb-timeframe-tab" id="lbTabMonthly" data-period="monthly" role="tab" aria-selected="false">
-            <span class="lb-tab-icon">🏆</span>
             <span class="lb-tab-label">Monthly</span>
           </button>
         </div>
@@ -1091,13 +1057,15 @@
       <div class="leaderboard-modal-footer" id="leaderboardModalFooter">
         <div class="leaderboard-guest-cta-card" id="leaderboardGuestCta">
           <div class="lb-guest-cta-left">
-            <span class="lb-guest-trophy">🏆</span>
+            <div class="hub-icon-badge">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"></circle><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"></path></svg>
+            </div>
             <div class="lb-guest-cta-texts">
               <span class="lb-guest-cta-title">Join the Leaderboard</span>
               <span class="lb-guest-cta-desc">Sign in to compete &amp; track your rank</span>
             </div>
           </div>
-          <button type="button" class="btn lb-guest-login-btn" id="btnLeaderboardLogin">SIGN IN</button>
+          <button type="button" class="btn lb-guest-login-btn" id="btnLeaderboardLogin">Sign In</button>
         </div>
 
         <!-- Sticky Personal Rank Bar (for Logged In Users) -->
@@ -1403,7 +1371,7 @@
         <!-- 1. POMODORO INTERVALS -->
         <div class="settings-group-card">
           <div class="settings-group-header">
-            <span class="settings-group-title">⏱️ Pomodoro Intervals</span>
+            <span class="settings-group-title">Pomodoro Intervals</span>
             <span class="settings-group-tag">Durations</span>
           </div>
 
@@ -1445,7 +1413,7 @@
         <!-- 2. CYCLE AUTOMATION & LONG BREAK BEHAVIOR -->
         <div class="settings-group-card">
           <div class="settings-group-header">
-            <span class="settings-group-title">🔄 Flow &amp; Automation</span>
+            <span class="settings-group-title">Flow &amp; Automation</span>
             <span class="settings-group-tag">Smart Cycle</span>
           </div>
 
@@ -1454,7 +1422,6 @@
             <label class="settings-toggle-card highlight-toggle" for="pomoEnableLongBreak">
               <div class="toggle-info">
                 <div class="toggle-title-row">
-                  <span class="toggle-icon">☕</span>
                   <span class="toggle-title">Long Break &amp; Continuous Cycles</span>
                 </div>
                 <p class="toggle-desc" id="pomoLongBreakDesc">When turned on, takes a long break after completing all sessions and loops continuously into fresh Pomodoro cycles. When off, takes a short break after each session and automatically stops after the final break.</p>
@@ -1469,7 +1436,6 @@
             <label class="settings-toggle-card" for="pomoAutoSwitchBreak">
               <div class="toggle-info">
                 <div class="toggle-title-row">
-                  <span class="toggle-icon">🔔</span>
                   <span class="toggle-title">Auto-start Break</span>
                 </div>
                 <p class="toggle-desc">Automatically begins break countdown when focus session ends.</p>
@@ -1484,7 +1450,6 @@
             <label class="settings-toggle-card" for="pomoAutoSwitchFocus">
               <div class="toggle-info">
                 <div class="toggle-title-row">
-                  <span class="toggle-icon">⚡</span>
                   <span class="toggle-title">Auto-start Focus</span>
                 </div>
                 <p class="toggle-desc">Automatically begins next focus session when break countdown ends.</p>
@@ -1500,17 +1465,16 @@
         <!-- 3. VISUALS & SUBJECTS -->
         <div class="settings-group-card">
           <div class="settings-group-header">
-            <span class="settings-group-title">🎨 Visuals &amp; Subject Tracking</span>
+            <span class="settings-group-title">Visuals &amp; Subject Tracking</span>
           </div>
 
           <div class="settings-toggles-list">
             <label class="settings-toggle-card" for="checkRainbowRing">
               <div class="toggle-info">
                 <div class="toggle-title-row">
-                  <span class="toggle-icon">🌈</span>
                   <span class="toggle-title">Rainbow Progress Dial</span>
                 </div>
-                <p class="toggle-desc">Smooth chromatic pastel glow cycling around the timer dial.</p>
+                <p class="toggle-desc">Smooth chromatic glow cycling around the timer dial.</p>
               </div>
               <div class="modern-switch">
                 <input type="checkbox" id="checkRainbowRing" checked>
@@ -1521,7 +1485,6 @@
             <label class="settings-toggle-card" for="checkEnableSubjects">
               <div class="toggle-info">
                 <div class="toggle-title-row">
-                  <span class="toggle-icon">📚</span>
                   <span class="toggle-title">Subject Tagging Display</span>
                 </div>
                 <p class="toggle-desc">Show subject selector on timer dial and enable per-subject analytics.</p>
@@ -1536,10 +1499,9 @@
             <label class="settings-toggle-card highlight-toggle" for="checkEnableNotifications">
               <div class="toggle-info">
                 <div class="toggle-title-row">
-                  <span class="toggle-icon">🔔</span>
                   <span class="toggle-title">Lock Screen &amp; System Notifications</span>
                 </div>
-                <p class="toggle-desc" id="notificationsToggleDesc">Display break countdowns &amp; session completion alerts on desktop and Windows Lock Screen.</p>
+                <p class="toggle-desc" id="notificationsToggleDesc">Display break countdowns &amp; session completion alerts via system notifications.</p>
               </div>
               <div class="modern-switch">
                 <input type="checkbox" id="checkEnableNotifications">
@@ -1552,7 +1514,7 @@
         <!-- 4. DAILY STUDY TARGET -->
         <div class="settings-group-card">
           <div class="settings-group-header">
-            <span class="settings-group-title">🎯 Daily Study Target</span>
+            <span class="settings-group-title">Daily Study Target</span>
           </div>
 
           <div class="settings-field-box">
@@ -1785,8 +1747,8 @@
         <svg class="zen-timer-svg" viewBox="0 0 400 400">
           <defs>
             <linearGradient id="zenTimerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#3b82f6"/>
-              <stop offset="100%" stop-color="#60a5fa"/>
+              <stop offset="0%" stop-color="#0284C7"/>
+              <stop offset="100%" stop-color="#38BDF8"/>
             </linearGradient>
           </defs>
           <circle class="zen-timer-track" cx="200" cy="200" r="180"></circle>
@@ -1822,7 +1784,7 @@
             </div>
           </div>
 
-          <div class="zen-hint-text">Tap timer to Play / Pause</div>
+          <div class="zen-hint-text">Click or tap timer to Play / Pause</div>
         </div>
       </div>
 
@@ -1835,7 +1797,7 @@
         </button>
         <button class="btn-zen-subtle btn-zen-save" id="btnZenSave" title="Save study session">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          <span>Save Session</span>
+          <span>Finish &amp; Save</span>
         </button>
       </div>
     </div>
@@ -1950,7 +1912,7 @@
     <div class="modal-card modal-card-md">
       <button class="modal-close-btn" id="btnCloseStudioBgModal" aria-label="Close background modal">&times;</button>
       <div class="modal-header">
-        <div class="modal-icon-wrap" style="background: rgba(139, 92, 246, 0.15); color: #8b5cf6;">
+        <div class="modal-icon-wrap modal-icon-bg">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect>
             <circle cx="8.5" cy="8.5" r="1.5"></circle>
@@ -1966,18 +1928,22 @@
         <!-- Media Type Filter Tabs -->
         <div class="bg-type-tabs" role="tablist">
           <button type="button" class="bg-type-tab active" id="bgTabWallpapers" data-tab="wallpapers">
-            <span>🖼️ Static Wallpapers</span>
+            <span>Static Wallpapers</span>
           </button>
           <button type="button" class="bg-type-tab" id="bgTabVideos" data-tab="videos">
-            <span>🎥 Live Video Loops (&lt; 1 min)</span>
+            <span>Live Video Loops (&lt; 1 min)</span>
           </button>
         </div>
 
         <!-- 1. STATIC WALLPAPERS CONTAINER -->
         <div id="bgWallpapersSection">
-          <div class="bg-section-label">Preset Aesthetic Wallpapers</div>
+          <div class="bg-section-label">Preset Studio Backgrounds</div>
           <div class="bg-preset-grid">
-            <button type="button" class="bg-preset-card active" data-bg="clouds">
+            <button type="button" class="bg-preset-card active" data-bg="none">
+              <div class="bg-preset-preview minimal-bg"></div>
+              <span>Studio Minimal</span>
+            </button>
+            <button type="button" class="bg-preset-card" data-bg="clouds">
               <div class="bg-preset-preview clouds-bg"></div>
               <span>Anime Clouds</span>
             </button>
@@ -2055,7 +2021,7 @@
           </div>
           
           <div class="bg-url-input-wrap">
-            <input type="url" id="bgUrlInput" class="form-input" placeholder="Or paste image, GIF, or video URL (https://...)" style="font-size:0.82rem; padding: 7px 12px;">
+            <input type="url" id="bgUrlInput" class="form-input" aria-label="Custom background media URL" placeholder="Or paste image, GIF, or video URL (https://...)" style="font-size:0.875rem; padding: 8px 12px;">
             <button type="button" class="btn btn-secondary btn-xs" id="btnApplyBgUrl" style="white-space:nowrap;">Apply URL</button>
           </div>
 
@@ -2088,14 +2054,14 @@
               <span>Background Dimmer</span>
               <span id="bgDimmerValText">10%</span>
             </div>
-            <input type="range" id="bgDimmerSlider" min="0" max="85" value="10" class="modal-slider">
+            <input type="range" id="bgDimmerSlider" min="0" max="85" value="10" class="modal-slider" aria-label="Background Dimmer">
           </div>
           <div class="bg-slider-item">
             <div class="bg-slider-header">
               <span>Background Blur</span>
               <span id="bgBlurValText">0px</span>
             </div>
-            <input type="range" id="bgBlurSlider" min="0" max="25" value="0" class="modal-slider">
+            <input type="range" id="bgBlurSlider" min="0" max="25" value="0" class="modal-slider" aria-label="Background Blur">
           </div>
         </div>
 
@@ -2103,13 +2069,13 @@
         <div class="bg-section-label" style="margin-top: 14px;">Button &amp; Text Contrast</div>
         <div class="bg-contrast-mode-selector" id="bgContrastModeSelector" role="group" aria-label="Button & Text Contrast Mode">
           <button type="button" class="contrast-mode-btn active" data-contrast="auto" id="btnContrastAuto" title="Automatically calculate luminance from wallpaper and dimmer">
-            <span>✨ Auto Dynamic</span>
+            <span>Auto Dynamic</span>
           </button>
-          <button type="button" class="contrast-mode-btn" data-contrast="dark" id="btnContrastDark" title="Force high-contrast black/dark text">
-            <span>⚫ Dark Text</span>
+          <button type="button" class="contrast-mode-btn" data-contrast="dark" id="btnContrastDark" title="Force high-contrast dark text">
+            <span>Dark Text</span>
           </button>
-          <button type="button" class="contrast-mode-btn" data-contrast="light" id="btnContrastLight" title="Force high-contrast white/light text">
-            <span>⚪ Light Text</span>
+          <button type="button" class="contrast-mode-btn" data-contrast="light" id="btnContrastLight" title="Force high-contrast light text">
+            <span>Light Text</span>
           </button>
         </div>
       </div>
@@ -2134,20 +2100,20 @@
       <div class="modal-body">
         <div class="input-group">
           <label for="customYoutubeUrlInput" class="input-label">YouTube URL or ID</label>
-          <input type="text" id="customYoutubeUrlInput" class="form-input" placeholder="https://www.youtube.com/watch?v=4.3.2">
+          <input type="text" id="customYoutubeUrlInput" class="form-input" placeholder="https://www.youtube.com/watch?v=5yx6BWlEVcY">
         </div>
 
         <!-- Quick 1-Tap Popular Suggestions -->
         <div class="yt-suggestions-label">Popular Focus Streams</div>
         <div class="yt-suggestions-grid">
-          <button type="button" class="yt-suggestion-chip" data-id="5yx6BWlEVcY">🎧 Lofi Chill</button>
-          <button type="button" class="yt-suggestion-chip" data-id="vCTRNKPJr40">⛏️ Minecraft Tracks</button>
-          <button type="button" class="yt-suggestion-chip" data-id="FjHGZj2IjBk">🎹 Study Piano</button>
-          <button type="button" class="yt-suggestion-chip" data-id="4xDzrJKXOOY">🌆 Synthwave</button>
-          <button type="button" class="yt-suggestion-chip" data-id="mPZkdNFkNps">🌧️ Rain Storm</button>
-          <button type="button" class="yt-suggestion-chip" data-id="gaGrHUekGdc">☕ Coffee Shop</button>
-          <button type="button" class="yt-suggestion-chip" data-id="WPni755-Krg">🧠 432Hz Alpha</button>
-          <button type="button" class="yt-suggestion-chip" data-id="jgpJVI3tDbY">🎻 Classical</button>
+          <button type="button" class="yt-suggestion-chip" data-id="5yx6BWlEVcY">Lofi Chill</button>
+          <button type="button" class="yt-suggestion-chip" data-id="vCTRNKPJr40">Minecraft Tracks</button>
+          <button type="button" class="yt-suggestion-chip" data-id="FjHGZj2IjBk">Study Piano</button>
+          <button type="button" class="yt-suggestion-chip" data-id="4xDzrJKXOOY">Synthwave</button>
+          <button type="button" class="yt-suggestion-chip" data-id="mPZkdNFkNps">Rain Storm</button>
+          <button type="button" class="yt-suggestion-chip" data-id="gaGrHUekGdc">Coffee Shop</button>
+          <button type="button" class="yt-suggestion-chip" data-id="WPni755-Krg">432Hz Alpha</button>
+          <button type="button" class="yt-suggestion-chip" data-id="jgpJVI3tDbY">Classical</button>
         </div>
 
         <!-- Dedicated Audio Music Preview Card (Music Format with Cover Thumbnail, Click to Play) -->
@@ -2175,13 +2141,13 @@
   </div>
 
   <!-- YouTube Audio Embed Anchor (Hardware composited media surface for uninterrupted background tab playback) -->
-  <div id="youtubePlayerAnchor" aria-hidden="true" style="position:fixed; bottom:4px; right:4px; width:48px; height:32px; opacity:0.02; pointer-events:none; z-index:1; transform:translateZ(0); overflow:hidden;"></div>
+  <div id="youtubePlayerAnchor" aria-hidden="true" style="position:fixed; left:-9999px; bottom:0; width:200px; height:112px; opacity:0; pointer-events:none; z-index:-1; overflow:hidden;"></div>
 
   <!-- TOAST CONTAINER -->
   <div class="toast-container" id="toastContainer"></div>
 
   <!-- APPLICATION SCRIPT BUNDLE -->
-  <script src="study.js?v=4.4.4"></script>
+  <script src="study.js?v=5.4.0"></script>
   <!-- Service Worker Registration for 100% Offline Capability -->
   <script>
     if ('serviceWorker' in navigator) {

@@ -735,6 +735,1612 @@ textarea:focus-visible {
   pointer-events: none;
 }
 
+/* ============================================================================
+   STUDIO v5.2 UNIFIED DESIGN SYSTEM (Clean, Compact, High-Specificity)
+   ============================================================================ */
 
+/* 1. Default Minimal Studio Backdrop */
+body.demo-page-body:not(.has-custom-bg),
+body.demo-page-body:not(.has-custom-bg) .studio-app-layout,
+body.demo-page-body:not(.has-custom-bg) .studio-main-content {
+  background: var(--bg) !important;
+  color: var(--text-primary);
+}
+
+body.demo-page-body:not(.has-custom-bg) .studio-bg-dimmer {
+  background: transparent !important;
+}
+
+/* High-contrast opaque cards when an optional wallpaper IS active */
+body.has-custom-bg .metric-card,
+body.has-custom-bg .timer-mode-selector,
+body.has-custom-bg .hub-card,
+body.has-custom-bg .calendar-card,
+body.has-custom-bg .planner-card,
+body.has-custom-bg .timeline-card,
+body.has-custom-bg .analytics-chart-card,
+body.has-custom-bg .studio-floating-topbar,
+body.has-custom-bg .app-sidebar {
+  background: rgba(18, 18, 22, 0.88) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+}
+
+[data-theme="light"] body.has-custom-bg .metric-card,
+[data-theme="light"] body.has-custom-bg .timer-mode-selector,
+[data-theme="light"] body.has-custom-bg .hub-card,
+[data-theme="light"] body.has-custom-bg .calendar-card,
+[data-theme="light"] body.has-custom-bg .planner-card,
+[data-theme="light"] body.has-custom-bg .timeline-card,
+[data-theme="light"] body.has-custom-bg .analytics-chart-card,
+[data-theme="light"] body.has-custom-bg .studio-floating-topbar,
+[data-theme="light"] body.has-custom-bg .app-sidebar {
+  background: rgba(255, 255, 255, 0.90) !important;
+  border: 1px solid rgba(9, 9, 11, 0.12) !important;
+}
+
+body.has-custom-bg .studio-compact-footer .compact-footer-inner {
+  background: rgba(18, 18, 22, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-pill);
+  padding: 4px 14px;
+}
+
+[data-theme="light"] body.has-custom-bg .studio-compact-footer .compact-footer-inner {
+  background: rgba(255, 255, 255, 0.90);
+  border: 1px solid rgba(9, 9, 11, 0.12);
+}
+
+/* 2. Calm, Slim, Uncrowded Top Bar */
+html body .studio-floating-topbar {
+  width: calc(100% - 28px) !important;
+  max-width: 1120px !important;
+  margin: 10px 14px 4px !important;
+  padding: 5px 10px !important;
+  min-height: 46px !important;
+  background: var(--bg-elevated) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--shadow-sm) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  gap: 8px !important;
+}
+
+html body .floating-topbar-left {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+html[data-bg-tone] body .topbar-sidebar-toggle-btn,
+html[data-bg-tone] body .mobile-menu-btn,
+html body .topbar-sidebar-toggle-btn,
+html body .mobile-menu-btn {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
+  border-radius: 9px !important;
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text-secondary) !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+
+html[data-bg-tone] body .topbar-sidebar-toggle-btn:hover,
+html[data-bg-tone] body .mobile-menu-btn:hover {
+  background: var(--bg-card-hover) !important;
+  border-color: var(--border-hover) !important;
+  color: var(--text-primary) !important;
+}
+
+.topbar-brand-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.topbar-brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  text-decoration: none;
+  color: var(--text-primary);
+}
+
+.topbar-brand-logo {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: #000000;
+  object-fit: cover;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  flex-shrink: 0;
+}
+
+.topbar-brand-name {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.topbar-divider {
+  color: var(--text-muted);
+  font-size: 13px;
+  opacity: 0.6;
+}
+
+.topbar-view-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+html body .topbar-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin-left: auto !important;
+  flex-shrink: 0;
+}
+
+/* Compact Icon-Only Topbar Buttons (Wallpapers, PiP, Fullscreen, Theme) */
+html body .topbar-icon-btn,
+html body .topbar-actions .theme-toggle-btn {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
+  max-width: 34px !important;
+  max-height: 34px !important;
+  border-radius: 9px !important;
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text-secondary) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+html body .topbar-icon-btn:hover,
+html body .topbar-actions .theme-toggle-btn:hover {
+  background: var(--bg-card-hover) !important;
+  border-color: var(--border-hover) !important;
+  color: var(--text-primary) !important;
+}
+
+html body .topbar-icon-btn svg,
+html body .topbar-actions .theme-toggle-btn svg {
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px !important;
+  min-height: 16px !important;
+  stroke: currentColor !important;
+  fill: none !important;
+}
+
+[data-theme="dark"] .topbar-theme-btn .icon-sun  { display: block !important; }
+[data-theme="dark"] .topbar-theme-btn .icon-moon { display: none !important; }
+[data-theme="light"] .topbar-theme-btn .icon-sun  { display: none !important; }
+[data-theme="light"] .topbar-theme-btn .icon-moon { display: block !important; }
+
+/* Compact Download App CTA */
+.topbar-download-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 9px;
+  background: #0284C7;
+  color: #ffffff !important;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.16s ease;
+}
+
+.topbar-download-btn:hover {
+  background: #0369A1;
+}
+
+.topbar-download-btn svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.dl-label-mobile {
+  display: none;
+}
+
+/* 3. Compact Topbar Audio Cluster & Downward Popover */
+.topbar-audio-cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  height: 34px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  flex-shrink: 0;
+}
+
+.topbar-audio-cluster .audio-play-toggle-btn {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+  border-radius: 7px !important;
+  background: rgba(2, 132, 199, 0.14) !important;
+  color: var(--accent) !important;
+  border: none !important;
+}
+
+.topbar-audio-cluster .audio-play-toggle-btn:hover {
+  background: #0284C7 !important;
+  color: #ffffff !important;
+}
+
+.topbar-audio-cluster .audio-play-toggle-btn:hover svg {
+  fill: #ffffff !important;
+}
+
+.topbar-audio-cluster .audio-icon-play,
+.topbar-audio-cluster .audio-icon-pause {
+  width: 12px !important;
+  height: 12px !important;
+  fill: currentColor !important;
+  stroke: none !important;
+}
+
+.topbar-audio-cluster .custom-audio-select-btn {
+  height: 28px;
+  padding: 0 7px;
+  background: transparent !important;
+  border: none !important;
+  color: var(--text-secondary) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  font-size: 12.5px;
+  font-weight: 500;
+  gap: 5px;
+}
+
+.topbar-audio-cluster .custom-audio-select-btn:hover {
+  color: var(--text-primary) !important;
+}
+
+.topbar-audio-cluster .custom-audio-btn-label {
+  font-size: 12.5px;
+  max-width: 90px;
+}
+
+.topbar-audio-cluster .custom-audio-menu {
+  top: calc(100% + 8px) !important;
+  bottom: auto !important;
+  right: 0 !important;
+  left: auto !important;
+  width: 284px;
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-hover) !important;
+  box-shadow: var(--shadow-lg) !important;
+  transform-origin: top right;
+}
+
+.custom-audio-header-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.custom-audio-menu .audio-current-name {
+  display: block !important;
+  font-size: 11px;
+  color: var(--text-muted) !important;
+  margin-top: 2px;
+}
+
+.custom-audio-volume-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  margin-bottom: 6px;
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+}
+
+.custom-audio-volume-row .audio-vol-slider {
+  flex: 1;
+  width: auto;
+}
+
+.audio-item-svg {
+  width: 15px;
+  height: 15px;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.custom-audio-item.active {
+  background: rgba(2, 132, 199, 0.14) !important;
+  border-color: rgba(56, 189, 248, 0.35) !important;
+  color: var(--text-primary) !important;
+}
+
+.custom-audio-item.active .audio-item-svg,
+.custom-audio-item.active .audio-item-check {
+  color: var(--accent) !important;
+}
+
+.custom-audio-item.active .audio-item-sub {
+  color: var(--text-secondary) !important;
+}
+
+/* 4. Sidebar Polish (Real Hourglass Logo Crisp on Black Tile) */
+.app-sidebar {
+  background: var(--bg-elevated) !important;
+  border-right: 1px solid var(--border) !important;
+  box-shadow: none !important;
+}
+
+.sidebar-brand-img {
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 8px !important;
+  background: #000000 !important;
+  border: 1px solid rgba(56, 189, 248, 0.25) !important;
+  padding: 0 !important;
+  object-fit: cover !important;
+  box-shadow: none !important;
+}
+
+.sidebar-nav-item.active {
+  background: rgba(2, 132, 199, 0.14) !important;
+  border-color: rgba(56, 189, 248, 0.35) !important;
+  color: var(--accent) !important;
+  box-shadow: none !important;
+}
+
+[data-theme="light"] .sidebar-nav-item.active {
+  background: #E0F2FE !important;
+  border-color: #BAE6FD !important;
+  color: #0369A1 !important;
+}
+
+.sidebar-nav-item.active svg {
+  stroke: currentColor !important;
+}
+
+/* 5. Focus Studio Canvas Spacing */
+.focus-studio-center-wrap {
+  max-width: 500px !important;
+  gap: 10px !important;
+  padding: 0 14px !important;
+}
+
+/* Mode Selector — Beat html[data-bg-tone] Specificity! */
+html[data-bg-tone] body .timer-mode-selector,
+html body .timer-mode-selector {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-pill) !important;
+  padding: 3px !important;
+  gap: 2px !important;
+  box-shadow: var(--shadow-sm) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  max-width: 100%;
+  margin: 0 auto 2px !important;
+}
+
+html[data-bg-tone] body .mode-btn,
+html body .mode-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 12px !important;
+  border-radius: var(--radius-pill) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: var(--text-secondary) !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+}
+
+html[data-bg-tone] body .mode-btn svg,
+html body .mode-btn svg {
+  width: 13px !important;
+  height: 13px !important;
+  stroke: currentColor !important;
+}
+
+html[data-bg-tone] body .mode-btn:hover,
+html body .mode-btn:hover {
+  color: var(--text-primary) !important;
+  background: var(--bg-elevated) !important;
+}
+
+html[data-bg-tone] body .mode-btn.active,
+html body .mode-btn.active {
+  background: var(--bg-elevated) !important;
+  border: 1px solid rgba(56, 189, 248, 0.35) !important;
+  color: var(--text-primary) !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+
+[data-theme="light"] .mode-btn.active {
+  background: #E0F2FE !important;
+  border-color: #BAE6FD !important;
+  color: #0369A1 !important;
+}
+
+html[data-bg-tone] body .mode-btn.active svg,
+html body .mode-btn.active svg {
+  stroke: var(--accent) !important;
+}
+
+/* 6. Balanced Metric Cards (Single-line Labels + Crisp 17-18px Values) */
+html[data-bg-tone] body .status-metrics-grid,
+html body .status-metrics-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr) !important;
+  gap: 8px !important;
+  width: 100% !important;
+  max-width: 480px !important;
+  margin: 0 auto 4px !important;
+  align-items: stretch !important;
+}
+
+html[data-bg-tone] body .status-metrics-grid .metric-card,
+html body .status-metrics-grid .metric-card {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 12px !important;
+  padding: 9px 8px !important;
+  box-shadow: var(--shadow-sm) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  gap: 3px !important;
+}
+
+html[data-bg-tone] body .status-metrics-grid .metric-label,
+html body .status-metrics-grid .metric-label {
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.06em !important;
+  color: var(--text-muted) !important;
+  white-space: nowrap !important;
+  line-height: 1.2 !important;
+}
+
+html[data-bg-tone] body .status-metrics-grid .metric-value,
+html body .status-metrics-grid .metric-value {
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  color: var(--text-primary) !important;
+  font-family: var(--font-mono) !important;
+  font-variant-numeric: tabular-nums !important;
+  white-space: nowrap !important;
+}
+
+html[data-bg-tone] body .status-metrics-grid .metric-value.highlight-fire,
+html body .status-metrics-grid .metric-value.highlight-fire {
+  color: var(--accent) !important;
+}
+
+/* 7. Flat Precision Clock Center */
+.timer-ring-container {
+  width: 248px !important;
+  height: 248px !important;
+  margin: 8px auto 12px !important;
+}
+
+.timer-track {
+  stroke: rgba(255, 255, 255, 0.09) !important;
+  stroke-width: 4 !important;
+  filter: none !important;
+}
+
+[data-theme="light"] .timer-track {
+  stroke: rgba(9, 9, 11, 0.1) !important;
+}
+
+.timer-indicator {
+  stroke: url(#timerGradient) !important;
+  stroke-width: 4 !important;
+  filter: none !important;
+}
+
+.timer-center-content {
+  width: 82% !important;
+  height: 82% !important;
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: var(--shadow-md) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-bg-tone] body #timerStateBadge,
+html body .timer-state-badge {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.14em !important;
+  color: var(--text-muted) !important;
+  text-shadow: none !important;
+  margin-bottom: 4px !important;
+}
+
+html[data-bg-tone] body .timer-digital-display,
+html body .timer-digital-display {
+  font-family: var(--font-mono) !important;
+  font-size: 46px !important;
+  font-variant-numeric: tabular-nums !important;
+  font-weight: 700 !important;
+  color: var(--text-primary) !important;
+  text-shadow: none !important;
+}
+
+/* 8. Refined Two-Style Timer Buttons — Beat html[data-bg-tone] Specificity! */
+html[data-bg-tone] body .btn-timer-primary,
+html body .btn-timer-primary {
+  width: auto !important;
+  min-width: 210px !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  padding: 0 24px !important;
+  background: #0284C7 !important;
+  border: 1px solid #0284C7 !important;
+  color: #ffffff !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em !important;
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.28) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  text-shadow: none !important;
+}
+
+html[data-bg-tone] body .btn-timer-primary svg.btn-ctrl-icon,
+html body .btn-timer-primary svg.btn-ctrl-icon {
+  fill: #ffffff !important;
+  width: 15px !important;
+  height: 15px !important;
+}
+
+html[data-bg-tone] body .btn-timer-primary:hover,
+html body .btn-timer-primary:hover {
+  background: #0369A1 !important;
+  border-color: #0369A1 !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 18px rgba(2, 132, 199, 0.36) !important;
+}
+
+html[data-bg-tone] body .btn-timer-primary.running,
+html body .btn-timer-primary.running {
+  background: #0369A1 !important;
+  border: 1px solid #38BDF8 !important;
+  color: #ffffff !important;
+}
+
+html[data-bg-tone] body .btn-timer-subtle,
+html[data-bg-tone] body .btn-finish-session,
+html body .btn-timer-subtle,
+html body .btn-finish-session {
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 14px !important;
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text-secondary) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  text-shadow: none !important;
+}
+
+html[data-bg-tone] body .btn-timer-subtle:hover,
+html[data-bg-tone] body .btn-finish-session:hover {
+  background: var(--bg-card-hover) !important;
+  border-color: var(--border-hover) !important;
+  color: var(--text-primary) !important;
+}
+
+/* 9. Truly Quiet Borderless Quote Line */
+html[data-bg-tone] body .daily-quote-capsule.daily-quote-quiet,
+html body .daily-quote-capsule.daily-quote-quiet {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  max-width: 460px !important;
+  width: auto !important;
+  margin: 6px auto 0 !important;
+  padding: 2px 8px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  color: var(--text-muted) !important;
+  font-size: 12.5px !important;
+}
+
+html[data-bg-tone] body .daily-quote-capsule.daily-quote-quiet .quote-text,
+html body .daily-quote-capsule.daily-quote-quiet .quote-text {
+  white-space: normal !important;
+  font-style: normal !important;
+  font-weight: 500 !important;
+  font-size: 12.5px !important;
+  color: var(--text-muted) !important;
+  line-height: 1.4 !important;
+}
+
+html[data-bg-tone] body .daily-quote-capsule.daily-quote-quiet .quote-refresh-btn,
+html body .daily-quote-capsule.daily-quote-quiet .quote-refresh-btn {
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  min-height: 24px !important;
+  background: transparent !important;
+  border: none !important;
+  color: var(--text-muted) !important;
+  opacity: 0.7;
+}
+
+html[data-bg-tone] body .daily-quote-capsule.daily-quote-quiet .quote-refresh-btn svg {
+  width: 13px !important;
+  height: 13px !important;
+  stroke: currentColor !important;
+}
+
+/* 10. Clean Compact Footer */
+html body .studio-compact-footer {
+  padding: 10px 16px 18px !important;
+}
+
+html body .studio-compact-footer .compact-footer-inner {
+  gap: 8px !important;
+  font-size: 12px !important;
+}
+
+html body .studio-compact-footer .compact-footer-inner a,
+html body .studio-compact-footer .compact-footer-inner .footer-link-btn {
+  color: var(--text-secondary) !important;
+  font-size: 12px !important;
+  padding: 4px 2px !important;
+  min-height: auto !important;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* 11. Mobile Layout (Crisp, Zero Clipping, Fits Above the Fold!) */
+@media (max-width: 980px) {
+  html body .topbar-actions .pip-timer-trigger-btn {
+    display: none !important;
+  }
+}
+
+@media (max-width: 680px) {
+  html body .studio-floating-topbar {
+    width: calc(100% - 16px) !important;
+    margin: 8px 8px 6px !important;
+    padding: 5px 8px !important;
+    min-height: 44px !important;
+    border-radius: 12px !important;
+    gap: 6px !important;
+  }
+
+  .topbar-brand-name,
+  .topbar-divider {
+    display: none !important;
+  }
+
+  .topbar-view-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  html body .topbar-actions {
+    gap: 5px !important;
+  }
+
+  /* Hide extra desktop icons on phone — available in sidebar drawer */
+  html body .topbar-actions #btnTopbarBackground,
+  html body .topbar-actions .zen-timer-trigger-btn,
+  html body .topbar-actions .pip-timer-trigger-btn,
+  html body .topbar-actions .topbar-theme-btn {
+    display: none !important;
+  }
+
+  .topbar-audio-cluster .custom-audio-btn-label {
+    display: none !important;
+  }
+
+  .topbar-audio-cluster .custom-audio-select-btn {
+    padding: 0 5px !important;
+  }
+
+  .dl-label-desktop {
+    display: none !important;
+  }
+
+  .dl-label-mobile {
+    display: inline !important;
+  }
+
+  .topbar-download-btn {
+    height: 34px !important;
+    padding: 0 10px !important;
+    font-size: 12px !important;
+  }
+
+  .topbar-audio-cluster .custom-audio-menu {
+    position: fixed !important;
+    top: 62px !important;
+    bottom: auto !important;
+    left: 12px !important;
+    right: 12px !important;
+    width: auto !important;
+    max-width: 380px !important;
+    margin: 0 auto !important;
+  }
+
+  html body .workspace-view#viewFocusStudio {
+    padding: 4px 8px 16px !important;
+    max-height: none !important;
+  }
+
+  html body .focus-studio-center-wrap {
+    padding: 0 8px !important;
+    gap: 8px !important;
+  }
+
+  html body .studio-compact-footer {
+    padding: 8px 12px 16px !important;
+  }
+}
+
+@media (max-width: 520px) {
+  /* Fit all 4 mode tabs cleanly inside 358px with ZERO overflow! */
+  html[data-bg-tone] body .timer-mode-selector,
+  html body .timer-mode-selector {
+    width: 100% !important;
+    max-width: 360px !important;
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    padding: 3px !important;
+    gap: 2px !important;
+  }
+
+  html[data-bg-tone] body .mode-btn,
+  html body .mode-btn {
+    padding: 0 4px !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    font-size: 12px !important;
+  }
+
+  html[data-bg-tone] body .mode-btn svg,
+  html body .mode-btn svg {
+    display: none !important;
+  }
+
+  /* Compact 2x2 metric grid so everything fits comfortably above the fold */
+  html[data-bg-tone] body .status-metrics-grid,
+  html body .status-metrics-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 6px !important;
+    max-width: 360px !important;
+  }
+
+  html[data-bg-tone] body .status-metrics-grid .metric-card,
+  html body .status-metrics-grid .metric-card {
+    padding: 8px 10px !important;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+  }
+
+  html[data-bg-tone] body .status-metrics-grid .metric-value,
+  html body .status-metrics-grid .metric-value {
+    font-size: 15px !important;
+  }
+
+  .timer-ring-container {
+    width: 224px !important;
+    height: 224px !important;
+    margin: 6px auto 10px !important;
+  }
+
+  html[data-bg-tone] body .timer-digital-display,
+  html body .timer-digital-display {
+    font-size: 40px !important;
+  }
+
+  html body .timer-secondary-actions {
+    gap: 8px !important;
+  }
+}
+
+/* 12. Focus Rings & Reduced Motion across Studio */
+.studio-app-layout :focus-visible,
+.modal-overlay :focus-visible {
+  outline: 2px solid var(--accent) !important;
+  outline-offset: 2px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .audio-equalizer-bars.is-playing .eq-bar,
+  .live-pulse-dot,
+  .btn-finish-session.saved-success {
+    animation: none !important;
+  }
+  .timer-indicator,
+  .mode-btn,
+  .btn-timer-primary,
+  .btn-timer-subtle {
+    transition: none !important;
+  }
+}
+
+/* ============================================================================
+   STUDIO v5.3: TABS, MENUS, MODALS & FULL-SCREEN (ZEN) MODE
+   ============================================================================ */
+
+/* 1. Mobile Sidebar Drawer — Restore Sign In Label */
+html body .app-sidebar.open .auth-btn-label,
+html body .app-sidebar:not(.collapsed) .auth-btn-label {
+  display: inline !important;
+}
+
+/* 2. Bulletproof Active Mode Tab (Both Dark & Light) */
+html[data-bg-tone] body .timer-mode-selector .mode-btn.active,
+html body .timer-mode-selector .mode-btn.active {
+  background: var(--bg-elevated) !important;
+  border: 1px solid rgba(56, 189, 248, 0.4) !important;
+  color: var(--text-primary) !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="light"] body .timer-mode-selector .mode-btn.active,
+html[data-theme="light"][data-bg-tone] body .timer-mode-selector .mode-btn.active {
+  background: #E0F2FE !important;
+  border-color: #BAE6FD !important;
+  color: #0369A1 !important;
+}
+
+/* 3. Overview, Calendar & Planner — Unified Accent & Clean Hierarchy */
+html body .hub-card {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--shadow-sm) !important;
+  padding: 20px !important;
+}
+
+html body .hub-card:hover {
+  border-color: var(--border-hover) !important;
+}
+
+html body .hub-icon-badge,
+html body .hub-icon-target,
+html body .hub-icon-pie,
+html body .hub-icon-grid,
+html body .hub-icon-list,
+html body .hub-icon-check,
+html body .hub-icon-trophy {
+  background: rgba(2, 132, 199, 0.12) !important;
+  border: 1px solid rgba(56, 189, 248, 0.25) !important;
+  color: var(--accent) !important;
+}
+
+html body .hub-icon-badge svg {
+  stroke: currentColor !important;
+}
+
+/* Streak badge calm & single-line */
+html body .streak-badge-hub {
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  background: rgba(2, 132, 199, 0.12) !important;
+  border: 1px solid rgba(56, 189, 248, 0.28) !important;
+  color: var(--accent) !important;
+}
+
+html body .streak-badge-hub .streak-fire-svg {
+  color: var(--accent) !important;
+}
+
+html body .stat-remaining-val {
+  color: var(--text-primary) !important;
+}
+
+html body .btn-edit-target-pill {
+  background: var(--bg-elevated) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text-secondary) !important;
+  font-size: 12px !important;
+  padding: 3px 8px !important;
+  border-radius: 6px !important;
+  margin-left: 6px;
+}
+
+html body .btn-edit-target-pill:hover {
+  border-color: var(--border-hover) !important;
+  color: var(--accent) !important;
+}
+
+/* Donut empty state centered cleanly */
+html body .donut-legend-list {
+  align-items: center !important;
+  text-align: center !important;
+}
+
+html body .donut-card-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+}
+
+html body .donut-total-badge,
+html body .btn-link-action-mini {
+  white-space: nowrap !important;
+}
+
+/* Activity Heatmap — crisp visible empty cells */
+html body .heatmap-cell.level-0,
+html body .heatmap-cell.lvl-0 {
+  background: rgba(255, 255, 255, 0.065) !important;
+  border: 1px solid rgba(255, 255, 255, 0.04) !important;
+}
+
+[data-theme="light"] .heatmap-cell.level-0,
+[data-theme="light"] .heatmap-cell.lvl-0 {
+  background: #e5e5e0 !important;
+  border: 1px solid rgba(9, 9, 11, 0.04) !important;
+}
+
+html body .heatmap-month-label {
+  font-size: 10.5px !important;
+  font-weight: 500 !important;
+  color: var(--text-muted) !important;
+}
+
+/* Overview Mobile Header Wrapping Fix */
+@media (max-width: 560px) {
+  html body .hub-card {
+    padding: 16px !important;
+  }
+
+  html body .hub-card-header {
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    align-items: center !important;
+  }
+
+  html body .hub-card-title {
+    font-size: 15px !important;
+    white-space: nowrap !important;
+  }
+
+  html body .target-stat-numbers {
+    gap: 12px 10px !important;
+  }
+}
+
+/* 4. Calendar — Flat Day Cells (Remove Double Inner Circle!) */
+html body .cal-day-cell {
+  background: var(--bg-elevated) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 10px !important;
+}
+
+html body .cal-day-cell:hover {
+  border-color: var(--border-hover) !important;
+}
+
+html body .cal-day-cell.today {
+  border-color: var(--accent) !important;
+  background: rgba(2, 132, 199, 0.1) !important;
+}
+
+html body .cal-day-cell.selected {
+  border-color: var(--accent) !important;
+  background: rgba(2, 132, 199, 0.16) !important;
+}
+
+html body .cal-day-cell:not(.goal-met):not(.goal-incomplete) .cal-ring-bg {
+  stroke: transparent !important;
+}
+
+html body .cal-summary-chip.goals-met,
+html body .cal-summary-chip.total-study {
+  background: var(--bg-elevated) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text-secondary) !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+}
+
+/* 5. Daily Planner — Visible + Icon & Balanced 3-Col Stats */
+html body #btnAddPlannerGoal {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  height: 34px !important;
+  padding: 0 12px !important;
+  border-radius: 8px !important;
+  background: #0284C7 !important;
+  border: 1px solid #0284C7 !important;
+  color: #ffffff !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+}
+
+html body #btnAddPlannerGoal:hover {
+  background: #0369A1 !important;
+}
+
+html body #btnAddPlannerGoal svg {
+  width: 14px !important;
+  height: 14px !important;
+  display: block !important;
+  stroke: #ffffff !important;
+  flex-shrink: 0 !important;
+}
+
+html body .planner-stats-bar {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 8px !important;
+  padding: 12px !important;
+}
+
+html body .planner-stat-chip {
+  flex-direction: column !important;
+  align-items: center !important;
+  text-align: center !important;
+  gap: 3px !important;
+}
+
+/* 6. Subject Dropdown — Crisp Width, No Wrap, Thin Scrollbar */
+html body .subject-dropdown-menu {
+  width: 296px !important;
+  border: 1px solid var(--border-hover) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--shadow-lg) !important;
+  padding: 8px !important;
+}
+
+html body .subject-menu-title {
+  white-space: nowrap !important;
+}
+
+html body .subject-menu-add-btn {
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  height: 28px !important;
+  padding: 0 10px !important;
+  font-size: 12px !important;
+  color: var(--accent) !important;
+  background: rgba(2, 132, 199, 0.1) !important;
+  border: 1px solid rgba(56, 189, 248, 0.28) !important;
+}
+
+html body .subject-menu-add-btn svg {
+  width: 12px !important;
+  height: 12px !important;
+  flex-shrink: 0 !important;
+}
+
+html body .subject-menu-close-btn {
+  width: 26px !important;
+  height: 26px !important;
+  flex-shrink: 0 !important;
+}
+
+/* 7. Leaderboard Modal — Minimal, Zero Purple Gradient, Aligned Controls */
+html body .leaderboard-actions-group {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex-shrink: 0 !important;
+}
+
+html body .lb-inline-close-btn {
+  position: static !important;
+  top: auto !important;
+  right: auto !important;
+  width: 34px !important;
+  height: 34px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 9px !important;
+  background: var(--bg-elevated) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text-secondary) !important;
+}
+
+html body .lb-inline-close-btn:hover {
+  color: var(--text-primary) !important;
+  border-color: var(--border-hover) !important;
+}
+
+html body .lb-timeframe-tab.active {
+  background: rgba(2, 132, 199, 0.14) !important;
+  border: 1px solid rgba(56, 189, 248, 0.35) !important;
+  color: var(--accent) !important;
+  box-shadow: none !important;
+}
+
+[data-theme="light"] .lb-timeframe-tab.active {
+  background: #E0F2FE !important;
+  border-color: #BAE6FD !important;
+  color: #0369A1 !important;
+}
+
+html body .leaderboard-podium-container .podium-card,
+html body .leaderboard-podium-container .podium-avatar-wrap {
+  box-shadow: none !important;
+}
+
+html body .leaderboard-guest-cta-card {
+  background: var(--bg-elevated) !important;
+  border: 1px solid var(--border-hover) !important;
+  box-shadow: none !important;
+  border-radius: 14px !important;
+  padding: 12px 14px !important;
+}
+
+html body .lb-guest-cta-title {
+  color: var(--text-primary) !important;
+}
+
+html body .lb-guest-cta-desc {
+  color: var(--text-secondary) !important;
+}
+
+html body .lb-guest-login-btn {
+  background: #0284C7 !important;
+  border: 1px solid #0284C7 !important;
+  color: #ffffff !important;
+  min-height: 36px !important;
+  height: 36px !important;
+  padding: 0 16px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+
+html body .lb-guest-login-btn:hover {
+  background: #0369A1 !important;
+}
+
+/* 8. Timer Settings Modal — Brand Switches & Calm Toggle Cards */
+html body .modal-icon-settings,
+html body .modal-icon-bg {
+  background: rgba(2, 132, 199, 0.12) !important;
+  border: 1px solid rgba(56, 189, 248, 0.25) !important;
+  color: var(--accent) !important;
+}
+
+html body .settings-toggle-card.highlight-toggle {
+  background: var(--bg-elevated) !important;
+  border: 1px solid var(--border-hover) !important;
+}
+
+html body .modern-switch input:checked + .switch-slider {
+  background: #0284C7 !important;
+  border-color: #0284C7 !important;
+}
+
+html body .settings-modal-body .btn-primary,
+html body .btn-settings-save {
+  background: #0284C7 !important;
+  border-color: #0284C7 !important;
+  color: #ffffff !important;
+}
+
+html body .modal-card .modal-close-btn:not(.lb-inline-close-btn) {
+  top: 16px !important;
+  right: 16px !important;
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 9px !important;
+  background: var(--bg-elevated) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text-secondary) !important;
+}
+
+@media (max-width: 560px) {
+  html body .modal-card-settings {
+    padding: 18px 14px !important;
+  }
+}
+
+/* 9. Wallpapers Modal — Brand Accent & Exact 3x3 Desktop Grid */
+html body .bg-type-tab.active {
+  background: var(--bg-card) !important;
+  color: var(--accent) !important;
+  border: 1px solid rgba(56, 189, 248, 0.3) !important;
+  box-shadow: none !important;
+}
+
+html body .bg-preset-card.active {
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+  box-shadow: none !important;
+}
+
+@media (min-width: 540px) {
+  html body #bgWallpapersSection .bg-preset-grid {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+}
+
+/* 10. Full Screen (Zen) Mode — Flat, Minimal, Brand-Cohesive */
+html body .zen-timer-overlay {
+  background: var(--bg) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html body .zen-ring-container .zen-timer-track {
+  stroke: rgba(255, 255, 255, 0.09) !important;
+  stroke-width: 4 !important;
+  filter: none !important;
+}
+
+[data-theme="light"] .zen-ring-container .zen-timer-track {
+  stroke: rgba(9, 9, 11, 0.1) !important;
+}
+
+html body .zen-ring-container .zen-timer-indicator {
+  stroke: url(#zenTimerGrad) !important;
+  stroke-width: 4 !important;
+  filter: none !important;
+}
+
+html body .zen-ring-content,
+html body .zen-center-content {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: var(--shadow-md) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-bg-tone] body .zen-digital-display,
+html body .zen-digital-display {
+  color: var(--text-primary) !important;
+  text-shadow: none !important;
+  font-family: var(--font-mono) !important;
+  font-variant-numeric: tabular-nums !important;
+  font-weight: 700 !important;
+}
+
+html[data-bg-tone] body .zen-state-badge,
+html body .zen-state-badge {
+  color: var(--text-muted) !important;
+  text-shadow: none !important;
+  font-size: 12px !important;
+  letter-spacing: 0.14em !important;
+}
+
+html[data-bg-tone] body .btn-zen-ctrl,
+html body .btn-zen-ctrl {
+  background: #0284C7 !important;
+  border: 1px solid #0284C7 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.28) !important;
+  text-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  padding: 0 24px !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+}
+
+html[data-bg-tone] body .btn-zen-ctrl svg,
+html body .btn-zen-ctrl svg {
+  fill: #ffffff !important;
+}
+
+html[data-bg-tone] body .btn-zen-ctrl:hover,
+html body .btn-zen-ctrl:hover {
+  background: #0369A1 !important;
+  border-color: #0369A1 !important;
+}
+
+html[data-bg-tone] body .btn-zen-ctrl.running,
+html body .btn-zen-ctrl.running {
+  background: #0369A1 !important;
+  border-color: #38BDF8 !important;
+  color: #ffffff !important;
+}
+
+html[data-bg-tone] body .btn-zen-save,
+html[data-bg-tone] body .zen-exit-btn,
+html body .btn-zen-save,
+html body .zen-exit-btn {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text-primary) !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+}
+
+html[data-bg-tone] body .btn-zen-save:hover,
+html[data-bg-tone] body .zen-exit-btn:hover {
+  background: var(--bg-card-hover) !important;
+  border-color: var(--border-hover) !important;
+  color: var(--accent) !important;
+}
+
+@media (max-width: 520px) {
+  html body .zen-controls-bar {
+    gap: 8px !important;
+    padding: 0 12px !important;
+    flex-wrap: nowrap !important;
+  }
+
+  html[data-bg-tone] body .btn-zen-ctrl,
+  html body .btn-zen-ctrl,
+  html[data-bg-tone] body .btn-zen-save,
+  html body .btn-zen-save {
+    white-space: nowrap !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    padding: 0 16px !important;
+    font-size: 13.5px !important;
+  }
+}
+
+/* ============================================================================
+   5.4.0 — PREMIUM POLISH, CHROME DE-DUPLICATION, OVERVIEW BENTO & 320px FIXES
+   ============================================================================ */
+
+/* 1. Active mode tab icon contrast (beats dark-theme #09090b legacy overrides) */
+html[data-theme="dark"] body .mode-btn.active svg,
+html:not([data-theme="light"]) body .mode-btn.active svg,
+html[data-bg-tone] body .mode-btn.active svg,
+html body .mode-btn.active svg {
+  color: var(--accent) !important;
+  stroke: var(--accent) !important;
+  opacity: 1 !important;
+}
+
+html[data-theme="light"] body .mode-btn.active svg {
+  color: #0369A1 !important;
+  stroke: #0369A1 !important;
+  opacity: 1 !important;
+}
+
+/* 2. Refined calm timer dial depth & button elevation */
+html body .timer-ring-container .timer-inner-glass,
+html body .timer-ring-circle-bg {
+  background-image: radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.045), transparent 68%) !important;
+}
+
+[data-theme="light"] body .timer-ring-container .timer-inner-glass {
+  background-image: radial-gradient(circle at 50% 22%, rgba(2, 132, 199, 0.05), transparent 68%) !important;
+}
+
+html body .btn-timer-primary {
+  box-shadow: 0 6px 20px -6px rgba(2, 132, 199, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+
+html body .btn-timer-primary:hover {
+  box-shadow: 0 10px 24px -6px rgba(2, 132, 199, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.26) !important;
+}
+
+/* 3. Metric label readability floor (11px minimum) */
+html body .status-metrics-grid .metric-label,
+html body .metrics-grid .metric-label {
+  font-size: 11px !important;
+  letter-spacing: 0.06em !important;
+}
+
+/* 4. De-duplicate desktop chrome: sidebar owns brand, toggle, theme & wallpaper */
+@media (min-width: 1025px) {
+  html body .studio-floating-topbar .topbar-brand-link,
+  html body .studio-floating-topbar .topbar-divider,
+  html body .studio-floating-topbar #btnTopbarBackground,
+  html body .studio-floating-topbar #btnTopbarThemeToggle {
+    display: none !important;
+  }
+
+  html body .studio-floating-topbar .topbar-view-title {
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.01em !important;
+  }
+}
+
+/* 5. Overview 2-column Bento layout so all 3 insights fit above the fold */
+@media (min-width: 1024px) {
+  html body #viewOverview .view-content-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 16px !important;
+    max-width: 1080px !important;
+    margin: 0 auto !important;
+    align-items: stretch !important;
+  }
+
+  html body #viewOverview .view-content-grid > .hub-card:nth-child(3),
+  html body #viewOverview .view-content-grid > .heatmap-card,
+  html body #viewOverview .view-content-grid > .hub-card.activity-heatmap-card {
+    grid-column: 1 / -1 !important;
+  }
+
+  html body #viewOverview .target-progress-card {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+  }
+
+  html body #viewOverview .target-stat-numbers {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 14px 18px !important;
+  }
+}
+
+/* 6. Refined dashed empty donut ring cue */
+html body #subjectDonutSvg .donut-bg-track {
+  stroke-dasharray: 6 6;
+  stroke-width: 10;
+  opacity: 0.45;
+}
+
+/* 7. Sticky translucent modal headers with subtle bottom divider */
+html body .modal-card .modal-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: inherit;
+  border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+}
+
+html body .modal-card {
+  overscroll-behavior: contain;
+}
+
+/* 8. Fix compact mobile audio button ("..." looked broken) */
+@media (max-width: 640px) {
+  .topbar-audio-cluster .custom-audio-select-btn {
+    min-width: 34px !important;
+    gap: 4px !important;
+  }
+
+  .topbar-audio-cluster .audio-equalizer-bars {
+    display: inline-flex !important;
+  }
+}
+
+/* 9. Prevent iOS auto-zoom on form inputs inside modals/subpages */
+@media (max-width: 768px) {
+  html body .modal-card input[type="text"],
+  html body .modal-card input[type="url"],
+  html body .modal-card input[type="number"],
+  html body .modal-card input[type="email"],
+  html body .modal-card select,
+  html body .modal-card textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* 10. Narrow 320px reflow fixes: prevent quote squish, Gene... truncation & tight pill */
+@media (max-width: 380px) {
+  html[data-bg-tone] body .mode-btn,
+  html body .mode-btn {
+    font-size: 11px !important;
+    padding: 0 6px !important;
+  }
+
+  html[data-bg-tone] body .status-metrics-grid .metric-card,
+  html body .status-metrics-grid .metric-card {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 2px !important;
+    padding: 7px 9px !important;
+  }
+
+  html[data-bg-tone] body .status-metrics-grid .metric-value,
+  html body .status-metrics-grid .metric-value {
+    font-size: 14px !important;
+  }
+
+  html body .daily-quote-capsule.daily-quote-quiet {
+    height: auto !important;
+    min-height: 28px !important;
+    padding: 4px 10px !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+  }
+
+  html body .daily-quote-capsule.daily-quote-quiet .quote-text {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: unset !important;
+    line-height: 1.35 !important;
+    font-size: 11.5px !important;
+    text-align: center !important;
+  }
+
+  html body .studio-compact-footer .compact-footer-inner {
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    line-height: 1.6 !important;
+  }
+}
+
+/* 11. Fix 320px Focus Studio vertical breathing room */
+@media (max-width: 380px) {
+  html body .workspace-view#viewFocusStudio {
+    height: auto !important;
+    min-height: calc(100dvh - 110px) !important;
+    overflow-y: visible !important;
+  }
+
+  .timer-ring-container {
+    width: 196px !important;
+    height: 196px !important;
+    margin: 4px auto 8px !important;
+  }
+
+  html[data-bg-tone] body .timer-digital-display,
+  html body .timer-digital-display {
+    font-size: 36px !important;
+  }
+}
 
 

@@ -820,26 +820,28 @@ body.has-custom-bg .app-sidebar {
 
 [data-theme="dark"] .mode-btn.active,
 :root:not([data-theme="light"]) .mode-btn.active {
-  background: #ffffff !important;
-  color: #09090b !important;
+  background: var(--bg-elevated) !important;
+  color: var(--text-primary) !important;
   font-weight: 700 !important;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(255, 255, 255, 0.18) !important;
+  box-shadow: none !important;
 }
 
 [data-theme="dark"] .mode-btn.active svg,
 :root:not([data-theme="light"]) .mode-btn.active svg {
-  stroke: #09090b !important;
+  stroke: #38bdf8 !important;
+  color: #38bdf8 !important;
 }
 
 [data-theme="light"] .mode-btn.active {
-  background: #09090b !important;
-  color: #ffffff !important;
+  background: #e0f2fe !important;
+  color: #0369a1 !important;
   font-weight: 700 !important;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2), 0 1px 3px rgba(0, 0, 0, 0.1) !important;
+  box-shadow: none !important;
 }
 
 [data-theme="light"] .mode-btn.active svg {
-  stroke: #ffffff !important;
+  stroke: #0369a1 !important;
+  color: #0369a1 !important;
 }
 
 /* Floating Glowing Circle Timer */

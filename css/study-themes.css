@@ -1282,11 +1282,59 @@ img.podium-avatar-img,
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08) !important;
 }
 
-[data-theme="light"] .leaderboard-table-header {
+[data-theme="light"] .leaderboard-table-header,
+[data-theme="light"] .leaderboard-list-header {
   background: #f8fafc !important;
-  color: #64748b !important;
-  border-top: 1px solid #e2e8f0 !important;
+  color: #475569 !important;
+  border-top: none !important;
   border-bottom: 1px solid #e2e8f0 !important;
+}
+
+[data-theme="light"] .leaderboard-list-card {
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+}
+
+[data-theme="light"] .leaderboard-empty-state {
+  color: #475569 !important;
+}
+
+[data-theme="light"] .leaderboard-empty-state p {
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .leaderboard-empty-state span {
+  color: #64748b !important;
+}
+
+[data-theme="light"] .leaderboard-empty-state svg {
+  stroke: #64748b !important;
+}
+
+[data-theme="light"] .btn-icon-subtle {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+
+[data-theme="light"] .btn-icon-subtle:hover {
+  background: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .leaderboard-timeframe-tabs {
+  background: #f1f5f9 !important;
+  border: 1px solid #e2e8f0 !important;
+}
+
+[data-theme="light"] .lb-timeframe-tab {
+  color: #475569 !important;
+}
+
+[data-theme="light"] .lb-timeframe-tab.active {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
 }
 
 [data-theme="light"] .podium-card {

@@ -495,16 +495,25 @@ async function initApp() {
 function initTheme() {
   const savedTheme = localStorage.getItem('studytimer-theme') || 'dark';
   document.documentElement.setAttribute('data-theme', savedTheme);
-  
-  const themeToggle = document.getElementById('themeToggleBtn');
-  if (themeToggle) {
-    themeToggle.addEventListener('click', () => {
-      const current = document.documentElement.getAttribute('data-theme');
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => {
+    m.setAttribute('content', savedTheme === 'dark' ? '#09090b' : '#f9f9f7');
+  });
+
+  const toggleBtns = document.querySelectorAll('#themeToggleBtn, .theme-toggle-btn');
+  toggleBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme') || 'dark';
       const next = current === 'dark' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', next);
       localStorage.setItem('studytimer-theme', next);
+      document.querySelectorAll('meta[name="theme-color"]').forEach(m => {
+        m.setAttribute('content', next === 'dark' ? '#09090b' : '#f9f9f7');
+      });
+      if (typeof updateBackgroundDynamicContrast === 'function') {
+        updateBackgroundDynamicContrast();
+      }
     });
-  }
+  });
 }
 
 // Modal Scroll Lock Helpers (Prevents background page scrolling while modal is active)
@@ -704,7 +713,7 @@ async function initAuth() {
     // Guard flag prevents double-fire when both onAuthStateChange AND getSession return a user
     let _authSignInHandled = false;
     supabaseClient.auth.onAuthStateChange(async (event, session) => {
-      console.log(`🔐 Supabase Auth Event: ${event}`, session?.user?.email);
+      // Silent in production; keep error logging for real failures only
       if (session && session.user && !_authSignInHandled) {
         _authSignInHandled = true;
         handleUserSignedIn(session.user);
@@ -2752,7 +2761,7 @@ function setupEventListeners() {
       updateSelectedSubjectUI();
       const check = document.getElementById('checkEnableSubjects');
       if (check) check.checked = true;
-      showToast('Subject tracking turned ON! You can turn it off anytime in Timer Settings ⚙️', 'success');
+      showToast('Subject tracking turned ON. You can turn it off anytime in Timer Settings.', 'success');
       
       // Open subject dropdown menu directly so student can pick their subject
       const subjectDropdownMenu = document.getElementById('subjectDropdownMenu');
@@ -2873,17 +2882,38 @@ function setupEventListeners() {
   // Global keybindings
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      const zenOverlay = document.getElementById('zenTimerOverlay');
-      if (zenOverlay && !zenOverlay.classList.contains('hidden')) {
-        closeZenMode();
+      const modals = [
+        ['customConfirmModalOverlay', () => closeCustomConfirmDialog(false)],
+        ['authModalOverlay', closeAuthModal],
+        ['studioBgModalOverlay', closeStudioBgModal],
+        ['customYoutubeModalOverlay', closeCustomYoutubeModal],
+        ['timerSettingsModalOverlay', closeTimerSettingsModal],
+        ['addGoalModalOverlay', closeAddGoalModal],
+        ['deleteGoalModalOverlay', closeDeleteGoalModal],
+        ['dailyGoalModalOverlay', closeDailyGoalModal],
+        ['dayPieHistoryModalOverlay', closeDayPieHistoryModal],
+        ['sessionCompleteModalOverlay', closeSessionCompleteModal],
+        ['deleteAllDataModalOverlay', closeDeleteAllDataModal],
+        ['subjectModalOverlay', closeSubjectModal],
+        ['leaderboardModalOverlay', closeLeaderboardModal],
+        ['profileModalOverlay', closeProfileModal],
+        ['zenTimerOverlay', closeZenMode],
+      ];
+      for (const [id, closeFn] of modals) {
+        const el = document.getElementById(id);
+        if (el && !el.classList.contains('hidden')) {
+          closeFn();
+          return;
+        }
       }
-      const lbModal = document.getElementById('leaderboardModalOverlay');
-      if (lbModal && !lbModal.classList.contains('hidden')) {
-        closeLeaderboardModal();
+      const audioMenu = document.getElementById('customAudioMenu');
+      if (audioMenu && !audioMenu.classList.contains('hidden')) {
+        closeAudioDropdown();
+        return;
       }
-      const profileModal = document.getElementById('profileModalOverlay');
-      if (profileModal && !profileModal.classList.contains('hidden')) {
-        closeProfileModal();
+      const sidebar = document.getElementById('appSidebar');
+      if (sidebar && sidebar.classList.contains('mobile-open')) {
+        closeMobileSidebar();
       }
     }
     // Spacebar to toggle timer when not in input
@@ -5086,6 +5116,17 @@ function switchWorkspaceView(viewKey) {
     planner: 'viewPlanner'
   };
 
+  const viewTitles = {
+    timer: 'Focus',
+    overview: 'Overview',
+    calendar: 'Calendar',
+    planner: 'Planner'
+  };
+  const topbarTitleEl = document.getElementById('topbarViewTitle');
+  if (topbarTitleEl && viewTitles[viewKey]) {
+    topbarTitleEl.textContent = viewTitles[viewKey];
+  }
+
   Object.entries(viewMap).forEach(([k, id]) => {
     const el = document.getElementById(id);
     if (k === viewKey) {
@@ -5205,7 +5246,10 @@ function updateProgressAndStreak() {
   const remainingMin = Math.ceil(remainingSec / 60);
 
   const hubStreakCount = document.getElementById('hubStreakCount');
-  if (hubStreakCount) hubStreakCount.textContent = `${appState.streakCount || 1} Day Streak`;
+  if (hubStreakCount) {
+    const sCount = Number(appState.streakCount) || 0;
+    hubStreakCount.textContent = `${sCount} Day${sCount === 1 ? '' : 's'} Streak`;
+  }
 
   const statStudiedToday = document.getElementById('statStudiedToday');
   const statDailyGoal = document.getElementById('statDailyGoal');
@@ -5277,7 +5321,7 @@ function updateProgressAndStreak() {
   }
 
   if (metricStreakVal) {
-    metricStreakVal.textContent = `🔥 ${appState.streakCount || 0} ${appState.streakCount === 1 ? 'Day' : 'Days'}`;
+    metricStreakVal.textContent = `${appState.streakCount || 0} ${appState.streakCount === 1 ? 'Day' : 'Days'}`;
   }
 
   if (metricGoalVal) {
@@ -5827,6 +5871,7 @@ function renderActivityHeatmap() {
 
   const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   let lastMonthIndex = -1;
+  let lastLabelCol = -10;
   let currentWeekCol = null;
   let colIndex = 0;
 
@@ -5843,11 +5888,14 @@ function renderActivityHeatmap() {
       const curMonth = curDate.getMonth();
       if (curMonth !== lastMonthIndex && monthsRow) {
         lastMonthIndex = curMonth;
-        const monthLabel = document.createElement('span');
-        monthLabel.className = 'heatmap-month-label';
-        monthLabel.style.left = `${colIndex * 13}px`;
-        monthLabel.textContent = monthNames[curMonth];
-        monthsRow.appendChild(monthLabel);
+        if (colIndex - lastLabelCol >= 3) {
+          lastLabelCol = colIndex;
+          const monthLabel = document.createElement('span');
+          monthLabel.className = 'heatmap-month-label';
+          monthLabel.style.left = `${colIndex * 13}px`;
+          monthLabel.textContent = monthNames[curMonth];
+          monthsRow.appendChild(monthLabel);
+        }
       }
 
       colIndex++;
@@ -6082,7 +6130,7 @@ function renderSelectedDateTimeline(dateStr) {
     container.innerHTML = `
       <div class="timeline-empty-state">
         <p>No study sessions on ${formattedDate}.</p>
-        <span>${isToday ? 'Click Start Focus to log your first session!' : 'Select a date with activity dots to view history.'}</span>
+        <span>${isToday ? 'Switch to Focus to start your first session.' : 'Select a date with activity dots to view history.'}</span>
       </div>
     `;
     return;
@@ -6160,7 +6208,7 @@ function renderPlannerGoals() {
           <polyline points="22 4 12 14.01 9 11.01"></polyline>
         </svg>
         <p>No study goals set for today yet.</p>
-        <span>Click <strong>+ New Goal</strong> above to set tasks, time targets &amp; daily habits!</span>
+        <span>Click <strong>Add Goal</strong> above to set tasks, time targets &amp; daily habits.</span>
       </div>
     `;
     return;
@@ -6965,9 +7013,8 @@ async function uploadAvatarToSupabaseStorage(dataUrlOrFile, userId) {
   return null;
 }
 
-// Telegram bot token and chat ID must NEVER be hardcoded in client-side JS.
-const TELEGRAM_MODERATION_BOT_TOKEN = '';
-const TELEGRAM_MODERATION_CHAT_ID = '';
+// Profile moderation notifications are dispatched exclusively via the Cloudflare Worker.
+// Telegram bot credentials must never live in client-side JS.
 const APPROVAL_WORKER_URL = 'https://studytimer-approval-bot.jaistudio.workers.dev/notify-new-profile';
 let _lastModerationNotifyMs = 0; // Rate-limit guard (B2)
 
@@ -6977,9 +7024,7 @@ async function notifyAdminModerationWebhook(payload) {
   _lastModerationNotifyMs = now;
 
   try {
-    const { user_id, display_name, previous_name, email, status_mood, previous_bio, avatar_url, previous_avatar, photo_changed } = payload;
-    const isFlagged = hasProfanity(display_name) || hasProfanity(status_mood);
-    const isCustomPhoto = avatar_url && /^(http|https|data:|blob:)/i.test(avatar_url);
+    const { user_id, display_name, previous_name, email, status_mood, previous_bio, avatar_url, previous_avatar } = payload;
 
     const oldName = (previous_name || '').replace(/[<>&"]/g, '');
     const newName = (display_name || 'Student').replace(/[<>&"]/g, '');
@@ -6989,60 +7034,7 @@ async function notifyAdminModerationWebhook(payload) {
     const newAvatar = (avatar_url || '').replace(/[<>&"]/g, '');
     const safeEmail = (email || '').replace(/[<>&"]/g, '');
 
-    const nameChanged = Boolean(oldName && newName !== oldName);
-    const bioChanged = Boolean(newBio !== oldBio);
-    const avatarChanged = Boolean(newAvatar !== oldAvatar);
-
-    let header = `🛡️ <b>[PROFILE APPROVAL REQUEST]</b>\n\n`;
-    if (isFlagged) {
-      header = `🚨 <b>[FLAGGED: INAPPROPRIATE CONTENT DETECTED]</b>\n⚠️ <i>Potential vulgar/prohibited words found in public profile!</i>\n\n`;
-    }
-
-    let nameSection = "";
-    if (nameChanged) {
-      nameSection = `👤 <b>Display Name:</b>\n<code>${oldName || "None"}</code> ➔ <b><code>${newName}</code></b>\n\n`;
-    } else {
-      nameSection = `👤 <b>Display Name:</b> <b><code>${newName}</code></b> <i>(Unchanged)</i>\n\n`;
-    }
-
-    let bioSection = "";
-    if (bioChanged && (newBio || oldBio)) {
-      bioSection = `💬 <b>Bio / Motto:</b>\n<i>"${oldBio || "None"}"</i> ➔ <b><i>"${newBio || "None"}"</i></b>\n\n`;
-    } else if (newBio) {
-      bioSection = `💬 <b>Bio / Motto:</b> <i>"${newBio}"</i> <i>(Unchanged)</i>\n\n`;
-    }
-
-    let avatarSection = "";
-    if (isCustomPhoto) {
-      avatarSection = `📸 <b>Profile Photo:</b> ⚠️ <code>Custom Photo Uploaded</code>\n\n`;
-    } else if (avatarChanged) {
-      avatarSection = `🎨 <b>Avatar Sticker:</b> <code>${oldAvatar}</code> ➔ <b><code>${newAvatar}</code></b>\n\n`;
-    }
-
-    const footer = (
-      `──────────────────\n` +
-      `🆔 <b>User ID:</b> <code>${user_id}</code>\n` +
-      `📱 <b>Source:</b> Website${safeEmail ? ` • 📧 <code>${safeEmail}</code>` : ""}`
-    );
-
-    const caption = (header + nameSection + bioSection + avatarSection + footer).slice(0, 1024);
-
-    const keyboard = {
-      inline_keyboard: isFlagged ? [
-        [
-          { text: "❌ Reject & Sanitize", callback_data: `reject:${user_id}` },
-          { text: "⚠️ Force Approve", callback_data: `approve:${user_id}` }
-        ]
-      ] : [
-        [
-          { text: "✅ Approve", callback_data: `approve:${user_id}` },
-          { text: "❌ Reject", callback_data: `reject:${user_id}` }
-        ]
-      ]
-    };
-
-    // Forward notification to Cloudflare Worker as well
-    fetch(APPROVAL_WORKER_URL, {
+    await fetch(APPROVAL_WORKER_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -7056,79 +7048,9 @@ async function notifyAdminModerationWebhook(payload) {
         email: safeEmail,
         source: 'Website'
       })
-    }).catch(() => {});
-
-    // Primary: Forward notification to Cloudflare Worker (single clean dispatch)
-    let workerSuccess = false;
-    try {
-      const workerRes = await fetch(APPROVAL_WORKER_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          user_id,
-          display_name: newName,
-          previous_name: oldName,
-          bio: newBio,
-          previous_bio: oldBio,
-          avatar_url: newAvatar,
-          previous_avatar: oldAvatar,
-          email: safeEmail,
-          source: 'Website'
-        })
-      });
-      if (workerRes.ok) {
-        workerSuccess = true;
-      }
-    } catch (workerErr) {
-      console.debug('Approval worker dispatch offline, using fallback:', workerErr);
-    }
-
-    // Fallback: Direct Telegram Dispatch only if Cloudflare Worker is unreachable
-    if (!workerSuccess) {
-      if (isCustomPhoto) {
-        if (avatar_url.startsWith('data:image/')) {
-          const photoBlob = dataURLtoBlob(avatar_url);
-          if (photoBlob) {
-            const formData = new FormData();
-            formData.append('chat_id', TELEGRAM_MODERATION_CHAT_ID);
-            formData.append('photo', photoBlob, 'avatar.jpg');
-            formData.append('caption', caption);
-            formData.append('parse_mode', 'HTML');
-            formData.append('reply_markup', JSON.stringify(keyboard));
-
-            fetch(`https://api.telegram.org/bot${TELEGRAM_MODERATION_BOT_TOKEN}/sendPhoto`, {
-              method: 'POST',
-              body: formData
-            }).catch(err => console.debug('Direct Telegram sendPhoto (Blob) error:', err));
-          }
-        } else if (avatar_url.startsWith('http://') || avatar_url.startsWith('https://')) {
-          fetch(`https://api.telegram.org/bot${TELEGRAM_MODERATION_BOT_TOKEN}/sendPhoto`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              chat_id: TELEGRAM_MODERATION_CHAT_ID,
-              photo: avatar_url,
-              caption: caption,
-              parse_mode: 'HTML',
-              reply_markup: keyboard
-            })
-          }).catch(err => console.debug('Direct Telegram sendPhoto (URL) error:', err));
-        }
-      } else {
-        fetch(`https://api.telegram.org/bot${TELEGRAM_MODERATION_BOT_TOKEN}/sendMessage`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            chat_id: TELEGRAM_MODERATION_CHAT_ID,
-            text: caption,
-            parse_mode: 'HTML',
-            reply_markup: keyboard
-          })
-        }).catch(err => console.debug('Direct Telegram sendMessage error:', err));
-      }
-    }
+    });
   } catch (e) {
-    console.debug('Moderation webhook exception:', e);
+    console.debug('Approval worker dispatch unavailable:', e);
   }
 }
 
@@ -8128,6 +8050,9 @@ async function fetchLeaderboard(forceRefresh = false, showSpinning = false) {
   const LB_SELECT_COLUMNS = 'user_id,user_name,avatar_url,avatar_ring,country_flag,status_mood,exam_tag,is_stealth,total_seconds,is_studying,current_subject,subject_color,last_active_at,study_date';
 
   try {
+    if (!supabaseClient && typeof initSupabaseConfig === 'function') {
+      await initSupabaseConfig();
+    }
     if (supabaseClient) {
       const todayStr = getLocalDateStr();
       let rankings = null;
@@ -8230,7 +8155,17 @@ async function fetchLeaderboard(forceRefresh = false, showSpinning = false) {
         fallbackLocalLeaderboard(period);
       }
     } else if (!cached?.data) {
-      fallbackLocalLeaderboard(period);
+      const listContainer = document.getElementById('leaderboardListItems');
+      const podiumContainer = document.getElementById('leaderboardPodium');
+      if (podiumContainer) podiumContainer.innerHTML = '';
+      if (listContainer) {
+        listContainer.innerHTML = `
+          <div class="leaderboard-empty-state" style="padding: 28px 16px;">
+            <p>Unable to connect to the live leaderboard.</p>
+            <span>Check your connection or run with the backend API enabled (e.g. Vercel / studytimer.site).</span>
+          </div>
+        `;
+      }
     }
   } catch (err) {
     console.warn('Leaderboard fetch notice:', err);
@@ -9753,20 +9688,20 @@ function initFocusAudio() {
   });
 
   const POPULAR_STREAM_NAMES = {
-    '5yx6BWlEVcY': '🎧 Chillhop Lofi — Beats to Relax & Study',
-    'amfWIRasxtI': '🎧 Lofi Chill Beats — Focus & Study',
-    'vCTRNKPJr40': '⛏️ Minecraft Tracks — Peaceful Piano & Synth',
-    'lTRiuFIWV54': '🎧 Lofi Girl — 1 A.M. Study Session',
-    'jfKfPfyJRdk': '🎧 Lofi Girl — Beats to Relax/Study to',
-    '5qap5aO4i9A': '🎧 Lofi Girl — Beats to Relax/Study to',
-    'FjHGZj2IjBk': '🎹 Peaceful Study Piano — Relaxing Melodies',
-    'DWcJFNfaw9c': '🎹 Peaceful Study Piano — Relaxing Melodies',
-    '4xDzrJKXOOY': '🌆 Synthwave Chill Radio — Retro Focus Beats',
-    'mPZkdNFkNps': '🌧️ Gentle Rain & Thunder — Calming Soundscape',
-    'gaGrHUekGdc': '☕ Cozy Coffee Shop Ambience — Focus Background',
-    'e3L1I7i4Z40': '☕ Cozy Coffee Shop Ambience — Focus Background',
-    'WPni755-Krg': '🧠 432Hz Deep Alpha Waves — Study & Concentration',
-    'jgpJVI3tDbY': '🎻 Baroque Classical Music — High Brain Focus'
+    '5yx6BWlEVcY': 'Chillhop Lofi — Beats to Relax & Study',
+    'amfWIRasxtI': 'Lofi Chill Beats — Focus & Study',
+    'vCTRNKPJr40': 'Minecraft Tracks — Peaceful Piano & Synth',
+    'lTRiuFIWV54': 'Lofi Girl — 1 A.M. Study Session',
+    'jfKfPfyJRdk': 'Lofi Girl — Beats to Relax/Study to',
+    '5qap5aO4i9A': 'Lofi Girl — Beats to Relax/Study to',
+    'FjHGZj2IjBk': 'Peaceful Study Piano — Relaxing Melodies',
+    'DWcJFNfaw9c': 'Peaceful Study Piano — Relaxing Melodies',
+    '4xDzrJKXOOY': 'Synthwave Chill Radio — Retro Focus Beats',
+    'mPZkdNFkNps': 'Gentle Rain & Thunder — Calming Soundscape',
+    'gaGrHUekGdc': 'Cozy Coffee Shop Ambience — Focus Background',
+    'e3L1I7i4Z40': 'Cozy Coffee Shop Ambience — Focus Background',
+    'WPni755-Krg': '432Hz Deep Alpha Waves — Study & Concentration',
+    'jgpJVI3tDbY': 'Baroque Classical Music — High Brain Focus'
   };
 
   function updateMusicCoverPreview(urlOrId) {
@@ -10086,24 +10021,22 @@ function initDraggableAudioDock() {
 }
 
 function updateCustomAudioSelectUI(presetKey) {
-  const iconSpan = document.getElementById('customAudioSelectedIcon');
   const labelSpan = document.getElementById('customAudioSelectedLabel');
   const items = document.querySelectorAll('.custom-audio-item');
-  
+
   const PRESET_DISPLAY = {
-    'lofi': { icon: '🎧', name: 'Lofi Chill' },
-    'minecraft': { icon: '⛏️', name: 'Minecraft Tracks' },
-    'piano': { icon: '🎹', name: 'Study Piano' },
-    'synthwave': { icon: '🌆', name: 'Synthwave Chill' },
-    'rain': { icon: '🌧️', name: 'Rain & Thunder' },
-    'cafe': { icon: '☕', name: 'Cozy Cafe' },
-    'alpha': { icon: '🧠', name: '432Hz Alpha' },
-    'classical': { icon: '🎻', name: 'Baroque Classical' },
-    'custom': { icon: '🔗', name: 'Custom Stream' }
+    'lofi': { name: 'Lofi Chill' },
+    'minecraft': { name: 'Minecraft Tracks' },
+    'piano': { name: 'Study Piano' },
+    'synthwave': { name: 'Synthwave Chill' },
+    'rain': { name: 'Rain & Thunder' },
+    'cafe': { name: 'Cozy Cafe' },
+    'alpha': { name: '432Hz Alpha' },
+    'classical': { name: 'Baroque Classical' },
+    'custom': { name: 'Custom Stream' }
   };
 
-  const info = PRESET_DISPLAY[presetKey] || { icon: '🎧', name: 'Ambience' };
-  if (iconSpan) iconSpan.textContent = info.icon;
+  const info = PRESET_DISPLAY[presetKey] || { name: 'Ambience' };
   if (labelSpan) labelSpan.textContent = info.name;
 
   items.forEach(it => {
@@ -10125,20 +10058,20 @@ function switchAudioTrack(presetKey) {
   if (trackName) {
     if (presetKey === 'custom') {
       const knownNames = {
-        '5yx6BWlEVcY': '🎧 Chillhop Lofi',
-        'amfWIRasxtI': '🎧 Lofi Chill',
-        'vCTRNKPJr40': '⛏️ Minecraft Tracks',
-        'lTRiuFIWV54': '🎧 Lofi Girl',
-        'jfKfPfyJRdk': '🎧 Lofi Girl',
-        '5qap5aO4i9A': '🎧 Lofi Girl',
-        'FjHGZj2IjBk': '🎹 Study Piano',
-        'DWcJFNfaw9c': '🎹 Study Piano',
-        '4xDzrJKXOOY': '🌆 Synthwave',
-        'mPZkdNFkNps': '🌧️ Rain Storm',
-        'gaGrHUekGdc': '☕ Coffee Shop',
-        'e3L1I7i4Z40': '☕ Coffee Shop',
-        'WPni755-Krg': '🧠 432Hz Alpha',
-        'jgpJVI3tDbY': '🎻 Classical'
+        '5yx6BWlEVcY': 'Chillhop Lofi',
+        'amfWIRasxtI': 'Lofi Chill',
+        'vCTRNKPJr40': 'Minecraft Tracks',
+        'lTRiuFIWV54': 'Lofi Girl',
+        'jfKfPfyJRdk': 'Lofi Girl',
+        '5qap5aO4i9A': 'Lofi Girl',
+        'FjHGZj2IjBk': 'Study Piano',
+        'DWcJFNfaw9c': 'Study Piano',
+        '4xDzrJKXOOY': 'Synthwave',
+        'mPZkdNFkNps': 'Rain Storm',
+        'gaGrHUekGdc': 'Coffee Shop',
+        'e3L1I7i4Z40': 'Coffee Shop',
+        'WPni755-Krg': '432Hz Alpha',
+        'jgpJVI3tDbY': 'Classical'
       };
       const known = knownNames[customYoutubeVideoId];
       trackName.textContent = known || (customYoutubeVideoId ? `Stream (${customYoutubeVideoId.substring(0, 8)}...)` : 'Custom YouTube Stream');
@@ -10330,6 +10263,7 @@ function closeCustomYoutubeModal() {
 // 10. STUDIO BACKGROUND & ATMOSPHERE MANAGER (Wallpapers, Videos & YouTube Loops)
 // ============================================================================
 const BG_PRESETS = {
+  none: '',
   clouds: 'assets/default-bg.webp',
   lofi: 'https://images.unsplash.com/photo-1518495973542-4542c06a5843?q=80&w=1920&auto=format&fit=crop',
   rain: 'https://images.unsplash.com/photo-1515694346937-94d85e41e6f0?q=80&w=1920&auto=format&fit=crop',
@@ -10367,10 +10301,10 @@ const VIDEO_PRESETS = {
   }
 };
 
-let currentBgKey = localStorage.getItem('studytimer_bg_preset') || 'clouds';
-if (!BG_PRESETS[currentBgKey] && !VIDEO_PRESETS[currentBgKey] && currentBgKey !== 'custom') {
-  currentBgKey = 'clouds';
-  localStorage.setItem('studytimer_bg_preset', 'clouds');
+let currentBgKey = localStorage.getItem('studytimer_bg_preset') || 'none';
+if (BG_PRESETS[currentBgKey] === undefined && !VIDEO_PRESETS[currentBgKey] && currentBgKey !== 'custom') {
+  currentBgKey = 'none';
+  localStorage.setItem('studytimer_bg_preset', 'none');
 }
 let customBgDataUrl = localStorage.getItem('studytimer_custom_bg') || '';
 let customBgType = localStorage.getItem('studytimer_custom_bg_type') || (customBgDataUrl ? 'image' : ''); // 'image' | 'video' | 'youtube'
@@ -10412,30 +10346,35 @@ function updateBackgroundDynamicContrast(forceTone) {
     tone = 'dark';
   } else {
     // Automatic Dynamic Detection based on active background preset/custom + dimmer
-    let baseLum = 40;
-    if (PRESET_BASE_LUMINANCE[currentBgKey] !== undefined) {
-      baseLum = PRESET_BASE_LUMINANCE[currentBgKey];
-    } else if (currentBgKey === 'custom') {
-      if (customImageLuminance !== null) {
-        baseLum = customImageLuminance;
-      } else if (customBgType === 'image' && customBgDataUrl) {
-        sampleImageLuminance(customBgDataUrl, (lum) => {
-          if (lum !== null && lum !== customImageLuminance) {
-            customImageLuminance = lum;
-            updateBackgroundDynamicContrast();
-          }
-        });
-        baseLum = 130;
-      } else {
-        baseLum = 120;
+    if (currentBgKey === 'none') {
+      const theme = document.documentElement.getAttribute('data-theme') || 'dark';
+      tone = theme === 'light' ? 'light' : 'dark';
+    } else {
+      let baseLum = 40;
+      if (PRESET_BASE_LUMINANCE[currentBgKey] !== undefined) {
+        baseLum = PRESET_BASE_LUMINANCE[currentBgKey];
+      } else if (currentBgKey === 'custom') {
+        if (customImageLuminance !== null) {
+          baseLum = customImageLuminance;
+        } else if (customBgType === 'image' && customBgDataUrl) {
+          sampleImageLuminance(customBgDataUrl, (lum) => {
+            if (lum !== null && lum !== customImageLuminance) {
+              customImageLuminance = lum;
+              updateBackgroundDynamicContrast();
+            }
+          });
+          baseLum = 130;
+        } else {
+          baseLum = 120;
+        }
       }
+
+      const dimmerRatio = Math.max(0, Math.min(85, typeof bgDimmerVal === 'number' ? bgDimmerVal : 10)) / 100;
+      const effectiveLum = baseLum * (1 - dimmerRatio);
+
+      // Threshold: >= 120 means light wallpaper (requires black text), < 120 means dark wallpaper (requires white text)
+      tone = effectiveLum >= 120 ? 'light' : 'dark';
     }
-
-    const dimmerRatio = Math.max(0, Math.min(85, typeof bgDimmerVal === 'number' ? bgDimmerVal : 10)) / 100;
-    const effectiveLum = baseLum * (1 - dimmerRatio);
-
-    // Threshold: >= 120 means light wallpaper (requires black text), < 120 means dark wallpaper (requires white text)
-    tone = effectiveLum >= 120 ? 'light' : 'dark';
   }
 
   document.documentElement.setAttribute('data-bg-tone', tone);
@@ -11271,7 +11210,12 @@ function applyStudioBackground() {
         bgYtIframe.classList.add('hidden');
       }
 
-      if (currentBgKey === 'custom' && customBgDataUrl) {
+      if (currentBgKey === 'none') {
+        bgLayer.style.backgroundImage = 'none';
+        bgLayer.style.backgroundColor = 'transparent';
+        if (bgDimmer) bgDimmer.style.backgroundColor = 'transparent';
+        document.body.classList.remove('has-custom-bg');
+      } else if (currentBgKey === 'custom' && customBgDataUrl) {
         bgLayer.style.backgroundImage = `url("${customBgDataUrl}")`;
         bgLayer.style.backgroundColor = 'transparent';
         document.body.classList.add('has-custom-bg');
@@ -11284,9 +11228,10 @@ function applyStudioBackground() {
         bgLayer.style.backgroundColor = 'transparent';
         document.body.classList.add('has-custom-bg');
       } else {
-        bgLayer.style.backgroundImage = `url("${BG_PRESETS.clouds}")`;
+        bgLayer.style.backgroundImage = 'none';
         bgLayer.style.backgroundColor = 'transparent';
-        document.body.classList.add('has-custom-bg');
+        if (bgDimmer) bgDimmer.style.backgroundColor = 'transparent';
+        document.body.classList.remove('has-custom-bg');
       }
     }
   }

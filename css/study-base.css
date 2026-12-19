@@ -709,26 +709,28 @@ html, body {
 /* Signature Monochrome Active Mode Tab */
 [data-theme="dark"] .mode-btn.active,
 :root:not([data-theme="light"]) .mode-btn.active {
-  background: #ffffff !important;
-  color: #09090b !important;
+  background: var(--bg-elevated) !important;
+  color: var(--text-primary) !important;
   font-weight: 700 !important;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(255, 255, 255, 0.18) !important;
+  box-shadow: none !important;
 }
 
 [data-theme="dark"] .mode-btn.active svg,
 :root:not([data-theme="light"]) .mode-btn.active svg {
-  stroke: #09090b !important;
+  stroke: #38bdf8 !important;
+  color: #38bdf8 !important;
 }
 
 [data-theme="light"] .mode-btn.active {
-  background: #09090b !important;
-  color: #ffffff !important;
+  background: #e0f2fe !important;
+  color: #0369a1 !important;
   font-weight: 700 !important;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2), 0 1px 3px rgba(0, 0, 0, 0.1) !important;
+  box-shadow: none !important;
 }
 
 [data-theme="light"] .mode-btn.active svg {
-  stroke: #ffffff !important;
+  stroke: #0369a1 !important;
+  color: #0369a1 !important;
 }
 
 /* ==========================================================================
@@ -2004,7 +2006,7 @@ body.bg-tone-light .btn-timer-primary {
 html[data-bg-tone="light"] body .btn-timer-primary svg.btn-ctrl-icon,
 body[data-bg-tone="light"] .btn-timer-primary svg.btn-ctrl-icon,
 body.bg-tone-light .btn-timer-primary svg.btn-ctrl-icon {
-  fill: #09090b !important;
+  fill: currentColor !important;
 }
 
 html[data-bg-tone="light"] body .btn-timer-primary:hover,
@@ -2135,7 +2137,8 @@ body.bg-tone-dark .mode-btn.active {
 html[data-bg-tone="dark"] body .mode-btn.active svg,
 body[data-bg-tone="dark"] .mode-btn.active svg,
 body.bg-tone-dark .mode-btn.active svg {
-  stroke: #09090b !important;
+  stroke: #38bdf8 !important;
+  color: #38bdf8 !important;
 }
 
 /* 4. Status Metrics Cards (Subject, Today's Focus, Daily Streak, Daily Target) */
@@ -2213,7 +2216,7 @@ body.bg-tone-light #timerSubjectDisplay {
 html[data-bg-tone="light"] body #timerSubjectDisplay svg,
 body[data-bg-tone="light"] #timerSubjectDisplay svg,
 body.bg-tone-light #timerSubjectDisplay svg {
-  stroke: #09090b !important;
+  stroke: currentColor !important;
 }
 
 html[data-bg-tone="dark"] body .timer-digital-display,
@@ -2264,7 +2267,7 @@ body.bg-tone-light .topbar-pill-btn {
 html[data-bg-tone="light"] body .topbar-pill-btn svg,
 body[data-bg-tone="light"] .topbar-pill-btn svg,
 body.bg-tone-light .topbar-pill-btn svg {
-  stroke: #09090b !important;
+  stroke: currentColor !important;
 }
 
 html[data-bg-tone="light"] body .daily-quote-capsule,
@@ -2284,7 +2287,7 @@ body.bg-tone-light .daily-quote-capsule .quote-text {
 html[data-bg-tone="light"] body .daily-quote-capsule .quote-refresh-btn svg,
 body[data-bg-tone="light"] .daily-quote-capsule .quote-refresh-btn svg,
 body.bg-tone-light .daily-quote-capsule .quote-refresh-btn svg {
-  stroke: #09090b !important;
+  stroke: currentColor !important;
 }
 
 html[data-bg-tone="light"] body .topbar-sidebar-toggle-btn,
@@ -2499,7 +2502,7 @@ body.bg-tone-light .btn-zen-subtle {
 html[data-bg-tone="light"] body .btn-zen-subtle svg,
 body[data-bg-tone="light"] .btn-zen-subtle svg,
 body.bg-tone-light .btn-zen-subtle svg {
-  stroke: #09090b !important;
+  stroke: currentColor !important;
 }
 
 html[data-bg-tone="light"] body .zen-timer-digits,

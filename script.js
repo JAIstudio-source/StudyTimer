@@ -69,6 +69,7 @@ function initMobileMenu() {
     menuBtn.setAttribute('aria-expanded', 'true');
     drawer.classList.add('active');
     if (backdrop) backdrop.classList.add('active');
+    document.documentElement.style.overflow = 'hidden';
     document.body.style.overflow = 'hidden';
   }
 
@@ -76,6 +77,7 @@ function initMobileMenu() {
     menuBtn.setAttribute('aria-expanded', 'false');
     drawer.classList.remove('active');
     if (backdrop) backdrop.classList.remove('active');
+    document.documentElement.style.overflow = '';
     document.body.style.overflow = '';
   }
 
@@ -157,7 +159,7 @@ function initScrollReveal() {
         }
       });
     },
-    { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+    { threshold: 0.01, rootMargin: '0px 0px 80px 0px' }
   );
 
   items.forEach(el => observer.observe(el));

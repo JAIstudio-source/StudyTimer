@@ -4861,6 +4861,9 @@ function updateTimerControlsUI() {
     zenSubjectDisplay?.classList.remove('timer-subject-locked');
   }
 
+  // Lets the timer dial pulse gently while the timer runs
+  document.getElementById('viewFocusStudio')?.classList.toggle('timer-running', timerStatus === 'RUNNING');
+
   updateSelectedSubjectUI();
 }
 

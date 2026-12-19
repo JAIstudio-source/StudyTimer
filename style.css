@@ -2517,3 +2517,32 @@ section {
   transform: translateY(-2px);
   box-shadow: var(--shadow-md);
 }
+
+/* ==========================================================================
+   POLISH — minimal: visible header CTA, readable hero copy, balanced headings
+   ========================================================================== */
+
+/* Keep the header download CTA visible on desktop instead of scroll-only */
+@media (min-width: 1024px) {
+  .site-header .nav-download-btn {
+    display: inline-flex;
+  }
+}
+
+.hero-subheadline {
+  font-size: 15.5px;
+  line-height: 1.62;
+  max-width: 480px;
+}
+
+.hero-headline,
+.section-title,
+.final-cta-title {
+  text-wrap: balance;
+}
+
+@media (max-width: 768px) {
+  .hero-subheadline {
+    font-size: 15px;
+  }
+}

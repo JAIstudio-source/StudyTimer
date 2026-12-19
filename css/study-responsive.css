@@ -2343,4 +2343,500 @@ html body .modal-card {
   }
 }
 
+/* ==========================================================================
+   13. CLEAN FOCUS STUDIO (default canvas only)
+   Quiet surfaces, one accent color, the timer dial is the hero.
+   Scoped to body:not(.has-custom-bg) so the wallpaper glass mode stays intact.
+   ========================================================================== */
 
+/* 13.1 Order: mode tabs -> dial + controls -> quiet stats -> quote */
+html body:not(.has-custom-bg) #viewFocusStudio .focus-studio-center-wrap {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 18px !important;
+}
+
+html body:not(.has-custom-bg) #viewFocusStudio .timer-mode-selector { order: 1; }
+html body:not(.has-custom-bg) #viewFocusStudio .studio-card { order: 2; }
+html body:not(.has-custom-bg) #viewFocusStudio .status-metrics-grid { order: 3; }
+html body:not(.has-custom-bg) #viewFocusStudio .daily-quote-capsule { order: 4; }
+
+/* 13.2 Mode tabs: quiet outlined capsule, no shadow, no glow */
+html body:not(.has-custom-bg) #viewFocusStudio .timer-mode-selector {
+  max-width: 420px !important;
+  width: 100% !important;
+  padding: 4px !important;
+  gap: 2px !important;
+  background: transparent !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html body:not(.has-custom-bg) #viewFocusStudio .mode-btn {
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 14px !important;
+  gap: 6px !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: #9a9aa3 !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+}
+
+html body:not(.has-custom-bg) #viewFocusStudio .mode-btn:hover {
+  color: #f4f4f5 !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+}
+
+html body:not(.has-custom-bg) #viewFocusStudio .mode-btn.active {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.10) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+html body:not(.has-custom-bg) #viewFocusStudio .mode-btn.active svg {
+  stroke: currentColor !important;
+  color: inherit !important;
+}
+
+/* 13.3 Stats: one borderless row with hairline separators */
+html body:not(.has-custom-bg) #viewFocusStudio .status-metrics-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 0 !important;
+  width: 100% !important;
+  max-width: 420px !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html body:not(.has-custom-bg) #viewFocusStudio .status-metrics-grid .metric-card {
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  padding: 2px 8px !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transform: none !important;
+}
+
+html body:not(.has-custom-bg) #viewFocusStudio .status-metrics-grid .metric-card + .metric-card {
+  border-left: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+html body:not(.has-custom-bg) #viewFocusStudio .status-metrics-grid .metric-card:hover {
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+html body:not(.has-custom-bg) #viewFocusStudio .status-metrics-grid .metric-label {
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.12em !important;
+  color: #8b8b94 !important;
+}
+
+html body:not(.has-custom-bg) #viewFocusStudio .status-metrics-grid .metric-value {
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  color: #f4f4f5 !important;
+  text-shadow: none !important;
+}
+
+html body:not(.has-custom-bg) #viewFocusStudio .status-metrics-grid .metric-value.metric-subject-val,
+html body:not(.has-custom-bg) #viewFocusStudio .status-metrics-grid .metric-value.highlight-fire {
+  color: #f4f4f5 !important;
+  text-shadow: none !important;
+}
+
+html body:not(.has-custom-bg) #viewFocusStudio .status-metrics-grid .metric-dropdown-arrow {
+  opacity: 0.5 !important;
+  color: inherit !important;
+}
+
+/* 13.4 Dial: flat disc, thin ring, no halo, no sweep */
+html body:not(.has-custom-bg) #viewFocusStudio .timer-ring-container {
+  width: 272px !important;
+  height: 272px !important;
+  margin: 4px auto 8px !important;
+}
+
+html body:not(.has-custom-bg) #viewFocusStudio .timer-track {
+  stroke: rgba(255, 255, 255, 0.07) !important;
+  stroke-width: 4 !important;
+  filter: none !important;
+}
+
+html body:not(.has-custom-bg) #viewFocusStudio .timer-indicator {
+  stroke-width: 4 !important;
+  filter: none !important;
+}
+
+html body:not(.has-custom-bg) #viewFocusStudio .timer-center-content {
+  width: 81% !important;
+  height: 81% !important;
+  background: #121215 !important;
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html body:not(.has-custom-bg) #viewFocusStudio .timer-state-badge {
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.16em !important;
+  color: #8b8b94 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 0 8px !important;
+  text-shadow: none !important;
+}
+
+html body:not(.has-custom-bg) #viewFocusStudio.timer-running .timer-state-badge {
+  color: #38bdf8 !important;
+}
+
+html body:not(.has-custom-bg) #viewFocusStudio .timer-digital-display {
+  font-size: 52px !important;
+  font-weight: 600 !important;
+  line-height: 1.05 !important;
+  letter-spacing: -0.02em !important;
+  color: #fafafa !important;
+  text-shadow: none !important;
+}
+
+/* 13.5 Actions: one solid accent button, quiet text buttons beside it */
+html body:not(.has-custom-bg) #viewFocusStudio .btn-timer-primary,
+html body:not(.has-custom-bg) #viewFocusStudio .btn-timer-primary:hover,
+html body:not(.has-custom-bg) #viewFocusStudio .btn-timer-primary:active {
+  min-width: 224px !important;
+  height: 46px !important;
+  min-height: 46px !important;
+  padding: 0 28px !important;
+  border-radius: 999px !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  transform: none !important;
+  text-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+html body:not(.has-custom-bg) #viewFocusStudio .btn-timer-primary:not(.running) {
+  background: #0284c7 !important;
+  border: 1px solid #0284c7 !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+html body:not(.has-custom-bg) #viewFocusStudio .btn-timer-primary:not(.running):hover {
+  background: #0ea5e9 !important;
+  border-color: #0ea5e9 !important;
+  box-shadow: none !important;
+}
+
+html body:not(.has-custom-bg) #viewFocusStudio .btn-timer-primary:not(.running):active {
+  background: #0369a1 !important;
+  border-color: #0369a1 !important;
+}
+
+html body:not(.has-custom-bg) #viewFocusStudio .btn-timer-primary.running {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #f4f4f5 !important;
+  box-shadow: none !important;
+}
+
+html body:not(.has-custom-bg) #viewFocusStudio .btn-timer-primary.running:hover {
+  background: rgba(255, 255, 255, 0.11) !important;
+  border-color: rgba(255, 255, 255, 0.20) !important;
+  box-shadow: none !important;
+}
+
+html body:not(.has-custom-bg) #viewFocusStudio .btn-timer-primary svg.btn-ctrl-icon {
+  fill: currentColor !important;
+}
+
+html body:not(.has-custom-bg) #viewFocusStudio .btn-timer-subtle,
+html body:not(.has-custom-bg) #viewFocusStudio .btn-finish-session {
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 12px !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 999px !important;
+  color: #8b8b94 !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transform: none !important;
+}
+
+html body:not(.has-custom-bg) #viewFocusStudio .btn-timer-subtle:hover,
+html body:not(.has-custom-bg) #viewFocusStudio .btn-finish-session:hover {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: transparent !important;
+  color: #f4f4f5 !important;
+  box-shadow: none !important;
+}
+
+/* Light theme equivalents */
+[data-theme="light"] body:not(.has-custom-bg) #viewFocusStudio .timer-mode-selector {
+  border-color: rgba(9, 9, 11, 0.10) !important;
+}
+
+[data-theme="light"] body:not(.has-custom-bg) #viewFocusStudio .mode-btn {
+  color: #6b7280 !important;
+}
+
+[data-theme="light"] body:not(.has-custom-bg) #viewFocusStudio .mode-btn:hover {
+  color: #09090b !important;
+  background: rgba(9, 9, 11, 0.05) !important;
+}
+
+[data-theme="light"] body:not(.has-custom-bg) #viewFocusStudio .mode-btn.active {
+  color: #ffffff !important;
+  background: #0f172a !important;
+}
+
+[data-theme="light"] body:not(.has-custom-bg) #viewFocusStudio .mode-btn.active svg {
+  stroke: #ffffff !important;
+}
+
+[data-theme="light"] body:not(.has-custom-bg) #viewFocusStudio .status-metrics-grid .metric-card + .metric-card {
+  border-left-color: rgba(9, 9, 11, 0.10) !important;
+}
+
+[data-theme="light"] body:not(.has-custom-bg) #viewFocusStudio .status-metrics-grid .metric-label {
+  color: #71717a !important;
+}
+
+[data-theme="light"] body:not(.has-custom-bg) #viewFocusStudio .status-metrics-grid .metric-value,
+[data-theme="light"] body:not(.has-custom-bg) #viewFocusStudio .status-metrics-grid .metric-value.metric-subject-val,
+[data-theme="light"] body:not(.has-custom-bg) #viewFocusStudio .status-metrics-grid .metric-value.highlight-fire {
+  color: #18181b !important;
+}
+
+[data-theme="light"] body:not(.has-custom-bg) #viewFocusStudio .timer-track {
+  stroke: rgba(9, 9, 11, 0.08) !important;
+}
+
+[data-theme="light"] body:not(.has-custom-bg) #viewFocusStudio .timer-center-content {
+  background: #ffffff !important;
+  border-color: rgba(9, 9, 11, 0.08) !important;
+  box-shadow: 0 1px 2px rgba(9, 9, 11, 0.04) !important;
+}
+
+[data-theme="light"] body:not(.has-custom-bg) #viewFocusStudio .timer-state-badge {
+  color: #71717a !important;
+}
+
+[data-theme="light"] body:not(.has-custom-bg) #viewFocusStudio.timer-running .timer-state-badge {
+  color: #0369a1 !important;
+}
+
+[data-theme="light"] body:not(.has-custom-bg) #viewFocusStudio .timer-digital-display {
+  color: #09090b !important;
+}
+
+[data-theme="light"] body:not(.has-custom-bg) #viewFocusStudio .btn-timer-primary.running {
+  background: rgba(9, 9, 11, 0.06) !important;
+  border-color: rgba(9, 9, 11, 0.12) !important;
+  color: #18181b !important;
+}
+
+[data-theme="light"] body:not(.has-custom-bg) #viewFocusStudio .btn-timer-primary.running:hover {
+  background: rgba(9, 9, 11, 0.10) !important;
+  border-color: rgba(9, 9, 11, 0.18) !important;
+}
+
+[data-theme="light"] body:not(.has-custom-bg) #viewFocusStudio .btn-timer-subtle,
+[data-theme="light"] body:not(.has-custom-bg) #viewFocusStudio .btn-finish-session {
+  color: #71717a !important;
+}
+
+[data-theme="light"] body:not(.has-custom-bg) #viewFocusStudio .btn-timer-subtle:hover,
+[data-theme="light"] body:not(.has-custom-bg) #viewFocusStudio .btn-finish-session:hover {
+  background: rgba(9, 9, 11, 0.05) !important;
+  color: #09090b !important;
+}
+
+/* 13.6 Topbar audio equalizer — a real 3-bar icon instead of three dots */
+html body .topbar-audio-cluster .audio-equalizer-bars {
+  width: 12px;
+  height: 12px;
+  align-items: center;
+  gap: 2.5px;
+}
+
+html body .topbar-audio-cluster .audio-equalizer-bars .eq-bar {
+  width: 2.5px;
+  border-radius: 99px;
+  background: currentColor;
+  opacity: 0.85;
+}
+
+html body .topbar-audio-cluster .audio-equalizer-bars .eq-bar:nth-child(1) { height: 5px; }
+html body .topbar-audio-cluster .audio-equalizer-bars .eq-bar:nth-child(2) { height: 11px; }
+html body .topbar-audio-cluster .audio-equalizer-bars .eq-bar:nth-child(3) { height: 7px; }
+
+/* 13.7 Compact breakpoints keep the focus view inside one phone screen */
+@media (max-width: 768px) {
+  html body:not(.has-custom-bg) #viewFocusStudio .timer-ring-container {
+    width: 236px !important;
+    height: 236px !important;
+    margin: 2px auto 6px !important;
+  }
+
+  html body:not(.has-custom-bg) #viewFocusStudio .timer-digital-display {
+    font-size: 46px !important;
+  }
+
+  html body:not(.has-custom-bg) #viewFocusStudio .status-metrics-grid .metric-value {
+    font-size: 14px !important;
+  }
+}
+
+@media (max-width: 560px) {
+  html body:not(.has-custom-bg) #viewFocusStudio .mode-btn {
+    padding: 0 9px !important;
+    gap: 4px !important;
+    font-size: 12px !important;
+  }
+
+  html body:not(.has-custom-bg) #viewFocusStudio .mode-btn svg {
+    width: 12px !important;
+    height: 12px !important;
+  }
+}
+
+@media (max-width: 380px) {
+  html body:not(.has-custom-bg) #viewFocusStudio .timer-ring-container {
+    width: 204px !important;
+    height: 204px !important;
+    margin: 0 auto 4px !important;
+  }
+
+  html body:not(.has-custom-bg) #viewFocusStudio .timer-digital-display {
+    font-size: 38px !important;
+  }
+
+  html body:not(.has-custom-bg) #viewFocusStudio .mode-btn {
+    padding: 0 5px !important;
+    font-size: 11px !important;
+  }
+
+  html body:not(.has-custom-bg) #viewFocusStudio .status-metrics-grid .metric-card {
+    padding: 2px 4px !important;
+  }
+
+  html body:not(.has-custom-bg) #viewFocusStudio .status-metrics-grid .metric-label {
+    font-size: 9px !important;
+    letter-spacing: 0.08em !important;
+  }
+
+  html body:not(.has-custom-bg) #viewFocusStudio .status-metrics-grid .metric-value {
+    font-size: 12.5px !important;
+  }
+}
+
+/* ==========================================================================
+   14. MOTION — quiet entrance, smooth ring, soft pulse while running
+   ========================================================================== */
+
+@keyframes focusRise {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes workspaceFade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+html body #viewFocusStudio.active .timer-mode-selector {
+  animation: focusRise 0.3s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+}
+
+html body #viewFocusStudio.active .studio-card {
+  animation: focusRise 0.42s cubic-bezier(0.22, 0.61, 0.36, 1) 0.05s backwards;
+}
+
+html body #viewFocusStudio.active .status-metrics-grid {
+  animation: focusRise 0.3s cubic-bezier(0.22, 0.61, 0.36, 1) 0.10s backwards;
+}
+
+html body #viewFocusStudio.active .daily-quote-capsule {
+  animation: focusRise 0.3s cubic-bezier(0.22, 0.61, 0.36, 1) 0.12s backwards;
+}
+
+html body .workspace-view.active:not(#viewFocusStudio) {
+  animation: workspaceFade 0.25s ease-out backwards;
+}
+
+/* Ring glides between the twice-per-second timer ticks */
+html[data-bg-tone] body #viewFocusStudio .timer-indicator {
+  transition: stroke-dashoffset 0.5s linear;
+}
+
+/* Running: the dial breathes with a faint accent halo */
+@keyframes dialBreath {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+  50%      { box-shadow: 0 0 36px -8px rgba(56, 189, 248, 0.26); }
+}
+
+@keyframes dialBreathLight {
+  0%, 100% { box-shadow: 0 1px 2px rgba(9, 9, 11, 0.04); }
+  50%      { box-shadow: 0 0 32px -8px rgba(2, 132, 199, 0.28); }
+}
+
+html body:not(.has-custom-bg) #viewFocusStudio.timer-running .timer-center-content {
+  border-color: rgba(56, 189, 248, 0.18) !important;
+  animation: dialBreath 4s ease-in-out infinite;
+}
+
+[data-theme="light"] body:not(.has-custom-bg) #viewFocusStudio.timer-running .timer-center-content {
+  border-color: rgba(2, 132, 199, 0.20) !important;
+  animation: dialBreathLight 4s ease-in-out infinite;
+}
+
+/* Motion accessibility: switch everything off for reduced-motion users */
+@media (prefers-reduced-motion: reduce) {
+  html body #viewFocusStudio.active .timer-mode-selector,
+  html body #viewFocusStudio.active .studio-card,
+  html body #viewFocusStudio.active .status-metrics-grid,
+  html body #viewFocusStudio.active .daily-quote-capsule,
+  html body .workspace-view.active:not(#viewFocusStudio),
+  html body:not(.has-custom-bg) #viewFocusStudio.timer-running .timer-center-content {
+    animation: none !important;
+  }
+
+  html[data-bg-tone] body #viewFocusStudio .timer-indicator {
+    transition: none;
+  }
+}

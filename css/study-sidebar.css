@@ -521,6 +521,16 @@ body.has-custom-bg .app-sidebar {
 .app-sidebar.collapsed .user-profile-btn {
   justify-content: center !important;
   padding: 6px 0;
+  gap: 0 !important;
+}
+
+.app-sidebar.collapsed .user-profile-btn > div {
+  gap: 0 !important;
+  justify-content: center !important;
+}
+
+.app-sidebar.collapsed .dropdown-caret {
+  display: none !important;
 }
 
 .app-sidebar.collapsed ~ .studio-main-content {

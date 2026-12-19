@@ -526,7 +526,9 @@ async function pullDataFromCloud(isUserTriggered = false) {
       renderActivityHeatmap();
       renderMonthlyCalendar();
       renderPlannerGoals();
-      switchInsightsTab(currentInsightsTab);
+      if (typeof currentWorkspaceView !== 'undefined' && currentWorkspaceView) {
+        switchWorkspaceView(currentWorkspaceView);
+      }
       saveLocalState();
       if (timerStatus === 'IDLE') {
         resetTimer();
@@ -554,7 +556,7 @@ async function pullDataFromCloud(isUserTriggered = false) {
     }
   } catch (err) {
     console.error('Cloud pull exception:', err);
-    if (isUserTriggered) showToast('Sync failed: Network error', 'error');
+    if (isUserTriggered) showToast(`Sync failed: ${err?.message || 'Network error'}`, 'error');
   } finally {
     if (syncStatusPill) {
       syncStatusPill.classList.remove('syncing');

@@ -346,39 +346,44 @@ html, body {
   position: absolute;
   right: 0;
   top: calc(100% + 8px);
-  width: 230px;
+  width: 224px;
   background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  box-shadow: var(--card-shadow-hover);
-  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+  padding: 6px;
   z-index: 200;
 }
 
 .dropdown-header {
-  padding: 8px 12px;
+  padding: 8px 10px;
 }
 
 .dropdown-user-name {
-  font-weight: 700;
-  font-size: 0.94rem;
+  font-weight: 600;
+  font-size: 0.88rem;
   margin: 0;
   color: var(--text-primary);
   line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .dropdown-user-email {
-  font-size: 0.78rem;
-  font-weight: 450;
-  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 400;
+  color: var(--text-muted);
   margin: 2px 0 0 0;
-  word-break: break-all;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .dropdown-divider {
   height: 1px;
   background: var(--border-subtle);
-  margin: 6px 0;
+  margin: 4px 0;
 }
 
 .dropdown-item {
@@ -386,71 +391,55 @@ html, body {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 9px 12px;
-  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  border-radius: 8px;
   background: transparent;
   border: none;
-  color: var(--text-primary);
-  font-size: 0.88rem;
-  font-weight: 550;
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 500;
   cursor: pointer;
   text-align: left;
-  transition: var(--transition-fast);
+  transition: background-color 140ms ease, color 140ms ease;
 }
 
 .dropdown-item svg {
-  width: 16px !important;
-  height: 16px !important;
-  min-width: 16px !important;
-  max-width: 16px !important;
+  width: 15px !important;
+  height: 15px !important;
+  min-width: 15px !important;
+  max-width: 15px !important;
   flex-shrink: 0 !important;
-  stroke-width: 2 !important;
+  stroke-width: 1.9 !important;
+  opacity: 0.85;
 }
 
 .dropdown-item:hover {
-  background: var(--bg-card-hover);
-  color: var(--text-primary);
-}
   background: var(--bg-subtle);
   color: var(--text-primary);
 }
 
 .dropdown-item-danger {
-  color: var(--accent-red);
+  color: #ef4444;
 }
 
 .dropdown-item-danger:hover {
-  background: rgba(239, 68, 68, 0.08);
-  color: var(--accent-red);
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
 }
 
 .dropdown-item-profile-cta {
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.12) 0%, rgba(59, 130, 246, 0.06) 100%);
-  color: #8b5cf6 !important;
-  font-weight: 600 !important;
-  border: 1px solid rgba(139, 92, 246, 0.2) !important;
-}
-
-.dropdown-item-profile-cta svg {
-  width: 16px !important;
-  height: 16px !important;
-  min-width: 16px !important;
-  max-width: 16px !important;
-  flex-shrink: 0 !important;
+  background: transparent;
+  color: var(--text-secondary);
+  border: none;
 }
 
 .dropdown-item-profile-cta:hover {
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.22) 0%, rgba(59, 130, 246, 0.14) 100%) !important;
+  background: var(--bg-subtle);
+  color: var(--text-primary);
 }
 
 .dropdown-badge-pill {
-  margin-left: auto;
-  font-size: 0.68rem;
-  font-weight: 700;
-  padding: 1px 6px;
-  border-radius: var(--radius-pill);
-  background: #8b5cf6;
-  color: #ffffff;
+  display: none;
 }
 
 .guest-banner-actions {

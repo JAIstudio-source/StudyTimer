@@ -1521,7 +1521,9 @@ async function pullDataFromCloud(isUserTriggered = false) {
       renderActivityHeatmap();
       renderMonthlyCalendar();
       renderPlannerGoals();
-      switchInsightsTab(currentInsightsTab);
+      if (typeof currentWorkspaceView !== 'undefined' && currentWorkspaceView) {
+        switchWorkspaceView(currentWorkspaceView);
+      }
       saveLocalState();
       if (timerStatus === 'IDLE') {
         resetTimer();

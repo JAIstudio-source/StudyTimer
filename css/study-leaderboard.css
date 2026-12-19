@@ -1614,6 +1614,12 @@
 }
 
 .profile-track-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  width: fit-content;
+  max-width: 100%;
   margin-top: 10px;
   padding: 4px 12px;
   border-radius: 999px;

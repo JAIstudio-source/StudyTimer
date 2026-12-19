@@ -7218,12 +7218,12 @@ async function uploadAvatarToSupabaseStorage(dataUrlOrFile, userId) {
       .from('avatars')
       .upload(filePath, blob, {
         cacheControl: '3600',
-        upsert: true,
+        upsert: false,
         contentType: blob.type || 'image/jpeg'
       });
 
     if (error) {
-      console.warn('Supabase Storage avatars upload notice (using fallback format):', error.message || error);
+      console.warn('Supabase Storage avatars upload failed:', error.message || error);
       return null;
     }
 
@@ -7361,7 +7361,9 @@ async function handleSaveProfile(e) {
         effectivePublicAvatar = storageUrl;
         selectedAvatarPreset = storageUrl;
       } else {
-        effectivePublicAvatar = preservedApprovedAvatar;
+        _lastProfileSubmitMs = 0;
+        showToast('Could not upload profile photo. Please try again.', 'error');
+        return;
       }
     }
 

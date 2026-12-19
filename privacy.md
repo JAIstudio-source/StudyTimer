@@ -24,7 +24,7 @@ Depending on how you use the Service, we may process the following categories of
 - **Profile Information (Opt-In):** If you create or edit a profile, we store your chosen display name, username, bio or motto, study goal or exam, and optional avatar image. Text fields are checked against an automated moderation filter.
 - **Leaderboard & Live Status (Opt-In):** If you participate in public leaderboards or enable live study status, your display name, avatar, session duration, and subject tag may be visible to other users. You can adjust this visibility in Settings.
 - **First-Party App Analytics:** The Android application sends lightweight, non-advertising usage telemetry (such as first-launch events, app opens, and aggregate session counts and durations) to our backend using an anonymous identifier derived from Android's `ANDROID_ID` (or a randomly generated fallback identifier).
-- **Website Analytics:** On [https://studytimer.site/](https://studytimer.site/), we use Vercel Web Analytics and Vercel Speed Insights to collect aggregate page-view and performance metrics.
+- **Website Analytics:** On [https://studytimer.site/](https://studytimer.site/), we use Vercel Web Analytics, Vercel Speed Insights, and Google Analytics 4 (GA4) to collect aggregate page-view, usage, and performance metrics.
 - **Integrity & Anti-Abuse Checks:** To maintain fair leaderboard rankings, our systems perform automated checks on session duration and activity patterns (for example, detecting unattended or implausibly long continuous sessions).
 
 ---
@@ -48,6 +48,7 @@ We rely on the following service providers to operate the Service. They process 
 - **Supabase:** Cloud database hosting (PostgreSQL), authentication, file storage, and server-side functions.
 - **Google Sign-In:** Optional OAuth authentication if you choose to sign in with a Google account.
 - **Vercel:** Website hosting, content delivery, Vercel Web Analytics, and Vercel Speed Insights.
+- **Google Analytics 4:** Aggregate website traffic and usage measurement on [https://studytimer.site/](https://studytimer.site/).
 
 ---
 

@@ -104,6 +104,14 @@
     ]
   }
   </script>
+  <!-- Google Tag Manager / GA4 -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZMTLXSRL0F"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-ZMTLXSRL0F');
+  </script>
 </head>
 <body>
   <div class="bg-ambient-layer"></div>
@@ -171,7 +179,7 @@
         <li><strong>Profile Information (Opt-In):</strong> If you create or edit a profile, we store your chosen display name, username, bio or motto, study goal or exam, and optional avatar image. Text fields are checked against an automated moderation filter.</li>
         <li><strong>Leaderboard &amp; Live Status (Opt-In):</strong> If you participate in public leaderboards or enable live study status, your display name, avatar, session duration, and subject tag may be visible to other users. You can adjust this visibility in Settings.</li>
         <li><strong>First-Party App Analytics:</strong> The Android application sends lightweight, non-advertising usage telemetry (such as first-launch events, app opens, and aggregate session counts and durations) to our backend using an anonymous identifier derived from Android&rsquo;s <code>ANDROID_ID</code> (or a randomly generated fallback identifier).</li>
-        <li><strong>Website Analytics:</strong> On <a href="https://studytimer.site/">studytimer.site</a>, we use Vercel Web Analytics and Vercel Speed Insights to collect aggregate page-view and performance metrics.</li>
+        <li><strong>Website Analytics:</strong> On <a href="https://studytimer.site/">studytimer.site</a>, we use Vercel Web Analytics, Vercel Speed Insights, and Google Analytics 4 (GA4) to collect aggregate page-view, usage, and performance metrics.</li>
         <li><strong>Integrity &amp; Anti-Abuse Checks:</strong> To maintain fair leaderboard rankings, our systems perform automated checks on session duration and activity patterns (for example, detecting unattended or implausibly long continuous sessions).</li>
       </ul>
 
@@ -193,6 +201,7 @@
         <li><strong>Supabase:</strong> Cloud database hosting (PostgreSQL), authentication, file storage, and server-side functions.</li>
         <li><strong>Google Sign-In:</strong> Optional OAuth authentication if you choose to sign in with a Google account.</li>
         <li><strong>Vercel:</strong> Website hosting, content delivery, Vercel Web Analytics, and Vercel Speed Insights.</li>
+        <li><strong>Google Analytics 4:</strong> Aggregate website traffic and usage measurement on <a href="https://studytimer.site/">studytimer.site</a>.</li>
       </ul>
 
       <h2>5. Advertising &amp; Data Sharing</h2>
@@ -265,7 +274,7 @@
         </a>
         <p class="footer-tagline">The 100% free study timer for students on Android &amp; Web. Zero ads, pure focus.</p>
         <div class="footer-copyright">
-          © 2026 StudyTimer. Android App &amp; StudyTimer Web. All rights reserved.
+          Â© 2026 StudyTimer. Android App &amp; StudyTimer Web. All rights reserved.
         </div>
       </div>
       <div class="footer-nav-col">

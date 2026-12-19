@@ -310,7 +310,7 @@ async function recordWebTermsConsentIfNeeded(user, displayName) {
 // 2. STATE MANAGEMENT & PREFERENCES
 // ============================================================================
 const DEFAULT_SUBJECTS = [
-  { id: 'general', name: 'General', iconEmoji: '📖', color: '#6366f1' },
+  { id: 'general', name: 'General', iconEmoji: '📖', color: '#0284c7' },
   { id: 'math', name: 'Math', iconEmoji: '📐', color: '#10b981' },
   { id: 'coding', name: 'Coding', iconEmoji: '💻', color: '#3b82f6' },
   { id: 'physics', name: 'Physics', iconEmoji: '⚛️', color: '#8b5cf6' },
@@ -470,7 +470,7 @@ async function initApp() {
   initTimerWorker();
   initBackgroundSyncListeners();
   initAutoSyncEngine();
-  initQuoteManager();
+  updateTimerPlanLine();
   initFocusAudio();
   initBackgroundManager();
   renderSubjects();
@@ -909,7 +909,7 @@ function handleUserSignedIn(user) {
   }
   
   if (isNewlySignedIn) {
-    showToast(`Welcome, ${name}! Live Cloud Sync active. ☁️`, 'success');
+    showToast(`Welcome, ${name}! Live Cloud Sync active.`, 'success');
   }
 }
 
@@ -1539,12 +1539,12 @@ async function pullDataFromCloud(isUserTriggered = false) {
       // If user manually clicked "Sync with App", push the consolidated merged state back to cloud
       if (isUserTriggered) {
         pushDataToCloud(true, true);
-        showToast(`Sync complete! Merged ${mergeStats.mergedSubjects} subjects & ${mergeStats.mergedGoals} goals. ☁️`, 'success');
+        showToast(`Sync complete! Merged ${mergeStats.mergedSubjects} subjects & ${mergeStats.mergedGoals} goals.`, 'success');
       }
     } else {
       if (isUserTriggered) {
         pushDataToCloud(true, true);
-        showToast('First-time backup created for your account! ☁️', 'success');
+        showToast('First-time backup created for your account!', 'success');
       }
     }
   } catch (err) {
@@ -2453,7 +2453,7 @@ function setupEventListeners() {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
     if (!file.type.startsWith('image/')) {
-      showToast('Please select a valid image file (JPG, PNG, WebP) 📷', 'error');
+      showToast('Please select a valid image file (JPG, PNG, WebP)', 'error');
       return;
     }
     const reader = new FileReader();
@@ -2507,7 +2507,7 @@ function setupEventListeners() {
     const urlInput = document.getElementById('inputProfilePhotoUrl');
     const val = urlInput?.value.trim();
     if (!val || !/^(http|https|data:)/i.test(val)) {
-      showToast('Please enter a valid HTTP or HTTPS image URL 🌐', 'warning');
+      showToast('Please enter a valid HTTP or HTTPS image URL', 'warning');
       return;
     }
     selectedAvatarPreset = val;
@@ -2724,7 +2724,7 @@ function setupEventListeners() {
   document.getElementById('syncStatusPill')?.addEventListener('click', () => {
     if (!appState.currentUser) {
       openAuthModal();
-      showToast('Sign in to sync your study history across Web and Android ☁️', 'info');
+      showToast('Sign in to sync your study history across Web and Android', 'info');
     } else {
       pullDataFromCloud(true);
     }
@@ -3131,6 +3131,7 @@ function syncModeUI(modeKey) {
   });
 
   updateCountdownPresetsUI();
+  updateTimerPlanLine();
 }
 
 function switchMode(modeKey) {
@@ -3304,8 +3305,8 @@ async function requestNotificationPermission(isUserInitiated = false) {
   try {
     const perm = await Notification.requestPermission();
     if (perm === 'granted') {
-      showToast('🔔 Lock screen & desktop notifications enabled!', 'success');
-      sendSessionNotification('StudyTimer Notifications Active 🔔', 'Session milestones and break reminders will appear on your lock screen & desktop.');
+      showToast('Lock screen & desktop notifications enabled!', 'success');
+      sendSessionNotification('StudyTimer Notifications Active', 'Session milestones and break reminders will appear on your lock screen & desktop.');
     } else if (perm === 'denied') {
       showToast('Notifications blocked. Click the lock icon in your address bar to allow.', 'info');
     }
@@ -3439,7 +3440,7 @@ function initBackgroundSyncListeners() {
       if (appState.currentUser) {
         syncStatusPill.classList.add('synced');
         syncStatusText.textContent = 'Synced';
-        showToast('Online! Cloud sync reconnected ☁️', 'success');
+        showToast('Online! Cloud sync reconnected', 'success');
         pullDataFromCloud();
       } else {
         syncStatusText.textContent = 'Local';
@@ -3453,7 +3454,7 @@ function initBackgroundSyncListeners() {
     if (syncStatusPill) {
       syncStatusPill.classList.add('offline');
       syncStatusText.textContent = 'Offline (Local)';
-      showToast('Offline Mode: All study data saved locally 📱', 'info');
+      showToast('Offline Mode: All study data saved locally', 'info');
     }
   });
 
@@ -3828,7 +3829,7 @@ function confirmContinuousStudy() {
   continuousStudyElapsedSec = 0;
   inactivityCheckPending = false;
   dismissInactivityModal();
-  showToast('Focus session confirmed! Keep going! 🚀', 'success');
+  showToast('Focus session confirmed! Keep going!', 'success');
 }
 
 // ============================================================================
@@ -4084,12 +4085,12 @@ function finishSession(isAutoFinished = false) {
       pomoCurrentCycle = 1;
       switchMode('pomodoro');
       
-      showToast('☕ Long break finished! Ready for next cycle.', 'info');
-      sendSessionNotification('Long Break Complete! ⚡', 'Ready to start a fresh focus cycle.');
+      showToast('Long break finished! Ready for next cycle.', 'info');
+      sendSessionNotification('Long Break Complete!', 'Ready to start a fresh focus cycle.');
 
       // If continuous cycling is on and auto-switch focus is enabled, keep going and start the new session!
       if (isAutoFinished && timerConfig.pomoAutoSwitchFocus !== false) {
-        showToast(`🚀 Starting new focus cycle (Session 1/${totalCycles})`, 'info');
+        showToast(`Starting new focus cycle (Session 1/${totalCycles})`, 'info');
         startTimer();
       }
       return;
@@ -4101,8 +4102,8 @@ function finishSession(isAutoFinished = false) {
       stopInterval();
       switchMode('pomodoro');
       resetTimer();
-      showToast(`🏆 All ${totalCycles} focus session${totalCycles > 1 ? 's' : ''} completed! Focus goal finished.`, 'success');
-      sendSessionNotification('Focus Goal Complete! 🏆', `Completed all ${totalCycles} focus session${totalCycles > 1 ? 's' : ''} and breaks. Timer finished.`);
+      showToast(`All ${totalCycles} focus session${totalCycles > 1 ? 's' : ''} completed! Focus goal finished.`, 'success');
+      sendSessionNotification('Focus Goal Complete!', `Completed all ${totalCycles} focus session${totalCycles > 1 ? 's' : ''} and breaks. Timer finished.`);
       return;
     }
 
@@ -4225,17 +4226,17 @@ function finishSession(isAutoFinished = false) {
           switchMode('break');
           if (timerConfig.pomoAutoSwitchBreak !== false) {
             startTimer();
-            showToast(`All ${totalCycles} focus session${totalCycles > 1 ? 's' : ''} completed! Starting Long Break ☕`, 'info');
+            showToast(`All ${totalCycles} focus session${totalCycles > 1 ? 's' : ''} completed! Starting Long Break`, 'info');
           } else {
-            showToast(`All ${totalCycles} focus session${totalCycles > 1 ? 's' : ''} completed! Ready for Long Break ☕`, 'info');
+            showToast(`All ${totalCycles} focus session${totalCycles > 1 ? 's' : ''} completed! Ready for Long Break`, 'info');
           }
         } else {
           isLongBreakActive = false;
           pomoCurrentCycle = 1;
           switchMode('pomodoro');
           resetTimer();
-          showToast(`🏆 All ${totalCycles} focus session${totalCycles > 1 ? 's' : ''} completed! Focus goal finished.`, 'success');
-          sendSessionNotification('Focus Goal Complete! 🏆', `Completed all ${totalCycles} focus session${totalCycles > 1 ? 's' : ''} and breaks. Timer finished.`);
+          showToast(`All ${totalCycles} focus session${totalCycles > 1 ? 's' : ''} completed! Focus goal finished.`, 'success');
+          sendSessionNotification('Focus Goal Complete!', `Completed all ${totalCycles} focus session${totalCycles > 1 ? 's' : ''} and breaks. Timer finished.`);
         }
       } else {
         // Intermediate session completed: start short break
@@ -4243,9 +4244,9 @@ function finishSession(isAutoFinished = false) {
         switchMode('break');
         if (timerConfig.pomoAutoSwitchBreak !== false) {
           startTimer();
-          showToast(`Starting Short Break ☕ (Session ${pomoCurrentCycle}/${totalCycles})`, 'info');
+          showToast(`Starting Short Break (Session ${pomoCurrentCycle}/${totalCycles})`, 'info');
         } else {
-          showToast(`Short Break ready ☕ (Session ${pomoCurrentCycle}/${totalCycles})`, 'info');
+          showToast(`Short Break ready (Session ${pomoCurrentCycle}/${totalCycles})`, 'info');
         }
       }
     } else if (prevMode === 'pomodoro' && !isAutoFinished) {
@@ -4458,8 +4459,8 @@ function updateLockScreenMediaMetadata(timeFormatted, displaySec) {
   lastMediaSessionDisplaySec = displaySec;
 
   const actionLabel = currentMode === 'break'
-    ? (isLongBreakActive ? '☕ Long Break' : '☕ Short Break')
-    : (currentMode === 'stopwatch' ? '⏱️ Stopwatch' : '⚡ Focus');
+    ? (isLongBreakActive ? 'Long Break' : 'Short Break')
+    : (currentMode === 'stopwatch' ? 'Stopwatch' : 'Focus');
   const subjectName = (appState.selectedSubject && appState.selectedSubject.name) || 'General Study';
   const cycleInfo = currentMode === 'pomodoro'
     ? `Session ${pomoCurrentCycle}/${timerConfig.pomoTotalCycles || 4}`
@@ -5094,7 +5095,7 @@ function renderSubjects() {
     // Helper footer hint
     const hint = document.createElement('div');
     hint.className = 'subject-dropdown-hint';
-    hint.textContent = '💡 Press & hold or right-click any subject to delete';
+    hint.textContent = 'Press & hold or right-click any subject to delete';
     container.appendChild(hint);
   }
 
@@ -5891,7 +5892,7 @@ function renderCalendarDayPieChart(dateStr) {
   });
 }
 
-// 52-Week Activity Heatmap (HeatmapView.kt)
+// 12-Week Activity Heatmap (HeatmapView.kt)
 function renderActivityHeatmap() {
   const container = document.getElementById('activityHeatmapGrid') || document.getElementById('heatmapGrid');
   const monthsRow = document.getElementById('heatmapMonthsRow');
@@ -5928,7 +5929,8 @@ function renderActivityHeatmap() {
 
   const now = new Date();
   const currentDayOfWeek = (now.getDay() + 6) % 7; // Monday = 0, Sunday = 6
-  const totalDays = (51 * 7) + (currentDayOfWeek + 1); // 52 weeks total
+  const HEATMAP_WEEKS = 12;
+  const totalDays = ((HEATMAP_WEEKS - 1) * 7) + (currentDayOfWeek + 1); // 12 weeks total
 
   container.innerHTML = '';
   if (monthsRow) monthsRow.innerHTML = '';
@@ -5959,7 +5961,7 @@ function renderActivityHeatmap() {
           lastLabelCol = colIndex;
           const monthLabel = document.createElement('span');
           monthLabel.className = 'heatmap-month-label';
-          monthLabel.style.left = `${colIndex * 13}px`;
+          monthLabel.style.left = `${colIndex * 18}px`;
           monthLabel.textContent = monthNames[curMonth];
           monthsRow.appendChild(monthLabel);
         }
@@ -6497,7 +6499,7 @@ function handleSaveGoal(e) {
   const targetMinutes = Math.min(1440, Math.max(0, parseInt(minutesInput?.value, 10) || 0));
 
   if (hasProfanity(title) || hasProfanity(note)) {
-    showToast('Please keep study goals and notes respectful & friendly 🛡️', 'error');
+    showToast('Please keep study goals and notes respectful & friendly', 'error');
     return;
   }
 
@@ -7139,7 +7141,7 @@ async function handleSaveProfile(e) {
 
   // Profanity Defense Check
   if (hasProfanity(displayName) || hasProfanity(bio) || hasProfanity(targetExam)) {
-    showToast('Please keep display names, bio, and target exam respectful & friendly 🛡️', 'error');
+    showToast('Please keep display names, bio, and target exam respectful & friendly', 'error');
     return;
   }
 
@@ -7210,9 +7212,9 @@ async function handleSaveProfile(e) {
   closeProfileModal();
 
   if (isCustomPhoto || isNameChanged) {
-    showToast('Profile saved! Submitted for review 🛡️', 'success');
+    showToast('Profile saved! Submitted for review', 'success');
   } else {
-    showToast('Profile updated successfully! ✨', 'success');
+    showToast('Profile updated successfully!', 'success');
   }
 
   const requiresModeration = isNameChanged || isBioChanged || isPhotoChanged || hasProfanity(displayName) || hasProfanity(bio);
@@ -8781,13 +8783,14 @@ async function handleSaveTimerSettings(e) {
 
   closeTimerSettingsModal();
   updateSelectedSubjectUI();
+  updateTimerPlanLine();
   resetTimer();
   updateProgressAndStreak();
   updateTimerDisplay();
 
   // Force push immediately to cloud so remote sync is 100% in sync
   pushDataToCloud(true, true);
-  showToast('Timer preferences applied & saved! ⚙️', 'success');
+  showToast('Timer preferences applied & saved!', 'success');
 }
 
 // Post-Session Subject Switch Modal - Permanently disabled per user directive
@@ -9093,7 +9096,7 @@ function handleAddCustomSubject(e) {
   if (!name) return;
 
   if (typeof hasProfanity === 'function' && hasProfanity(name)) {
-    showToast('Please keep subject names respectful & study-focused 🛡️', 'error');
+    showToast('Please keep subject names respectful & study-focused', 'error');
     return;
   }
 
@@ -9141,112 +9144,24 @@ function showToast(message, type = 'info') {
 // ============================================================================
 // 8. MOTIVATIONAL DAILY QUOTE ENGINE
 // ============================================================================
-const MOTIVATIONAL_QUOTES = [
-  "Deep focus creates mastery.",
-  "Small daily steps, big results.",
-  "Energy flows where attention goes.",
-  "Stay consistent, stay focused.",
-  "Action cures hesitation.",
-  "Quiet the noise, find your flow.",
-  "Your time to build is now.",
-  "Discipline equals true freedom.",
-  "Fall in love with the process.",
-  "Great things take focused time.",
-  "Progress over perfection.",
-  "Dream big. Start small. Act now.",
-  "One focused hour at a time.",
-  "Show up every single day.",
-  "Master your minutes, master your life.",
-  "Consistency is the secret code."
-];
-
-function initQuoteManager() {
-  const quoteText = document.getElementById('dailyQuoteText');
-  const nextBtn = document.getElementById('btnNextQuote');
-  const quoteContainer = document.getElementById('dailyQuoteContainer');
-
-  const mobileQuoteText = document.getElementById('mobileDailyQuoteText');
-  const mobileNextBtn = document.getElementById('btnNextMobileQuote');
-  const mobileQuoteContainer = document.getElementById('mobileDailyQuoteBanner');
-
-  const autohideQuoteText = document.getElementById('autohideQuoteText');
-
-  let currentQuoteIndex = Math.floor(Math.random() * MOTIVATIONAL_QUOTES.length);
-
-  function displayQuote(index) {
-    const fullQuote = `"${MOTIVATIONAL_QUOTES[index]}"`;
-    
-    // Desktop topbar quote
-    if (quoteText) {
-      quoteText.style.opacity = '0';
-      quoteText.style.transform = 'translateY(-4px)';
-      quoteText.style.transition = 'all 0.2s ease';
-      setTimeout(() => {
-        quoteText.textContent = fullQuote;
-        quoteText.style.opacity = '1';
-        quoteText.style.transform = 'translateY(0)';
-        quoteContainer?.setAttribute('title', `${fullQuote} • Click for next quote`);
-      }, 200);
-    }
-
-    // Mobile dedicated inspiration banner
-    if (mobileQuoteText) {
-      mobileQuoteText.style.opacity = '0';
-      mobileQuoteText.style.transform = 'translateY(-4px)';
-      mobileQuoteText.style.transition = 'all 0.2s ease';
-      setTimeout(() => {
-        mobileQuoteText.textContent = fullQuote;
-        mobileQuoteText.style.opacity = '1';
-        mobileQuoteText.style.transform = 'translateY(0)';
-        mobileQuoteContainer?.setAttribute('title', `${fullQuote} • Click for next quote`);
-      }, 200);
-    }
-
-    // Autohide focus quote banner
-    if (autohideQuoteText) {
-      autohideQuoteText.textContent = fullQuote;
-    }
+// 8. QUIET CYCLE PLAN LINE (replaces the old quote line)
+// ============================================================================
+function updateTimerPlanLine() {
+  const el = document.getElementById('timerPlanText');
+  if (!el) return;
+  let text;
+  if (currentMode === 'stopwatch') {
+    text = 'Stopwatch counts up. Finish and save to log it.';
+  } else {
+    const focus = Number(timerConfig.pomoFocusMinutes) || 50;
+    const brk = Number(timerConfig.pomoBreakMinutes) || 10;
+    const longBrk = Number(timerConfig.pomoLongBreakMinutes) || 20;
+    const cycles = Number(timerConfig.pomoTotalCycles) || 4;
+    text = timerConfig.pomoEnableLongBreak === false
+      ? `${focus}m focus · ${brk}m break · ${cycles} sessions`
+      : `${focus}m focus · ${brk}m break · ${longBrk}m long break after ${cycles}`;
   }
-
-  function nextQuote() {
-    currentQuoteIndex = (currentQuoteIndex + 1) % MOTIVATIONAL_QUOTES.length;
-    displayQuote(currentQuoteIndex);
-  }
-
-  const initQuote = `"${MOTIVATIONAL_QUOTES[currentQuoteIndex]}"`;
-  if (quoteText) {
-    quoteText.textContent = initQuote;
-    quoteContainer?.setAttribute('title', `${initQuote} • Click for next quote`);
-  }
-  if (mobileQuoteText) {
-    mobileQuoteText.textContent = initQuote;
-    mobileQuoteContainer?.setAttribute('title', `${initQuote} • Click for next quote`);
-  }
-  if (autohideQuoteText) {
-    autohideQuoteText.textContent = initQuote;
-  }
-
-  nextBtn?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    nextQuote();
-  });
-
-  mobileNextBtn?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    nextQuote();
-  });
-
-  quoteContainer?.addEventListener('click', (e) => {
-    if (e.target !== nextBtn && !nextBtn?.contains(e.target)) {
-      nextQuote();
-    }
-  });
-
-  mobileQuoteContainer?.addEventListener('click', (e) => {
-    if (e.target !== mobileNextBtn && !mobileNextBtn?.contains(e.target)) {
-      nextQuote();
-    }
-  });
+  if (el.textContent !== text) el.textContent = text;
 }
 
 // ============================================================================
@@ -9448,7 +9363,7 @@ function armAudioPlaybackWatchdog() {
         setAudioPlayingUI(false);
         updateAudioEngineBadge('ready');
         if (isUserExplicitPlayAction) {
-          showToast('Could not start stream. Please try again or select another track 🎵', 'info');
+          showToast('Could not start stream. Please try again or select another track', 'info');
           isUserExplicitPlayAction = false;
         }
       }
@@ -9660,7 +9575,7 @@ function initYouTubePlayerInstance(customVidId, autoPlay = false) {
           currentAudioEngine = 'idle';
           updateAudioEngineBadge('ready');
           if (isUserExplicitPlayAction) {
-            showToast('Unable to stream this audio track. Please select another station 🎵', 'info');
+            showToast('Unable to stream this audio track. Please select another station', 'info');
             isUserExplicitPlayAction = false;
           }
         }
@@ -9830,7 +9745,7 @@ function initFocusAudio() {
       closeCustomYoutubeModal();
       switchAudioTrack('custom');
       startCurrentAudio();
-      showToast('Connecting to YouTube stream... 🎧', 'info');
+      showToast('Connecting to YouTube stream...', 'info');
     }
   }
 
@@ -9978,7 +9893,7 @@ function initDraggableAudioDock() {
   dock.addEventListener('dblclick', (e) => {
     if (e.target.closest('button, select, input, .custom-audio-menu')) return;
     resetDockToDefaultPosition();
-    showToast('Media player repositioned to bottom-right 🎧', 'info');
+    showToast('Media player repositioned to bottom-right', 'info');
   });
 
   window.addEventListener('resize', () => {
@@ -10216,7 +10131,7 @@ function startCurrentAudio() {
   const videoId = activeAudioPresetKey === 'custom' ? (customYoutubeVideoId || '5yx6BWlEVcY') : preset.id;
   if (videoId) {
     if (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:') {
-      showToast('YouTube streaming requires running from a web server (e.g. http://localhost or online) due to browser security restrictions on local files 💡', 'info');
+      showToast('YouTube streaming requires running from a web server (e.g. http://localhost or online) due to browser security restrictions on local files', 'info');
     }
     isUserExplicitPlayAction = true;
     updateAudioEngineBadge('buffering');
@@ -10988,7 +10903,7 @@ async function initBackgroundManager() {
           applyStudioBackground();
           testAndPreviewMediaUrl(customBgBlobUrl);
           if (resetBtn) resetBtn.style.display = 'inline-block';
-          showToast('Custom video loop applied! 🎥', 'success');
+          showToast('Custom video loop applied!', 'success');
         } catch (err) {
           showToast('Failed to save video to local browser storage.', 'danger');
         }
@@ -11019,7 +10934,7 @@ async function initBackgroundManager() {
             applyStudioBackground();
             testAndPreviewMediaUrl(result);
             if (resetBtn) resetBtn.style.display = 'inline-block';
-            showToast('Custom wallpaper applied! ✨', 'success');
+            showToast('Custom wallpaper applied!', 'success');
           } catch (err) {
             showToast('Failed to save wallpaper: browser storage full.', 'danger');
           }
@@ -11059,7 +10974,7 @@ async function initBackgroundManager() {
           applyStudioBackground();
           if (resetBtn) resetBtn.style.display = 'inline-block';
           const typeLabel = mediaType === 'youtube' ? 'YouTube ambient stream' : (mediaType === 'video' ? 'video loop' : 'wallpaper');
-          showToast(`Custom ${typeLabel} applied! ✨`, 'success');
+          showToast(`Custom ${typeLabel} applied!`, 'success');
         } catch (err) {
           showToast('Failed to apply media URL.', 'danger');
         }

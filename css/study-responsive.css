@@ -3324,3 +3324,236 @@ html[data-theme="light"] body .modal-card-settings .btn-settings-save:hover {
     padding: 14px 14px 0 14px !important;
   }
 }
+
+/* ==========================================================================
+   16. OVERVIEW CLEANUP — one accent, quiet labels, no badge wall
+   ========================================================================== */
+
+/* 16.1 Card header icons: plain muted glyphs, not colored boxes */
+html body .hub-icon-badge,
+html body .hub-icon-target,
+html body .hub-icon-pie,
+html body .hub-icon-grid,
+html body .hub-icon-list,
+html body .hub-icon-check,
+html body .hub-icon-trophy {
+  background: transparent !important;
+  border: none !important;
+  color: var(--text-muted) !important;
+  width: 22px !important;
+  height: 22px !important;
+  border-radius: 0 !important;
+}
+
+html body .hub-icon-badge svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+/* 16.2 Streak: quiet text instead of a filled pill */
+html body .streak-badge-hub {
+  background: transparent !important;
+  border: none !important;
+  color: var(--text-secondary) !important;
+  padding: 0 !important;
+  font-weight: 500 !important;
+  font-size: 12.5px !important;
+}
+
+html body .streak-badge-hub .streak-fire-svg {
+  color: var(--text-muted) !important;
+}
+
+/* 16.3 Donut legend: plain rows, full width, no collision */
+html body .donut-legend-list {
+  align-items: stretch !important;
+  text-align: left !important;
+  gap: 0 !important;
+}
+
+html body .donut-legend-item {
+  width: 100% !important;
+  justify-content: space-between !important;
+  padding: 8px 2px !important;
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid var(--border) !important;
+  border-radius: 0 !important;
+  transform: none !important;
+  gap: 12px !important;
+}
+
+html body .donut-legend-item:last-child {
+  border-bottom: none !important;
+}
+
+html body .donut-legend-item:hover,
+html body .donut-legend-item.active {
+  background: transparent !important;
+  border-color: var(--border) !important;
+  transform: none !important;
+}
+
+html body .donut-legend-left {
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+  gap: 8px !important;
+}
+
+html body .donut-legend-name {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+html body .donut-legend-right {
+  flex: 0 0 auto !important;
+  gap: 10px !important;
+  white-space: nowrap !important;
+}
+
+html body .donut-legend-dot {
+  width: 8px !important;
+  height: 8px !important;
+}
+
+html body .empty-hub-state {
+  text-align: center !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+}
+
+/* 16.4 Plain totals and links instead of badges */
+html body .donut-total-badge,
+html body .heatmap-year-label {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  color: var(--text-muted) !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+}
+
+html body .btn-link-action-mini {
+  color: var(--text-secondary) !important;
+  font-weight: 500 !important;
+  padding: 0 !important;
+}
+
+html body .btn-link-action-mini:hover {
+  color: var(--accent) !important;
+  text-decoration: none !important;
+}
+
+html body .btn-edit-target-pill {
+  background: transparent !important;
+  border: none !important;
+  color: var(--text-muted) !important;
+  padding: 2px 4px !important;
+}
+
+/* 16.5 Progress bar: solid accent, no gradient */
+html body .progress-bar-fill {
+  background: var(--accent) !important;
+}
+
+/* 16.6 Heatmap: sky-blue scale, centred 12-week strip */
+html body .activity-heatmap-card .heatmap-footer-legend {
+  justify-content: center !important;
+}
+
+html body .heatmap-scroll-wrapper {
+  display: flex !important;
+  justify-content: center !important;
+}
+
+html body .heatmap-outer-flex {
+  min-width: 0 !important;
+  gap: 8px !important;
+  align-items: flex-start !important;
+  margin: 0 auto !important;
+}
+
+html body .heatmap-weekdays-col {
+  gap: 4px !important;
+  margin-top: 19px !important;
+}
+
+html body .heatmap-weekday-label {
+  height: 14px !important;
+  line-height: 14px !important;
+  font-size: 10px !important;
+  font-weight: 500 !important;
+  width: 14px !important;
+}
+
+html body .heatmap-cols-container {
+  flex-direction: column !important;
+  gap: 4px !important;
+  flex: 0 0 auto !important;
+}
+
+html body .heatmap-months-row {
+  height: 15px !important;
+  width: auto !important;
+}
+
+html body .heatmap-matrix-grid {
+  gap: 4px !important;
+}
+
+html body .heatmap-col-week {
+  gap: 4px !important;
+}
+
+html body .activity-heatmap-card .heatmap-cell {
+  width: 14px !important;
+  height: 14px !important;
+  border-radius: 3px !important;
+}
+
+html body .heatmap-cell.lvl-1 { background: rgba(56, 189, 248, 0.28) !important; border-color: transparent !important; }
+html body .heatmap-cell.lvl-2 { background: rgba(56, 189, 248, 0.5) !important; border-color: transparent !important; }
+html body .heatmap-cell.lvl-3 { background: rgba(56, 189, 248, 0.75) !important; border-color: transparent !important; }
+html body .heatmap-cell.lvl-4 { background: #38bdf8 !important; border-color: transparent !important; box-shadow: none !important; }
+[data-theme="light"] body .heatmap-cell.lvl-1 { background: #bae6fd !important; }
+[data-theme="light"] body .heatmap-cell.lvl-2 { background: #7dd3fc !important; }
+[data-theme="light"] body .heatmap-cell.lvl-3 { background: #38bdf8 !important; }
+[data-theme="light"] body .heatmap-cell.lvl-4 { background: #0284c7 !important; }
+
+html body .scale-box.lvl-1, html body .scale-box.level-1 { background: rgba(56, 189, 248, 0.28) !important; }
+html body .scale-box.lvl-2, html body .scale-box.level-2 { background: rgba(56, 189, 248, 0.5) !important; }
+html body .scale-box.lvl-3, html body .scale-box.level-3 { background: rgba(56, 189, 248, 0.75) !important; }
+html body .scale-box.lvl-4, html body .scale-box.level-4 { background: #38bdf8 !important; box-shadow: none !important; }
+[data-theme="light"] .scale-box.lvl-1, [data-theme="light"] .scale-box.level-1 { background: #bae6fd !important; }
+[data-theme="light"] .scale-box.lvl-2, [data-theme="light"] .scale-box.level-2 { background: #7dd3fc !important; }
+[data-theme="light"] .scale-box.lvl-3, [data-theme="light"] .scale-box.level-3 { background: #38bdf8 !important; }
+[data-theme="light"] .scale-box.lvl-4, [data-theme="light"] .scale-box.level-4 { background: #0284c7 !important; }
+
+/* 16.7 Quiet cycle plan line in the focus view (replaces the quote line) */
+.timer-plan-line {
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  text-align: center;
+  padding: 0 12px;
+}
+
+html body:not(.has-custom-bg) #viewFocusStudio .timer-plan-line {
+  order: 4;
+  color: #a1a1aa;
+}
+
+[data-theme="light"] body:not(.has-custom-bg) #viewFocusStudio .timer-plan-line {
+  color: #52525b;
+}
+
+@media (max-width: 560px) {
+  .timer-plan-line {
+    font-size: 11.5px;
+    padding: 0 8px;
+  }
+}

@@ -181,7 +181,7 @@ function updateProgressAndStreak() {
 
   if (statGoalRemaining) {
     if (totalSecToday >= goalSec) {
-      statGoalRemaining.textContent = 'Goal Met! 🎉';
+      statGoalRemaining.textContent = 'Goal met';
       statGoalRemaining.style.color = 'var(--accent-emerald)';
     } else {
       if (remainingMin >= 60) {
@@ -1329,7 +1329,7 @@ function handleSaveGoal(e) {
   const targetMinutes = Math.min(1440, Math.max(0, parseInt(minutesInput?.value, 10) || 0));
 
   if (hasProfanity(title) || hasProfanity(note)) {
-    showToast('Please keep study goals and notes respectful & friendly 🛡️', 'error');
+    showToast('Please keep study goals and notes respectful & friendly', 'error');
     return;
   }
 

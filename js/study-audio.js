@@ -199,7 +199,7 @@ function armAudioPlaybackWatchdog() {
         setAudioPlayingUI(false);
         updateAudioEngineBadge('ready');
         if (isUserExplicitPlayAction) {
-          showToast('Could not start stream. Please try again or select another track 🎵', 'info');
+          showToast('Could not start stream. Please try again or select another track', 'info');
           isUserExplicitPlayAction = false;
         }
       }
@@ -409,7 +409,7 @@ function initYouTubePlayerInstance(customVidId, autoPlay = false) {
           currentAudioEngine = 'idle';
           updateAudioEngineBadge('ready');
           if (isUserExplicitPlayAction) {
-            showToast('Unable to stream this audio track. Please select another station 🎵', 'info');
+            showToast('Unable to stream this audio track. Please select another station', 'info');
             isUserExplicitPlayAction = false;
           }
         }
@@ -579,7 +579,7 @@ function initFocusAudio() {
       closeCustomYoutubeModal();
       switchAudioTrack('custom');
       startCurrentAudio();
-      showToast('Connecting to YouTube stream... 🎧', 'info');
+      showToast('Connecting to YouTube stream...', 'info');
     }
   }
 
@@ -726,7 +726,7 @@ function initDraggableAudioDock() {
     if (e.target.closest('button, select, input, .custom-audio-menu')) return;
     resetDockToDefaultPosition();
     if (typeof showToast === 'function') {
-      showToast('Media player repositioned to bottom-right 🎧', 'info');
+      showToast('Media player repositioned to bottom-right', 'info');
     }
   });
 
@@ -967,7 +967,7 @@ function startCurrentAudio() {
   const videoId = activeAudioPresetKey === 'custom' ? (customYoutubeVideoId || '5yx6BWlEVcY') : preset.id;
   if (videoId) {
     if (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:') {
-      showToast('YouTube streaming requires running from a web server (e.g. http://localhost or online) due to browser security restrictions on local files 💡', 'info');
+      showToast('YouTube streaming requires running from a web server (e.g. http://localhost or online) due to browser security restrictions on local files', 'info');
     }
     isUserExplicitPlayAction = true;
     updateAudioEngineBadge('buffering');

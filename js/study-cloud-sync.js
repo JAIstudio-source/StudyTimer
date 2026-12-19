@@ -544,12 +544,12 @@ async function pullDataFromCloud(isUserTriggered = false) {
       // If user manually clicked "Sync with App", push the consolidated merged state back to cloud
       if (isUserTriggered) {
         pushDataToCloud(true, true);
-        showToast(`Sync complete! Merged ${mergeStats.mergedSubjects} subjects & ${mergeStats.mergedGoals} goals. ☁️`, 'success');
+        showToast(`Sync complete! Merged ${mergeStats.mergedSubjects} subjects & ${mergeStats.mergedGoals} goals.`, 'success');
       }
     } else {
       if (isUserTriggered) {
         pushDataToCloud(true, true);
-        showToast('First-time backup created for your account! ☁️', 'success');
+        showToast('First-time backup created for your account!', 'success');
       }
     }
   } catch (err) {

@@ -569,13 +569,8 @@
       <section class="workspace-view active" id="viewFocusStudio" aria-label="Focus Timer Canvas">
         
         <div class="focus-studio-center-wrap">
-          
-          <!-- Focus Inactivity Autohide Motivational Quote Banner (Smoothly appears when controls fade out) -->
-          <div class="focus-autohide-quote-banner" id="focusAutohideQuoteBanner" aria-hidden="true">
-            <span class="autohide-quote-text" id="autohideQuoteText">"Deep focus creates mastery."</span>
-          </div>
 
-          <!-- Mode Selector Tabs (Unified Mode & Settings Pill Bar Above the 4 Cards) -->
+          <!-- Mode Selector Tabs -->
           <div class="timer-mode-selector" role="tablist" aria-label="Timer Mode Selection">
             <button class="mode-btn active" role="tab" aria-selected="true" data-mode="stopwatch" id="tabModeStopwatch">
               <svg class="mode-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
@@ -588,10 +583,6 @@
             <button class="mode-btn" role="tab" aria-selected="false" data-mode="break" id="tabModeBreak">
               <svg class="mode-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path><line x1="6" y1="6" x2="6" y2="4"></line><line x1="10" y1="1" x2="10" y2="4"></line><line x1="14" y1="1" x2="14" y2="4"></line></svg>
               <span>Break</span>
-            </button>
-            <button class="mode-btn mode-btn-settings" type="button" id="btnModeSettingsGear" title="Timer Preferences &amp; Settings" aria-label="Open Timer Preferences">
-              <svg class="mode-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-              <span>Settings</span>
             </button>
           </div>
 
@@ -685,13 +676,9 @@
             </div>
 
           </div>
-
-          <!-- Quiet Understated Daily Quote Line -->
-          <div class="daily-quote-capsule daily-quote-quiet" id="dailyQuoteContainer" title="Click for next quote">
-            <span class="quote-text" id="dailyQuoteText">"Small daily improvements over time lead to stunning results."</span>
-            <button type="button" class="quote-refresh-btn" id="btnNextQuote" aria-label="Next quote" title="Next quote">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-            </button>
+          <!-- Quiet cycle plan line -->
+          <div class="timer-plan-line" id="timerPlanLine" aria-live="polite">
+            <span id="timerPlanText"></span>
           </div>
 
         </div>
@@ -785,7 +772,7 @@
             </div>
           </div>
 
-          <!-- 3. 52-Week Study Activity Heatmap -->
+          <!-- 3. 12-Week Study Activity Heatmap -->
           <div class="hub-card activity-heatmap-card">
             <div class="hub-card-header">
               <div class="hub-card-title-group">
@@ -794,7 +781,7 @@
                 </div>
                 <h3 class="hub-card-title">Activity Heatmap</h3>
               </div>
-              <span class="heatmap-year-label" id="heatmapYearLabel">Past 52 Weeks</span>
+              <span class="heatmap-year-label" id="heatmapYearLabel">Past 12 Weeks</span>
             </div>
 
             <div class="heatmap-scroll-wrapper">
@@ -810,7 +797,7 @@
                 </div>
                 <div class="heatmap-cols-container">
                   <div class="heatmap-months-row" id="heatmapMonthsRow" aria-hidden="true"></div>
-                  <div class="heatmap-matrix-grid" id="activityHeatmapGrid" role="grid" aria-label="52-Week Activity Grid"></div>
+                  <div class="heatmap-matrix-grid" id="activityHeatmapGrid" role="grid" aria-label="12-Week Activity Grid"></div>
                 </div>
               </div>
             </div>
@@ -1233,7 +1220,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="notice-shield-icon">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
           </svg>
-          <span>Profile updates instantly. Moderated for safety 🛡️</span>
+          <span>Profile updates instantly. Moderated for safety</span>
         </div>
 
         <!-- Modal Actions -->

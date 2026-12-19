@@ -302,7 +302,7 @@ async function handleSaveProfile(e) {
 
   // Profanity Defense Check
   if (hasProfanity(displayName) || hasProfanity(bio) || hasProfanity(targetExam)) {
-    showToast('Please keep display names, bio, and target exam respectful & friendly 🛡️', 'error');
+    showToast('Please keep display names, bio, and target exam respectful & friendly', 'error');
     return;
   }
 
@@ -373,9 +373,9 @@ async function handleSaveProfile(e) {
   closeProfileModal();
 
   if (isCustomPhoto || isNameChanged) {
-    showToast('Profile saved! Submitted for admin review 🛡️', 'success');
+    showToast('Profile saved! Submitted for admin review', 'success');
   } else {
-    showToast('Profile updated successfully! ✨', 'success');
+    showToast('Profile updated successfully!', 'success');
   }
 
   const requiresModeration = isNameChanged || isBioChanged || isPhotoChanged || hasProfanity(displayName) || hasProfanity(bio);

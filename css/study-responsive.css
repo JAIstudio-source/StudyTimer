@@ -3990,6 +3990,13 @@ html body .studio-app-layout {
   background: #ffffff !important;
 }
 
+/* Always keep Full Screen secondary button icons matched to the button text color */
+html body .btn-zen-subtle svg,
+html body #btnZenSave svg {
+  color: inherit !important;
+  stroke: currentColor !important;
+}
+
 /* ========================================================
    RECTANGLE STOPWATCH <-> CIRCLE POMODORO MORPH TRANSITION
    ======================================================== */

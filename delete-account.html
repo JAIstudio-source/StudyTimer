@@ -43,7 +43,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=5.4.0">
+  <link rel="stylesheet" href="style.css?v=5.4.1">
 
   <!-- Anti-FOUC Theme Initializer -->
   <script>
@@ -82,12 +82,6 @@
       }
     ]
   }
-  </script>
-  <script>
-    try {
-      const saved = localStorage.getItem('studytimer-theme') || 'dark';
-      document.documentElement.setAttribute('data-theme', saved);
-    } catch (_) {}
   </script>
 </head>
 <body>
@@ -130,32 +124,26 @@
     </div>
 
     <article class="legal-document-card">
-      <div class="eyebrow-badge" style="background: rgba(244, 63, 94, 0.12); border-color: rgba(244, 63, 94, 0.3); color: var(--accent-rose);">
-        <span>⚠️ Google Play Data Safety Compliance</span>
-      </div>
+      <h1>Account &amp; Data Deletion</h1>
+      <div class="legal-date-meta">Request permanent deletion of your StudyTimer account and cloud-synced records.</div>
 
-      <h1>Account &amp; Data Deletion Portal</h1>
-      <div class="legal-date-meta">Permanently delete your StudyTimer account, cloud backups, and study streaks.</div>
+      <p class="legal-notice">
+        <strong>Permanent action:</strong> Deleting your account permanently removes your cloud profile, synced backups, study streaks, and leaderboard entries from our servers. This action cannot be undone. For details on data retention, see the <a href="privacy">Privacy Policy</a>.
+      </p>
 
-      <div style="background: rgba(220, 38, 38, 0.12); border-left: 4px solid #EF4444; padding: 1.25rem 1.5rem; border-radius: 0 var(--radius-md) var(--radius-md) 0; margin: 1.5rem 0; color: var(--text-primary); font-size: 0.95rem;">
-        <strong style="color: #dc2626;">Permanent Action:</strong> Deleting your account will immediately and permanently erase all cloud backups, study streaks, custom subjects, and email records. This cannot be undone. See our <a href="privacy" style="color: #dc2626; text-decoration: underline; font-weight: 600;">Privacy Policy</a> for more details.
-      </div>
+      <h2>Option 1: In-App Deletion</h2>
+      <p>If you have the StudyTimer Android app installed, you can delete your account immediately:</p>
 
-      <h2>Method 1: Instant In-App Deletion (Recommended)</h2>
-      <p>If you have the StudyTimer app on your Android phone, you can instantly erase your data without waiting:</p>
-      
-      <div class="info-box-card">
-        <ol style="margin-bottom: 0; margin-left: 20px;">
-          <li style="margin-bottom: 8px;">Open <strong>StudyTimer</strong> on your Android phone.</li>
-          <li style="margin-bottom: 8px;">Tap <strong>Settings (Gear icon)</strong> on the top bar.</li>
-          <li style="margin-bottom: 8px;">Tap your <strong>User Profile &amp; Account</strong> section.</li>
-          <li style="margin-bottom: 8px;">Tap <strong>Delete Account &amp; Data</strong>.</li>
-          <li>Type <code style="background: rgba(239,68,68,0.15); color: #dc2626; padding: 2px 6px; border-radius: 4px; font-weight: 600;">DELETE</code> to confirm and tap <strong>PERMANENTLY DELETE</strong>.</li>
-        </ol>
-      </div>
+      <ol>
+        <li>Open <strong>StudyTimer</strong> on your Android device.</li>
+        <li>Open <strong>Settings</strong>.</li>
+        <li>Select <strong>User Profile &amp; Account</strong>.</li>
+        <li>Select <strong>Delete Account &amp; Data</strong>.</li>
+        <li>Type <code>DELETE</code> to confirm and tap <strong>PERMANENTLY DELETE</strong>.</li>
+      </ol>
 
-      <h2>Method 2: Web Deletion Request Form</h2>
-      <p>If you uninstalled the app or lost your device, submit your registered account email below. Our support team will permanently erase your remote records within <strong>48 hours</strong>. For assistance, reach out via our <a href="contact" style="color: var(--accent-emerald); text-decoration: underline;">Contact Support page</a>.</p>
+      <h2>Option 2: Web Deletion Request</h2>
+      <p>If you uninstalled the app or no longer have access to your device, submit the email address associated with your account below. Requests submitted through this form are processed within 48 hours. For assistance, visit the <a href="contact">Contact page</a>.</p>
 
       <form id="deleteRequestForm" onsubmit="handleDeleteSubmit(event)" style="margin-top: 1.5rem;">
         <div class="study-form-group">
@@ -172,7 +160,7 @@
       </form>
 
       <div id="deleteSuccessMsg" style="display: none; background: var(--accent-emerald-subtle); border: 1px solid var(--accent-emerald); border-radius: var(--radius-md); padding: 1rem 1.5rem; margin-top: 1.5rem; color: var(--accent-emerald); font-weight: 600; font-size: 0.95rem;">
-        ✓ Your deletion request has been submitted. All records associated with your email will be permanently erased within 48 hours.
+        âœ“ Your deletion request has been submitted. All records associated with your email will be permanently erased within 48 hours.
       </div>
     </article>
   </main>
@@ -187,7 +175,7 @@
         </a>
         <p class="footer-tagline">The 100% free study timer for students on Android &amp; Web. Zero ads, pure focus.</p>
         <div class="footer-copyright">
-          © 2026 StudyTimer. Android App &amp; StudyTimer Web. All rights reserved.
+          Â© 2026 StudyTimer. Android App &amp; StudyTimer Web. All rights reserved.
         </div>
       </div>
       <div class="footer-nav-col">

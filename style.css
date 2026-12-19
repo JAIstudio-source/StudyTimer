@@ -74,6 +74,7 @@
   --border-subtle:         var(--border);
   --border-focus:          #0284C7;
   --transition-fast:       0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-normal:     0.26s cubic-bezier(0.23, 1, 0.32, 1);
   --transition-smooth:     0.35s cubic-bezier(0.16, 1, 0.3, 1);
   --container-max:         1200px;
   --font-heading:          var(--font-sans);
@@ -2195,6 +2196,55 @@ section {
 
 .legal-document-card ol li {
   padding-left: 6px;
+}
+
+.legal-document-card a {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong, rgba(255, 255, 255, 0.35));
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--transition-fast), opacity var(--transition-fast);
+}
+
+.legal-document-card a:hover {
+  text-decoration-color: var(--text-primary);
+  opacity: 0.85;
+}
+
+.legal-meta-list {
+  list-style: none;
+  padding-left: 0 !important;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 16px 0 !important;
+  margin: 20px 0 24px;
+}
+
+.legal-meta-list li {
+  margin-bottom: 6px;
+}
+
+.legal-meta-list li:last-child {
+  margin-bottom: 0;
+}
+
+.legal-notice {
+  border-left: 2px solid var(--border-strong, var(--text-muted));
+  padding: 4px 0 4px 16px;
+  margin: 20px 0 24px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.legal-document-card code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  padding: 1px 6px;
+  border-radius: 5px;
+  color: var(--text-primary);
 }
 
 .study-form-group {

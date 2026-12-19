@@ -32,7 +32,7 @@
   overflow-y: auto;
   scrollbar-width: none; /* Firefox */
   box-shadow: 4px 0 28px rgba(0, 0, 0, 0.25);
-  transition: width var(--transition-normal), background-color 0.3s ease, border-color 0.3s ease;
+  transition: width var(--transition-normal), min-width var(--transition-normal), padding var(--transition-normal), background-color 0.3s ease, border-color 0.3s ease;
 }
 
 [data-theme="light"] .app-sidebar {
@@ -139,9 +139,13 @@ body.has-custom-bg .app-sidebar {
   background: transparent;
   border: 1px solid transparent;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast), transform 140ms cubic-bezier(0.23, 1, 0.32, 1), padding var(--transition-normal), gap var(--transition-normal);
   text-align: left;
   width: 100%;
+}
+
+.sidebar-nav-item:active {
+  transform: scale(0.97);
 }
 
 .sidebar-nav-item:hover {
@@ -244,7 +248,11 @@ body.has-custom-bg .app-sidebar {
   font-size: 0.68rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.sidebar-tool-btn:active {
+  transform: scale(0.97);
 }
 
 .sidebar-tool-btn:hover {
@@ -411,17 +419,49 @@ body.has-custom-bg .app-sidebar {
   }
 }
 
+.sidebar-brand-names,
+.sidebar-nav-label,
+.nav-item-text,
+.sidebar-tool-label,
+.sync-label,
+.auth-btn-label,
+.user-name,
+.dropdown-caret {
+  transition: opacity 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
 .app-sidebar.collapsed .sidebar-brand-names,
-.app-sidebar.collapsed .sidebar-nav-label,
 .app-sidebar.collapsed .nav-item-text,
-.app-sidebar.collapsed .live-pulse-dot,
 .app-sidebar.collapsed .sidebar-tool-label,
 .app-sidebar.collapsed .sync-label,
 .app-sidebar.collapsed .auth-btn-label,
 .app-sidebar.collapsed .user-name,
-.app-sidebar.collapsed .dropdown-caret,
+.app-sidebar.collapsed .dropdown-caret {
+  opacity: 0;
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+  flex: 0 0 0;
+}
+
+.app-sidebar.collapsed .sidebar-nav-label {
+  opacity: 0;
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  margin: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.app-sidebar.collapsed .live-pulse-dot,
 .app-sidebar.collapsed .sidebar-android-download-btn {
   display: none !important;
+}
+
+.app-sidebar.collapsed .sidebar-brand-link {
+  gap: 0;
 }
 
 .app-sidebar.collapsed .sidebar-brand-header {
@@ -461,6 +501,7 @@ body.has-custom-bg .app-sidebar {
 .app-sidebar.collapsed .sidebar-nav-item {
   justify-content: center;
   padding: 10px 0;
+  gap: 0;
 }
 
 .app-sidebar.collapsed .sidebar-tools-row {
@@ -552,7 +593,11 @@ body.has-custom-bg .app-sidebar {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: transform 0.18s cubic-bezier(0.23, 1, 0.32, 1), background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1), background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.topbar-sidebar-toggle-btn:active {
+  transform: scale(0.94);
 }
 
 .topbar-sidebar-toggle-btn:hover {
@@ -1327,6 +1372,8 @@ body.has-custom-bg .app-sidebar {
     box-shadow: none;
     z-index: 10000;
     overflow: hidden; /* Sidebar container does not scroll as a whole */
+    transition: transform 280ms cubic-bezier(0.32, 0.72, 0, 1), box-shadow 280ms cubic-bezier(0.32, 0.72, 0, 1);
+    will-change: transform;
   }
 
   .app-sidebar.collapsed {
@@ -1354,6 +1401,23 @@ body.has-custom-bg .app-sidebar {
   .app-sidebar.collapsed .user-name,
   .app-sidebar.collapsed .dropdown-caret {
     display: block !important;
+    opacity: 1 !important;
+    max-width: none !important;
+    max-height: none !important;
+    flex: initial !important;
+    pointer-events: auto !important;
+  }
+
+  .app-sidebar.collapsed .nav-item-text {
+    flex: 1 !important;
+  }
+
+  .app-sidebar.collapsed .sidebar-brand-link {
+    gap: 10px !important;
+  }
+
+  .app-sidebar.collapsed .sidebar-nav-label {
+    padding: 8px 10px 4px !important;
   }
 
   .app-sidebar.collapsed .sidebar-brand-names {
@@ -1457,11 +1521,24 @@ body.has-custom-bg .app-sidebar {
   }
 
   .sidebar-backdrop {
+    display: block;
     position: fixed;
     inset: 0;
     background: rgba(0, 0, 0, 0.6);
     backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
     z-index: 9999;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 220ms cubic-bezier(0.23, 1, 0.32, 1), visibility 220ms linear;
+  }
+
+  .sidebar-backdrop.hidden {
+    display: block !important;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
   }
 
   .mobile-menu-btn {
@@ -2032,5 +2109,27 @@ body.has-custom-bg .app-sidebar {
   .btn-timer-subtle {
     padding: 6px 4px !important;
     font-size: 0.72rem !important;
+  }
+}
+
+/* Reduced motion preference: keep state feedback calm and near-instant */
+@media (prefers-reduced-motion: reduce) {
+  .app-sidebar,
+  .studio-main-content,
+  .sidebar-backdrop,
+  .sidebar-nav-item,
+  .sidebar-tool-btn,
+  .topbar-sidebar-toggle-btn,
+  .sidebar-rail-toggle-btn svg,
+  .sidebar-brand-names,
+  .sidebar-nav-label,
+  .nav-item-text,
+  .sidebar-tool-label,
+  .sync-label,
+  .auth-btn-label,
+  .user-name,
+  .dropdown-caret {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }

@@ -1,74 +1,110 @@
-# Privacy Policy for StudyTimer
+# Privacy Policy
 
-> **Last Updated:** December 2026 &bull; **Effective Date:** August 14, 2026 &bull; **Applicable to:** StudyTimer Android App & Web Platform
+> **Effective Date:** August 14, 2026 &bull; **Last Updated:** December 2026 &bull; **Applies to:** StudyTimer Android App & Web Platform
 
-At **StudyTimer**, we believe student focus tools should protect user privacy, not exploit it. We built StudyTimer from the ground up with a strict **offline-first architecture**, zero third-party advertising trackers, and transparent data practices fully compliant with India’s **Digital Personal Data Protection Act, 2023 (DPDP Act)** and global privacy regulations.
-
----
-
-## 1. Core Architecture: Offline-First by Design
-
-StudyTimer operates primarily on your device without requiring continuous internet connectivity or mandatory account registration:
-- **On Your Android Device:** 100% of your study timers, custom subjects, color tags, Pomodoro intervals, and daily streaks are stored locally in an on-device encrypted SQLite database. You can use the full application completely offline without creating an account or sharing personal information.
-- **On Browser (Try in Browser):** If you use our browser-based timer at [https://studytimer.site/](https://studytimer.site/), sessions and preferences are stored locally in your browser's private IndexedDB and LocalStorage cache.
-- **Optional Cloud Synchronization:** Cloud features (multi-device backup, streak restoration, opt-in community leaderboard) are completely optional and only activated when you explicitly sign in.
+This Privacy Policy describes how StudyTimer ("we", "us", or "our") collects, uses, stores, and deletes information when you use the StudyTimer Android application and the website at [https://studytimer.site/](https://studytimer.site/) (collectively, the "Service"). By using the Service, you acknowledge the practices described in this policy.
 
 ---
 
-## 2. Information We Process & How It Is Used
+## 1. Data Stored Locally on Your Device
 
-We practice strict **data minimization**. We only process data necessary to provide core study features:
-1. **Study Logs & Metrics:** Session start/end timestamps, elapsed study duration, subject titles, goal targets, and streak records.
-2. **Account Identifiers (Optional):** If you sign in with Google or Email for cloud backups, we store your unique user ID and email strictly to authenticate and secure your private data vault.
-3. **Public Student Profile (Opt-In):** If you customize your student profile, your chosen display name, username, bio, study goal/exam, and optional avatar image are stored in our secure database. All profile bios and names pass through an automated profanity filter to maintain a safe, student-friendly environment.
-4. **Leaderboard & Live Status (Opt-In):** If you enable public leaderboard participation or live study status, your current session duration and subject tag are visible to other students in the community. You can disable this visibility at any time in Settings.
-5. **Fair-Play & Anti-Cheat Telemetry:** To maintain genuine student motivation on public leaderboards, the system verifies study streak integrity and uses automated velocity/inactivity checks for long continuous sessions (preventing unattended 24/7 background running).
+StudyTimer is designed to function without requiring an account or continuous internet access. By default, study data remains on your device:
+
+- **Android Application:** Study timers, custom subjects, color tags, Pomodoro settings, daily goals, and session history are stored locally using standard Android private app storage (`SharedPreferences` with `MODE_PRIVATE`), which is sandboxed from other applications by the Android operating system.
+- **Web Application:** When using the browser-based timer at [https://studytimer.site/](https://studytimer.site/), study sessions, preferences, and timer state are stored locally in your browser's `localStorage` and `IndexedDB` storage.
 
 ---
 
-## 3. Zero Third-Party Advertising & No Data Selling
+## 2. Information We Collect
 
-**We do not sell, rent, monetize, or trade student data with any third-party brokers or advertisers.**
-- The StudyTimer Android app contains **zero third-party advertisement SDKs** (no AdMob, Unity Ads, Meta Audience Network, or data broker trackers).
-- We do not perform cross-app tracking, device fingerprinting, or behavioral profiling for commercial advertising.
-- Cloud database infrastructure is hosted securely on Supabase PostgreSQL with strict Row-Level Security (RLS) policies and HTTPS/TLS 1.3 encryption in transit and at rest.
+Depending on how you use the Service, we may process the following categories of information:
 
----
-
-## 4. Compliance with the DPDP Act, 2023 (Digital Personal Data Protection Act)
-
-StudyTimer fully complies with India’s **Digital Personal Data Protection Act, 2023 (DPDP Act)** regarding the processing of digital personal data:
-- **Right to Access & Summary:** View a complete summary of all personal study data and profile information stored in our systems at any time directly through the app or web interface.
-- **Right to Correction & Updating:** Edit, modify, or correct your profile details, avatar, study goals, or session tags instantly via the profile editor.
-- **Right to Erasure & Withdrawal of Consent:** You have the unconditional right to withdraw consent and delete your digital personal data. You can delete your account and all associated cloud records in 1-click via our [Self-Serve Account Deletion Portal](https://studytimer.site/delete-account.html) or within app Settings.
-- **Right of Grievance Redressal:** Access readily available grievance redressal provided by our Data Protection & Grievance Officer.
-- **Right to Nominate:** In the event of death or incapacity, a user or their lawful representative may nominate an individual to exercise their data protection rights.
+- **Study Activity Data:** Session start and end timestamps, elapsed duration, subject labels, goal targets, and streak records when you opt into cloud synchronization or leaderboard features.
+- **Account Information (Optional):** If you sign in using Google Sign-In or email authentication for cloud backup or community features, we collect your account identifier and email address to authenticate your account and associate your synced records.
+- **Profile Information (Opt-In):** If you create or edit a profile, we store your chosen display name, username, bio or motto, study goal or exam, and optional avatar image. Text fields are checked against an automated moderation filter.
+- **Leaderboard & Live Status (Opt-In):** If you participate in public leaderboards or enable live study status, your display name, avatar, session duration, and subject tag may be visible to other users. You can adjust this visibility in Settings.
+- **First-Party App Analytics:** The Android application sends lightweight, non-advertising usage telemetry (such as first-launch events, app opens, and aggregate session counts and durations) to our backend using an anonymous identifier derived from Android's `ANDROID_ID` (or a randomly generated fallback identifier).
+- **Website Analytics:** On [https://studytimer.site/](https://studytimer.site/), we use Vercel Web Analytics and Vercel Speed Insights to collect aggregate page-view and performance metrics.
+- **Integrity & Anti-Abuse Checks:** To maintain fair leaderboard rankings, our systems perform automated checks on session duration and activity patterns (for example, detecting unattended or implausibly long continuous sessions).
 
 ---
 
-## 5. Protection of Children & Minor Students
+## 3. How We Use Information
 
-Recognizing that many StudyTimer users are high school and college students, we implement special safeguards in accordance with Section 9 of the DPDP Act:
-- We do not engage in targeted advertising directed at minors or students.
-- We do not track or profile children’s browsing behaviors across the web.
-- We enforce automated moderation and profanity filters across all student usernames and bios to ensure a safe learning space.
+We use the information described above to:
 
----
-
-## 6. Data Retention & Permanent Deletion
-
-Local study logs remain on your Android device for as long as the application remains installed. When cloud sync is enabled, snapshots are securely stored to allow students to restore their data if they change devices.
-
-If you submit a deletion request via our [Account Deletion Portal](https://studytimer.site/delete-account.html), your cloud profile, study backups, and leaderboard entries are immediately and permanently erased from our production servers.
+- Provide, maintain, and synchronize your study records across devices when you enable cloud backup.
+- Authenticate accounts and protect user data from unauthorized access.
+- Operate optional public leaderboards, live study status, and community moderation.
+- Measure aggregate app reliability, performance, and usage patterns to improve the Service.
+- Respond to support inquiries, deletion requests, and privacy grievances.
 
 ---
 
-## 7. Designated Grievance Redressal Officer
+## 4. Third-Party Service Providers
 
-In accordance with the DPDP Act 2023 and Information Technology rules, if you have questions, feedback, concerns, or grievances regarding personal data:
+We rely on the following service providers to operate the Service. They process data only as necessary to provide their respective services:
 
-- **Grievance / Data Protection Officer:** StudyTimer Privacy & Moderation Team
-- **Official Contact Email:** `studytimer737@gmail.com`
-- **Response Turnaround Time:** Within 48 hours
-- **Direct Support Portal:** [Contact Support Form](https://studytimer.site/contact.html)
-- **Official Website:** [https://studytimer.site/](https://studytimer.site/)
+- **Supabase:** Cloud database hosting (PostgreSQL), authentication, file storage, and server-side functions.
+- **Google Sign-In:** Optional OAuth authentication if you choose to sign in with a Google account.
+- **Vercel:** Website hosting, content delivery, Vercel Web Analytics, and Vercel Speed Insights.
+
+---
+
+## 5. Advertising & Data Sharing
+
+StudyTimer does not sell, rent, or trade personal data to data brokers or advertisers. The Android application and website do not integrate third-party advertising SDKs (such as AdMob, Unity Ads, or Meta Audience Network) and do not perform cross-app tracking or behavioral profiling for advertising.
+
+We may disclose information only if required to comply with applicable law, legal process, or a valid governmental request, or to protect the rights, safety, and integrity of the Service and its users.
+
+---
+
+## 6. Children & Minor Users
+
+Many users of StudyTimer are students. Consistent with Section 9 of India's Digital Personal Data Protection Act, 2023, we do not serve targeted advertising to minors, do not conduct behavioral tracking of children across websites or apps, and apply automated moderation filters to public usernames, bios, and subject names.
+
+---
+
+## 7. Data Retention & Deletion
+
+Local study data remains on your device or in your browser until you clear app storage, uninstall the application, or clear browser site data. Cloud-synced data is retained for as long as your account remains active.
+
+You may delete your account and associated cloud records in two ways:
+
+- **In-App Deletion:** Use *Settings > User Profile & Account > Delete Account & Data* in the Android app. Deletion removes your cloud profile, synced backups, and leaderboard entries immediately.
+- **Web Deletion Request:** Submit your registered email address through the [Account Deletion page](https://studytimer.site/delete-account.html). Requests submitted via the web form are processed within 48 hours.
+
+---
+
+## 8. Data Security & Data Safety
+
+We apply reasonable technical and organizational safeguards designed to protect personal data against unauthorized access, alteration, or disclosure. Data transmitted between the Service and our cloud infrastructure is encrypted in transit over HTTPS/TLS. Database access is governed by Supabase PostgreSQL Row-Level Security (RLS) policies and constrained server-side functions. No method of transmission or electronic storage is completely secure, and we cannot guarantee absolute security.
+
+---
+
+## 9. Your Rights Under the DPDP Act, 2023
+
+Under India's Digital Personal Data Protection Act, 2023 (and where applicable, other data protection laws), you have the following rights regarding your digital personal data:
+
+- **Right to Access:** Request a summary of personal data associated with your account and how it is processed.
+- **Right to Correction:** Update or correct inaccurate or incomplete profile information through your account settings or by contacting us.
+- **Right to Erasure & Withdrawal of Consent:** Withdraw consent and request permanent deletion of your account and cloud records via in-app settings or the [Account Deletion page](https://studytimer.site/delete-account.html).
+- **Right of Grievance Redressal:** Raise concerns or complaints regarding data handling with our Grievance Officer using the contact details below.
+- **Right to Nominate:** Nominate another individual to exercise your rights in the event of death or incapacity, as provided under the Act.
+
+---
+
+## 10. Grievance Officer & Contact Information
+
+For questions about this Privacy Policy, data access requests, or grievances under the Digital Personal Data Protection Act, 2023 and applicable Information Technology rules, contact:
+
+- **Grievance Officer:** StudyTimer Privacy & Moderation Team
+- **Email:** `studytimer737@gmail.com`
+- **Response Time:** Within 48 hours
+- **Contact Form:** [https://studytimer.site/contact.html](https://studytimer.site/contact.html)
+
+---
+
+## 11. Changes to This Policy
+
+We may update this Privacy Policy from time to time to reflect changes in the Service or legal requirements. Revisions will be posted on this page with an updated "Last Updated" date. Continued use of the Service after an update constitutes acceptance of the revised policy.

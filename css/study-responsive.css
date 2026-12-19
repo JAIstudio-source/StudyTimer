@@ -1268,7 +1268,7 @@ html body .status-metrics-grid .metric-value.highlight-fire {
 
 .timer-track {
   stroke: rgba(255, 255, 255, 0.09) !important;
-  stroke-width: 4 !important;
+  stroke-width: 8 !important;
   filter: none !important;
 }
 
@@ -1278,7 +1278,7 @@ html body .status-metrics-grid .metric-value.highlight-fire {
 
 .timer-indicator {
   stroke: url(#timerGradient) !important;
-  stroke-width: 4 !important;
+  stroke-width: 8 !important;
   filter: none !important;
 }
 
@@ -2027,7 +2027,7 @@ html body .zen-timer-overlay {
 
 html body .zen-ring-container .zen-timer-track {
   stroke: rgba(255, 255, 255, 0.09) !important;
-  stroke-width: 4 !important;
+  stroke-width: 8 !important;
   filter: none !important;
 }
 
@@ -2037,7 +2037,7 @@ html body .zen-ring-container .zen-timer-track {
 
 html body .zen-ring-container .zen-timer-indicator {
   stroke: url(#zenTimerGrad) !important;
-  stroke-width: 4 !important;
+  stroke-width: 8 !important;
   filter: none !important;
 }
 
@@ -2481,12 +2481,12 @@ html body:not(.has-custom-bg) #viewFocusStudio .timer-ring-container {
 
 html body:not(.has-custom-bg) #viewFocusStudio .timer-track {
   stroke: rgba(255, 255, 255, 0.07) !important;
-  stroke-width: 4 !important;
+  stroke-width: 8 !important;
   filter: none !important;
 }
 
 html body:not(.has-custom-bg) #viewFocusStudio .timer-indicator {
-  stroke-width: 4 !important;
+  stroke-width: 8 !important;
   filter: none !important;
 }
 
@@ -3619,4 +3619,10 @@ html body .studio-compact-footer .compact-footer-inner .footer-link-btn:hover {
   html body .studio-compact-footer .compact-footer-inner {
     gap: 12px 16px !important;
   }
+}
+
+/* 18. Count-up (stopwatch) mode: no progress ring, dial stays clean */
+html body.timer-mode-stopwatch #viewFocusStudio .timer-svg,
+html body.timer-mode-stopwatch .zen-timer-svg {
+  display: none !important;
 }

@@ -3106,6 +3106,7 @@ document.addEventListener('fullscreenchange', () => {
 });
 
 function syncModeUI(modeKey) {
+  document.body.classList.toggle('timer-mode-stopwatch', modeKey === 'stopwatch');
   const modeBadge = document.getElementById('activeModeBadge');
   if (modeBadge) {
     if (modeKey === 'pomodoro') {
@@ -4640,6 +4641,7 @@ function updatePipWindow() {
 // 7. UI RENDERING & UPDATES
 // ============================================================================
 function updateTimerDisplay() {
+  document.body.classList.toggle('timer-mode-stopwatch', currentMode === 'stopwatch');
   let displaySec = 0;
   let progressRatio = 1;
   const totalSec = getModeDurationSec();

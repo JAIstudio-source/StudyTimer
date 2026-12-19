@@ -604,10 +604,9 @@ function initProfileCustomizationSystem() {
     if (e.target.id === 'profileModalOverlay') closeProfileModal();
   });
 
-  // Open triggers
+  // Open triggers (NOTE: #navUserAvatarWrap sits inside #userProfileBtn, so it must NOT hijack menu open!)
   document.getElementById('btnOpenProfileModal')?.addEventListener('click', openProfileModal);
   document.getElementById('btnOpenProfileCustomizer')?.addEventListener('click', openProfileModal);
-  document.getElementById('navUserAvatarWrap')?.addEventListener('click', openProfileModal);
   document.getElementById('btnTopbarUser')?.addEventListener('click', openProfileModal);
 
   // Edit Profile toggle & Sign in CTA

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light" data-bg-tone="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
@@ -25,7 +25,7 @@
   <script>
     (function () {
       try {
-        var saved = localStorage.getItem('studytimer-theme') || 'dark';
+        var saved = localStorage.getItem('studytimer-theme') || 'light';
         document.documentElement.setAttribute('data-theme', saved);
         if (saved === 'light') {
           document.documentElement.style.backgroundColor = '#f9f9f7';
@@ -199,7 +199,7 @@
   <script>
     (function() {
       try {
-        var savedTheme = localStorage.getItem('studytimer-theme') || 'dark';
+        var savedTheme = localStorage.getItem('studytimer-theme') || 'light';
         document.documentElement.setAttribute('data-theme', savedTheme);
         var savedSidebar = localStorage.getItem('studytimer_sidebar_collapsed');
         var isCollapsed = savedSidebar === null ? true : (savedSidebar === 'true');
@@ -570,8 +570,15 @@
         
         <div class="focus-studio-center-wrap">
 
-          <!-- Mode Selector Tabs -->
+          <!-- Mode Selector Tabs (with inline Subject selector at front) -->
           <div class="timer-mode-selector" role="tablist" aria-label="Timer Mode Selection">
+            <button type="button" class="mode-subject-btn metric-card-interactive" id="metricCardSubject" title="Subject: Click to select subject" aria-haspopup="listbox">
+              <span class="metric-value metric-subject-val" id="metricSubjectVal">General</span>
+              <span class="metric-dropdown-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </span>
+            </button>
+            <span class="mode-subject-divider" aria-hidden="true"></span>
             <button class="mode-btn active" role="tab" aria-selected="true" data-mode="stopwatch" id="tabModeStopwatch">
               <svg class="mode-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
               <span>Stopwatch</span>
@@ -584,31 +591,6 @@
               <svg class="mode-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path><line x1="6" y1="6" x2="6" y2="4"></line><line x1="10" y1="1" x2="10" y2="4"></line><line x1="14" y1="1" x2="14" y2="4"></line></svg>
               <span>Break</span>
             </button>
-          </div>
-
-          <!-- 4 Glanceable Status Metrics Cards -->
-          <div class="status-metrics-grid" id="statusMetricsGrid">
-            <div class="metric-card metric-card-interactive" id="metricCardSubject" style="cursor: pointer;" title="Subject: Click to select subject" role="button" tabindex="0" aria-haspopup="listbox">
-              <div class="metric-label-row">
-                <span class="metric-label">Subject</span>
-                <span class="metric-dropdown-arrow" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                </span>
-              </div>
-              <span class="metric-value metric-subject-val" id="metricSubjectVal">General</span>
-            </div>
-            <div class="metric-card">
-              <span class="metric-label">Today</span>
-              <span class="metric-value" id="metricTodayVal">0m</span>
-            </div>
-            <div class="metric-card">
-              <span class="metric-label">Streak</span>
-              <span class="metric-value highlight-fire" id="metricStreakVal">0 Days</span>
-            </div>
-            <div class="metric-card">
-              <span class="metric-label">Target</span>
-              <span class="metric-value" id="metricGoalVal">0%</span>
-            </div>
           </div>
 
           <!-- Floating Subject Dropdown Menu -->
@@ -675,6 +657,21 @@
               </div>
             </div>
 
+          </div>
+          <!-- 3 Glanceable Status Metrics (borderless bottom row) -->
+          <div class="status-metrics-grid status-metrics-grid--three" id="statusMetricsGrid">
+            <div class="metric-card">
+              <span class="metric-label">Today</span>
+              <span class="metric-value" id="metricTodayVal">0m</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Streak</span>
+              <span class="metric-value highlight-fire" id="metricStreakVal">0 Days</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Target</span>
+              <span class="metric-value" id="metricGoalVal">0%</span>
+            </div>
           </div>
           <!-- Quiet cycle plan line -->
           <div class="timer-plan-line" id="timerPlanLine" aria-live="polite">
@@ -1890,43 +1887,83 @@
 
         <!-- 1. STATIC WALLPAPERS CONTAINER -->
         <div id="bgWallpapersSection">
-          <div class="bg-section-label">Preset Studio Backgrounds</div>
+          <div class="bg-section-label">Minimal</div>
           <div class="bg-preset-grid">
-            <button type="button" class="bg-preset-card active" data-bg="none">
+            <button type="button" class="bg-preset-card" data-bg="none">
               <div class="bg-preset-preview minimal-bg"></div>
               <span>Studio Minimal</span>
-            </button>
-            <button type="button" class="bg-preset-card" data-bg="clouds">
-              <div class="bg-preset-preview clouds-bg"></div>
-              <span>Anime Clouds</span>
-            </button>
-            <button type="button" class="bg-preset-card" data-bg="lofi">
-              <div class="bg-preset-preview lofi-bg"></div>
-              <span>Lofi Study Room</span>
-            </button>
-            <button type="button" class="bg-preset-card" data-bg="rain">
-              <div class="bg-preset-preview rain-bg"></div>
-              <span>Rainy Window</span>
-            </button>
-            <button type="button" class="bg-preset-card" data-bg="library">
-              <div class="bg-preset-preview library-bg"></div>
-              <span>Cozy Library</span>
-            </button>
-            <button type="button" class="bg-preset-card" data-bg="space">
-              <div class="bg-preset-preview space-bg"></div>
-              <span>Deep Cosmos</span>
-            </button>
-            <button type="button" class="bg-preset-card" data-bg="forest">
-              <div class="bg-preset-preview forest-bg"></div>
-              <span>Misty Forest</span>
-            </button>
-            <button type="button" class="bg-preset-card" data-bg="sunset">
-              <div class="bg-preset-preview sunset-bg"></div>
-              <span>Sunset Clouds</span>
             </button>
             <button type="button" class="bg-preset-card" data-bg="amoled">
               <div class="bg-preset-preview amoled-bg"></div>
               <span>AMOLED Black</span>
+            </button>
+          </div>
+
+          <div class="bg-section-label">Light Wave</div>
+          <div class="bg-preset-grid">
+            <button type="button" class="bg-preset-card" data-bg="wave_warm_cream">
+              <div class="bg-preset-preview" style="background-image: url('assets/wallpapers/thumbs/wave_warm_cream.webp'); background-size: cover; background-position: center;"></div>
+              <span>Warm Cream</span>
+            </button>
+            <button type="button" class="bg-preset-card" data-bg="wave_sage_mist">
+              <div class="bg-preset-preview" style="background-image: url('assets/wallpapers/thumbs/wave_sage_mist.webp'); background-size: cover; background-position: center;"></div>
+              <span>Sage Mist</span>
+            </button>
+            <button type="button" class="bg-preset-card" data-bg="wave_sky_breeze">
+              <div class="bg-preset-preview" style="background-image: url('assets/wallpapers/thumbs/wave_sky_breeze.webp'); background-size: cover; background-position: center;"></div>
+              <span>Sky Breeze</span>
+            </button>
+            <button type="button" class="bg-preset-card" data-bg="wave_soft_lavender">
+              <div class="bg-preset-preview" style="background-image: url('assets/wallpapers/thumbs/wave_soft_lavender.webp'); background-size: cover; background-position: center;"></div>
+              <span>Soft Lavender</span>
+            </button>
+            <button type="button" class="bg-preset-card" data-bg="wave_blush_peach">
+              <div class="bg-preset-preview" style="background-image: url('assets/wallpapers/thumbs/wave_blush_peach.webp'); background-size: cover; background-position: center;"></div>
+              <span>Blush Peach</span>
+            </button>
+            <button type="button" class="bg-preset-card" data-bg="wave_frost_slate">
+              <div class="bg-preset-preview" style="background-image: url('assets/wallpapers/thumbs/wave_frost_slate.webp'); background-size: cover; background-position: center;"></div>
+              <span>Frost Slate</span>
+            </button>
+          </div>
+
+          <div class="bg-section-label">Soft Light</div>
+          <div class="bg-preset-grid">
+            <button type="button" class="bg-preset-card" data-bg="soft_peach_coral">
+              <div class="bg-preset-preview" style="background-image: url('assets/wallpapers/thumbs/soft_peach_coral.webp'); background-size: cover; background-position: center;"></div>
+              <span>Peach Coral</span>
+            </button>
+            <button type="button" class="bg-preset-card active" data-bg="soft_baby_blue">
+              <div class="bg-preset-preview" style="background-image: url('assets/wallpapers/thumbs/soft_baby_blue.webp'); background-size: cover; background-position: center;"></div>
+              <span>Baby Blue</span>
+            </button>
+            <button type="button" class="bg-preset-card" data-bg="soft_mint_glow">
+              <div class="bg-preset-preview" style="background-image: url('assets/wallpapers/thumbs/soft_mint_glow.webp'); background-size: cover; background-position: center;"></div>
+              <span>Mint Glow</span>
+            </button>
+            <button type="button" class="bg-preset-card" data-bg="soft_lilac_haze">
+              <div class="bg-preset-preview" style="background-image: url('assets/wallpapers/thumbs/soft_lilac_haze.webp'); background-size: cover; background-position: center;"></div>
+              <span>Lilac Haze</span>
+            </button>
+          </div>
+
+          <div class="bg-section-label">Soft Rich</div>
+          <div class="bg-preset-grid">
+            <button type="button" class="bg-preset-card" data-bg="soft_cobalt_indigo">
+              <div class="bg-preset-preview" style="background-image: url('assets/wallpapers/thumbs/soft_cobalt_indigo.webp'); background-size: cover; background-position: center;"></div>
+              <span>Cobalt Indigo</span>
+            </button>
+            <button type="button" class="bg-preset-card" data-bg="soft_ocean_teal">
+              <div class="bg-preset-preview" style="background-image: url('assets/wallpapers/thumbs/soft_ocean_teal.webp'); background-size: cover; background-position: center;"></div>
+              <span>Ocean Teal</span>
+            </button>
+            <button type="button" class="bg-preset-card" data-bg="soft_rose_berry">
+              <div class="bg-preset-preview" style="background-image: url('assets/wallpapers/thumbs/soft_rose_berry.webp'); background-size: cover; background-position: center;"></div>
+              <span>Rose Berry</span>
+            </button>
+            <button type="button" class="bg-preset-card" data-bg="soft_dusty_mauve">
+              <div class="bg-preset-preview" style="background-image: url('assets/wallpapers/thumbs/soft_dusty_mauve.webp'); background-size: cover; background-position: center;"></div>
+              <span>Dusty Mauve</span>
             </button>
           </div>
         </div>

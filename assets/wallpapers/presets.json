@@ -1,0 +1,114 @@
+[
+    {
+        "id":  "wave_warm_cream",
+        "title":  "Warm Cream",
+        "category":  "Light Wave",
+        "assetPath":  "wallpapers/wave_warm_cream.webp",
+        "thumbAssetPath":  "wallpapers/thumbs/wave_warm_cream.webp",
+        "recommendedDim":  0.45
+    },
+    {
+        "id":  "wave_sage_mist",
+        "title":  "Sage Mist",
+        "category":  "Light Wave",
+        "assetPath":  "wallpapers/wave_sage_mist.webp",
+        "thumbAssetPath":  "wallpapers/thumbs/wave_sage_mist.webp",
+        "recommendedDim":  0.45
+    },
+    {
+        "id":  "wave_sky_breeze",
+        "title":  "Sky Breeze",
+        "category":  "Light Wave",
+        "assetPath":  "wallpapers/wave_sky_breeze.webp",
+        "thumbAssetPath":  "wallpapers/thumbs/wave_sky_breeze.webp",
+        "recommendedDim":  0.45
+    },
+    {
+        "id":  "wave_soft_lavender",
+        "title":  "Soft Lavender",
+        "category":  "Light Wave",
+        "assetPath":  "wallpapers/wave_soft_lavender.webp",
+        "thumbAssetPath":  "wallpapers/thumbs/wave_soft_lavender.webp",
+        "recommendedDim":  0.45
+    },
+    {
+        "id":  "wave_blush_peach",
+        "title":  "Blush Peach",
+        "category":  "Light Wave",
+        "assetPath":  "wallpapers/wave_blush_peach.webp",
+        "thumbAssetPath":  "wallpapers/thumbs/wave_blush_peach.webp",
+        "recommendedDim":  0.45
+    },
+    {
+        "id":  "wave_frost_slate",
+        "title":  "Frost Slate",
+        "category":  "Light Wave",
+        "assetPath":  "wallpapers/wave_frost_slate.webp",
+        "thumbAssetPath":  "wallpapers/thumbs/wave_frost_slate.webp",
+        "recommendedDim":  0.45
+    },
+    {
+        "id":  "soft_peach_coral",
+        "title":  "Peach Coral",
+        "category":  "Soft Light",
+        "assetPath":  "wallpapers/soft_peach_coral.webp",
+        "thumbAssetPath":  "wallpapers/thumbs/soft_peach_coral.webp",
+        "recommendedDim":  0.45
+    },
+    {
+        "id":  "soft_baby_blue",
+        "title":  "Baby Blue",
+        "category":  "Soft Light",
+        "assetPath":  "wallpapers/soft_baby_blue.webp",
+        "thumbAssetPath":  "wallpapers/thumbs/soft_baby_blue.webp",
+        "recommendedDim":  0.45
+    },
+    {
+        "id":  "soft_mint_glow",
+        "title":  "Mint Glow",
+        "category":  "Soft Light",
+        "assetPath":  "wallpapers/soft_mint_glow.webp",
+        "thumbAssetPath":  "wallpapers/thumbs/soft_mint_glow.webp",
+        "recommendedDim":  0.45
+    },
+    {
+        "id":  "soft_lilac_haze",
+        "title":  "Lilac Haze",
+        "category":  "Soft Light",
+        "assetPath":  "wallpapers/soft_lilac_haze.webp",
+        "thumbAssetPath":  "wallpapers/thumbs/soft_lilac_haze.webp",
+        "recommendedDim":  0.45
+    },
+    {
+        "id":  "soft_cobalt_indigo",
+        "title":  "Cobalt Indigo",
+        "category":  "Soft Rich",
+        "assetPath":  "wallpapers/soft_cobalt_indigo.webp",
+        "thumbAssetPath":  "wallpapers/thumbs/soft_cobalt_indigo.webp",
+        "recommendedDim":  0.25
+    },
+    {
+        "id":  "soft_ocean_teal",
+        "title":  "Ocean Teal",
+        "category":  "Soft Rich",
+        "assetPath":  "wallpapers/soft_ocean_teal.webp",
+        "thumbAssetPath":  "wallpapers/thumbs/soft_ocean_teal.webp",
+        "recommendedDim":  0.2
+    },
+    {
+        "id":  "soft_rose_berry",
+        "title":  "Rose Berry",
+        "category":  "Soft Rich",
+        "assetPath":  "wallpapers/soft_rose_berry.webp",
+        "thumbAssetPath":  "wallpapers/thumbs/soft_rose_berry.webp",
+        "recommendedDim":  0.3
+    },
+    {
+        "id":  "soft_dusty_mauve",
+        "title":  "Dusty Mauve",
+        "category":  "Soft Rich",
+        "assetPath":  "wallpapers/soft_dusty_mauve.webp",
+        "thumbAssetPath":  "wallpapers/thumbs/soft_dusty_mauve.webp",
+        "recommendedDim":  0.25
+    }
+]

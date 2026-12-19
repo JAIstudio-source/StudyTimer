@@ -228,7 +228,9 @@ function updateProgressAndStreak() {
 
   if (metricSubjectVal) {
     const activeSub = (appState.subjects || []).find(s => s.id === appState.selectedSubject?.id) || appState.selectedSubject || DEFAULT_SUBJECTS[0];
-    metricSubjectVal.textContent = activeSub ? activeSub.name : 'Mathematics';
+    const subColor = activeSub?.color || '#38bdf8';
+    metricSubjectVal.textContent = activeSub ? activeSub.name : 'General';
+    metricSubjectVal.style.color = subColor;
   }
 }
 

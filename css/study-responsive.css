@@ -1276,10 +1276,13 @@ html body .status-metrics-grid .metric-value.highlight-fire {
   stroke: rgba(9, 9, 11, 0.1) !important;
 }
 
-.timer-indicator {
+.timer-indicator:not(.rainbow-active) {
   stroke: url(#timerGradient) !important;
-  stroke-width: 8 !important;
   filter: none !important;
+}
+
+.timer-indicator {
+  stroke-width: 8 !important;
 }
 
 .timer-center-content {
@@ -1481,10 +1484,18 @@ html body .studio-compact-footer .compact-footer-inner .footer-link-btn {
 
   /* Hide extra desktop icons on phone — available in sidebar drawer */
   html body .topbar-actions #btnTopbarBackground,
-  html body .topbar-actions .zen-timer-trigger-btn,
   html body .topbar-actions .pip-timer-trigger-btn,
   html body .topbar-actions .topbar-theme-btn {
     display: none !important;
+  }
+
+  /* Keep Full Screen timer trigger visible on mobile web */
+  html body .topbar-actions .zen-timer-trigger-btn {
+    display: inline-flex !important;
+    width: 34px !important;
+    height: 34px !important;
+    padding: 0 !important;
+    flex-shrink: 0 !important;
   }
 
   .topbar-audio-cluster .custom-audio-btn-label {
@@ -2035,17 +2046,35 @@ html body .zen-ring-container .zen-timer-track {
   stroke: rgba(9, 9, 11, 0.1) !important;
 }
 
-html body .zen-ring-container .zen-timer-indicator {
+html body .zen-ring-container .zen-timer-indicator:not(.rainbow-active) {
   stroke: url(#zenTimerGrad) !important;
-  stroke-width: 8 !important;
   filter: none !important;
 }
 
+html body .zen-ring-container .zen-timer-indicator {
+  stroke-width: 8 !important;
+}
+
 html body .zen-ring-content,
-html body .zen-center-content {
-  background: var(--bg-card) !important;
-  border: 1px solid var(--border) !important;
-  box-shadow: var(--shadow-md) !important;
+html body .zen-center-content,
+html body .zen-timer-content,
+html body.has-custom-bg .zen-timer-content,
+html[data-bg-tone] body .zen-timer-content {
+  background: #121215 !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+[data-theme="light"] .zen-ring-content,
+[data-theme="light"] .zen-center-content,
+[data-theme="light"] body .zen-timer-content,
+[data-theme="light"] body.has-custom-bg .zen-timer-content,
+html[data-theme="light"][data-bg-tone] body .zen-timer-content {
+  background: #ffffff !important;
+  border: 1px solid rgba(9, 9, 11, 0.08) !important;
+  box-shadow: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
@@ -2057,14 +2086,33 @@ html body .zen-digital-display {
   font-family: var(--font-mono) !important;
   font-variant-numeric: tabular-nums !important;
   font-weight: 700 !important;
+  font-size: clamp(3.9rem, 13vw, 6.75rem) !important;
+  line-height: 1 !important;
+  margin-bottom: 14px !important;
 }
 
 html[data-bg-tone] body .zen-state-badge,
 html body .zen-state-badge {
   color: var(--text-muted) !important;
   text-shadow: none !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.16em !important;
+  margin-bottom: 10px !important;
+}
+
+html body .zen-hint-text {
   font-size: 12px !important;
-  letter-spacing: 0.14em !important;
+  max-width: 76% !important;
+  text-align: center !important;
+  line-height: 1.3 !important;
+  margin-top: 6px !important;
+}
+
+html body .zen-session-ratio-badge {
+  font-size: 11.5px !important;
+  padding: 3px 10px !important;
+  margin-bottom: 8px !important;
 }
 
 html[data-bg-tone] body .btn-zen-ctrl,
@@ -2487,6 +2535,9 @@ html body:not(.has-custom-bg) #viewFocusStudio .timer-track {
 
 html body:not(.has-custom-bg) #viewFocusStudio .timer-indicator {
   stroke-width: 8 !important;
+}
+
+html body:not(.has-custom-bg) #viewFocusStudio .timer-indicator:not(.rainbow-active) {
   filter: none !important;
 }
 
@@ -3625,4 +3676,423 @@ html body .studio-compact-footer .compact-footer-inner .footer-link-btn:hover {
 html body.timer-mode-stopwatch #viewFocusStudio .timer-svg,
 html body.timer-mode-stopwatch .zen-timer-svg {
   display: none !important;
+}
+
+/* ========================================================
+   INLINE SUBJECT SELECTOR IN TIMER MODE BAR + 3-COL METRICS
+   ======================================================== */
+.timer-mode-selector .mode-subject-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.timer-mode-selector .mode-subject-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="light"] .timer-mode-selector .mode-subject-btn:hover {
+  background: rgba(15, 23, 42, 0.06);
+}
+
+.timer-mode-selector .mode-subject-btn .metric-subject-val {
+  font-size: 13.5px;
+  font-weight: 650;
+  line-height: 1;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.timer-mode-selector .mode-subject-btn .metric-dropdown-arrow {
+  display: inline-flex;
+  align-items: center;
+  color: var(--text-secondary);
+  opacity: 0.85;
+}
+
+.timer-mode-selector .mode-subject-btn .metric-dropdown-arrow svg {
+  width: 13px;
+  height: 13px;
+}
+
+.timer-mode-selector .mode-subject-divider {
+  width: 1px;
+  height: 18px;
+  background: rgba(255, 255, 255, 0.14);
+  margin: 0 4px;
+  flex-shrink: 0;
+}
+
+[data-theme="light"] .timer-mode-selector .mode-subject-divider {
+  background: rgba(15, 23, 42, 0.14);
+}
+
+/* Keep the exact original borderless hairline-divider metrics UI at the bottom in ALL themes (including custom wallpapers) */
+html body #viewFocusStudio .status-metrics-grid.status-metrics-grid--three,
+html[data-bg-tone] body #viewFocusStudio .status-metrics-grid.status-metrics-grid--three {
+  order: 3 !important;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 0 !important;
+  width: 100% !important;
+  max-width: 420px !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html body #viewFocusStudio .status-metrics-grid.status-metrics-grid--three .metric-card,
+html[data-bg-tone] body #viewFocusStudio .status-metrics-grid.status-metrics-grid--three .metric-card {
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  padding: 2px 8px !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transform: none !important;
+}
+
+html body #viewFocusStudio .status-metrics-grid.status-metrics-grid--three .metric-card + .metric-card,
+html[data-bg-tone] body #viewFocusStudio .status-metrics-grid.status-metrics-grid--three .metric-card + .metric-card {
+  border-left: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+html[data-theme="light"] body #viewFocusStudio .status-metrics-grid.status-metrics-grid--three .metric-card + .metric-card {
+  border-left-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+html body #viewFocusStudio .timer-plan-line {
+  order: 4 !important;
+}
+
+/* ========================================================
+   DYNAMIC TEXT CONTRAST OVER ANY CUSTOM WALLPAPER
+   Uses the app's existing data-bg-tone="dark" | "light" tokens
+   ======================================================== */
+html[data-bg-tone="dark"] body.has-custom-bg #viewFocusStudio .status-metrics-grid .metric-label,
+body.has-custom-bg[data-bg-tone="dark"] #viewFocusStudio .status-metrics-grid .metric-label {
+  color: var(--dyn-text-secondary) !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.72) !important;
+}
+
+html[data-bg-tone="dark"] body.has-custom-bg #viewFocusStudio .status-metrics-grid .metric-value,
+body.has-custom-bg[data-bg-tone="dark"] #viewFocusStudio .status-metrics-grid .metric-value {
+  color: var(--dyn-text) !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.78) !important;
+}
+
+html[data-bg-tone="dark"] body.has-custom-bg #viewFocusStudio .status-metrics-grid.status-metrics-grid--three .metric-card + .metric-card,
+body.has-custom-bg[data-bg-tone="dark"] #viewFocusStudio .status-metrics-grid.status-metrics-grid--three .metric-card + .metric-card {
+  border-left-color: rgba(255, 255, 255, 0.28) !important;
+}
+
+html[data-bg-tone="dark"] body.has-custom-bg #viewFocusStudio .timer-plan-line,
+body.has-custom-bg[data-bg-tone="dark"] #viewFocusStudio .timer-plan-line {
+  color: var(--dyn-text-secondary) !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75) !important;
+}
+
+html[data-bg-tone="dark"] body.has-custom-bg .timer-mode-selector .mode-subject-btn,
+body.has-custom-bg[data-bg-tone="dark"] .timer-mode-selector .mode-subject-btn {
+  color: var(--dyn-text) !important;
+  text-shadow: none !important;
+}
+
+html[data-bg-tone="dark"] body.has-custom-bg .timer-mode-selector .mode-subject-divider,
+body.has-custom-bg[data-bg-tone="dark"] .timer-mode-selector .mode-subject-divider {
+  background: rgba(255, 255, 255, 0.26) !important;
+}
+
+html[data-bg-tone="dark"] body.has-custom-bg .studio-compact-footer .compact-footer-inner a,
+html[data-bg-tone="dark"] body.has-custom-bg .studio-compact-footer .compact-footer-inner .footer-link-btn {
+  color: var(--dyn-text-secondary) !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.72) !important;
+}
+
+html[data-bg-tone="dark"] body.has-custom-bg .studio-compact-footer .compact-footer-inner a:hover,
+html[data-bg-tone="dark"] body.has-custom-bg .studio-compact-footer .compact-footer-inner .footer-link-btn:hover {
+  color: var(--dyn-text) !important;
+}
+
+/* Light wallpaper tone */
+html[data-bg-tone="light"] body.has-custom-bg #viewFocusStudio .status-metrics-grid .metric-label,
+body.has-custom-bg[data-bg-tone="light"] #viewFocusStudio .status-metrics-grid .metric-label {
+  color: var(--dyn-text-secondary) !important;
+  text-shadow: 0 1px 3px rgba(255, 255, 255, 0.78) !important;
+}
+
+html[data-bg-tone="light"] body.has-custom-bg #viewFocusStudio .status-metrics-grid .metric-value,
+body.has-custom-bg[data-bg-tone="light"] #viewFocusStudio .status-metrics-grid .metric-value {
+  color: var(--dyn-text) !important;
+  text-shadow: 0 1px 4px rgba(255, 255, 255, 0.85) !important;
+}
+
+html[data-bg-tone="light"] body.has-custom-bg #viewFocusStudio .status-metrics-grid.status-metrics-grid--three .metric-card + .metric-card,
+body.has-custom-bg[data-bg-tone="light"] #viewFocusStudio .status-metrics-grid.status-metrics-grid--three .metric-card + .metric-card {
+  border-left-color: rgba(9, 9, 11, 0.22) !important;
+}
+
+html[data-bg-tone="light"] body.has-custom-bg #viewFocusStudio .timer-plan-line,
+body.has-custom-bg[data-bg-tone="light"] #viewFocusStudio .timer-plan-line {
+  color: var(--dyn-text-secondary) !important;
+  text-shadow: 0 1px 3px rgba(255, 255, 255, 0.8) !important;
+}
+
+html[data-bg-tone="light"] body.has-custom-bg .timer-mode-selector .mode-subject-btn,
+body.has-custom-bg[data-bg-tone="light"] .timer-mode-selector .mode-subject-btn {
+  color: var(--dyn-text) !important;
+  text-shadow: none !important;
+}
+
+html[data-bg-tone="light"] body.has-custom-bg .timer-mode-selector .mode-subject-divider,
+body.has-custom-bg[data-bg-tone="light"] .timer-mode-selector .mode-subject-divider {
+  background: rgba(9, 9, 11, 0.2) !important;
+}
+
+html[data-bg-tone="light"] body.has-custom-bg .studio-compact-footer .compact-footer-inner a,
+html[data-bg-tone="light"] body.has-custom-bg .studio-compact-footer .compact-footer-inner .footer-link-btn {
+  color: var(--dyn-text-secondary) !important;
+  text-shadow: 0 1px 3px rgba(255, 255, 255, 0.78) !important;
+}
+
+html[data-bg-tone="light"] body.has-custom-bg .studio-compact-footer .compact-footer-inner a:hover,
+html[data-bg-tone="light"] body.has-custom-bg .studio-compact-footer .compact-footer-inner .footer-link-btn:hover {
+  color: var(--dyn-text) !important;
+}
+
+/* Keep subject text crisp with no shadow */
+html body .timer-mode-selector .mode-subject-btn .metric-subject-val,
+html[data-bg-tone="dark"] body.has-custom-bg .timer-mode-selector .mode-subject-btn .metric-subject-val,
+html[data-bg-tone="light"] body.has-custom-bg .timer-mode-selector .mode-subject-btn .metric-subject-val {
+  text-shadow: none !important;
+}
+
+/* Fall back to strong dark shadow if wallpaper tone hasn't been detected yet */
+html:not([data-bg-tone]) body.has-custom-bg #viewFocusStudio .status-metrics-grid .metric-label,
+html:not([data-bg-tone]) body.has-custom-bg #viewFocusStudio .status-metrics-grid .metric-value,
+html:not([data-bg-tone]) body.has-custom-bg #viewFocusStudio .timer-plan-line,
+html:not([data-bg-tone]) body.has-custom-bg .studio-compact-footer .compact-footer-inner a,
+html:not([data-bg-tone]) body.has-custom-bg .studio-compact-footer .compact-footer-inner .footer-link-btn {
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.75) !important;
+}
+
+@media (max-width: 560px) {
+  html[data-bg-tone] body .timer-mode-selector,
+  html body .timer-mode-selector {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    border-radius: 18px !important;
+    padding: 5px !important;
+    gap: 4px !important;
+    max-width: 360px !important;
+    width: 100% !important;
+  }
+
+  html body .timer-mode-selector .mode-subject-btn {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    justify-content: center !important;
+    height: 36px !important;
+    border-radius: 12px !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  }
+
+  html[data-theme="light"] body .timer-mode-selector .mode-subject-btn {
+    border-bottom-color: rgba(15, 23, 42, 0.08) !important;
+  }
+
+  html body .timer-mode-selector .mode-subject-divider {
+    display: none !important;
+  }
+
+  html body .timer-mode-selector .mode-btn {
+    width: 100% !important;
+    justify-content: center !important;
+    min-width: 0 !important;
+  }
+}
+
+/* Give the mobile timer dial generous presence and balance vertical space */
+@media (max-width: 680px) {
+  html body #viewFocusStudio.active {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    min-height: calc(100dvh - 130px) !important;
+  }
+}
+
+@media (max-width: 680px) and (min-width: 381px) {
+  html body:not(.has-custom-bg) #viewFocusStudio .timer-ring-container,
+  html body #viewFocusStudio .timer-ring-container {
+    width: 288px !important;
+    height: 288px !important;
+    margin: 10px auto 14px !important;
+  }
+
+  html body:not(.has-custom-bg) #viewFocusStudio .timer-digital-display,
+  html body #viewFocusStudio .timer-digital-display {
+    font-size: 56px !important;
+  }
+}
+
+/* Keep the app workspace above .studio-bg-dimmer (z-index: 1) so pure white pills, buttons, and dial stay pure white */
+html body .studio-app-layout {
+  position: relative !important;
+  z-index: 2 !important;
+}
+
+/* Make the mode bar pill crisp pure white on light custom wallpapers (matches Full Screen dial) */
+[data-theme="light"] body.has-custom-bg #viewFocusStudio .timer-mode-selector {
+  background: #ffffff !important;
+}
+
+/* ========================================================
+   RECTANGLE STOPWATCH <-> CIRCLE POMODORO MORPH TRANSITION
+   ======================================================== */
+html body #viewFocusStudio .timer-ring-container,
+html body .zen-ring-container {
+  transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1),
+              height 360ms cubic-bezier(0.22, 1, 0.36, 1),
+              margin 360ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+html body #viewFocusStudio .timer-center-content,
+html body .zen-timer-content {
+  transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1),
+              height 360ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-radius 360ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 260ms ease !important;
+}
+
+html body #viewFocusStudio .timer-svg,
+html body .zen-timer-svg {
+  transition: opacity 220ms ease, transform 320ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+/* Stopwatch = wide rounded rectangle */
+html body.timer-mode-stopwatch #viewFocusStudio .timer-ring-container,
+html body.timer-mode-stopwatch:not(.has-custom-bg) #viewFocusStudio .timer-ring-container {
+  width: 316px !important;
+  height: 184px !important;
+  margin: 18px auto 22px !important;
+}
+
+html body.timer-mode-stopwatch #viewFocusStudio .timer-center-content,
+html body.timer-mode-stopwatch:not(.has-custom-bg) #viewFocusStudio .timer-center-content {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 36px !important;
+}
+
+html body.timer-mode-stopwatch .zen-ring-container {
+  width: min(460px, 88vw) !important;
+  height: min(256px, 52vw) !important;
+}
+
+html body.timer-mode-stopwatch .zen-timer-content,
+html body.timer-mode-stopwatch.has-custom-bg .zen-timer-content,
+html[data-bg-tone] body.timer-mode-stopwatch .zen-timer-content {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 44px !important;
+}
+
+@media (max-width: 680px) {
+  html body.timer-mode-stopwatch #viewFocusStudio .timer-ring-container,
+  html body.timer-mode-stopwatch:not(.has-custom-bg) #viewFocusStudio .timer-ring-container {
+    width: min(328px, 90vw) !important;
+    height: 184px !important;
+    margin: 22px auto 26px !important;
+  }
+
+  html body.timer-mode-stopwatch #viewFocusStudio .timer-digital-display {
+    font-size: 58px !important;
+  }
+}
+
+@media (max-width: 380px) {
+  html body.timer-mode-stopwatch #viewFocusStudio .timer-ring-container,
+  html body.timer-mode-stopwatch:not(.has-custom-bg) #viewFocusStudio .timer-ring-container {
+    width: 280px !important;
+    height: 162px !important;
+  }
+}
+
+/* ========================================================
+   ODOMETER ROLLING DIGIT DRUMS
+   ======================================================== */
+#timerDisplay,
+#zenTimerDisplay {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.odo-digit {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+  line-height: 1;
+  position: relative;
+}
+
+.odo-reel {
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.odo-reel > span {
+  display: block;
+  height: 1em;
+  line-height: 1;
+  text-align: center;
+}
+
+.odo-sep {
+  display: inline-block;
+  height: 1em;
+  line-height: 0.94;
+  margin: 0 0.02em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body #viewFocusStudio .timer-ring-container,
+  html body .zen-ring-container,
+  html body #viewFocusStudio .timer-center-content,
+  html body .zen-timer-content,
+  html body #viewFocusStudio .timer-svg,
+  html body .zen-timer-svg,
+  .odo-reel {
+    transition: none !important;
+  }
 }

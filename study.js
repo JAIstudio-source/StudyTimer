@@ -493,7 +493,7 @@ async function initApp() {
 
 // Theme Management
 function initTheme() {
-  const savedTheme = localStorage.getItem('studytimer-theme') || 'dark';
+  const savedTheme = localStorage.getItem('studytimer-theme') || 'light';
   document.documentElement.setAttribute('data-theme', savedTheme);
   document.querySelectorAll('meta[name="theme-color"]').forEach(m => {
     m.setAttribute('content', savedTheme === 'dark' ? '#09090b' : '#f9f9f7');
@@ -4640,6 +4640,59 @@ function updatePipWindow() {
 // ============================================================================
 // 7. UI RENDERING & UPDATES
 // ============================================================================
+function renderOdometerTime(el, timeStr) {
+  if (!el) return;
+  if (el.dataset.odoValue === timeStr) return;
+
+  const isSameShape = el.dataset.odoShape === String(timeStr.length) && el.children.length === timeStr.length;
+  el.setAttribute('aria-label', timeStr);
+
+  if (!isSameShape) {
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < timeStr.length; i++) {
+      const ch = timeStr[i];
+      if (ch === ':') {
+        const sep = document.createElement('span');
+        sep.className = 'odo-sep';
+        sep.setAttribute('aria-hidden', 'true');
+        sep.textContent = ':';
+        frag.appendChild(sep);
+      } else {
+        const digit = parseInt(ch, 10) || 0;
+        const slot = document.createElement('span');
+        slot.className = 'odo-digit';
+        slot.setAttribute('aria-hidden', 'true');
+        const reel = document.createElement('span');
+        reel.className = 'odo-reel';
+        for (let n = 0; n <= 9; n++) {
+          const cell = document.createElement('span');
+          cell.textContent = String(n);
+          reel.appendChild(cell);
+        }
+        reel.style.transform = `translateY(-${digit * 10}%)`;
+        slot.appendChild(reel);
+        frag.appendChild(slot);
+      }
+    }
+    el.innerHTML = '';
+    el.appendChild(frag);
+    el.dataset.odoShape = String(timeStr.length);
+  } else {
+    for (let i = 0; i < timeStr.length; i++) {
+      const ch = timeStr[i];
+      if (ch === ':') continue;
+      const slot = el.children[i];
+      const reel = slot && slot.firstElementChild;
+      if (reel) {
+        const digit = parseInt(ch, 10) || 0;
+        reel.style.transform = `translateY(-${digit * 10}%)`;
+      }
+    }
+  }
+
+  el.dataset.odoValue = timeStr;
+}
+
 function updateTimerDisplay() {
   document.body.classList.toggle('timer-mode-stopwatch', currentMode === 'stopwatch');
   let displaySec = 0;
@@ -4665,13 +4718,13 @@ function updateTimerDisplay() {
 
   const timerDisplay = document.getElementById('timerDisplay');
   if (timerDisplay) {
-    timerDisplay.textContent = timeFormatted;
+    renderOdometerTime(timerDisplay, timeFormatted);
     timerDisplay.classList.toggle('timer-display-long', isLongTime);
   }
 
   const zenTimerDisplay = document.getElementById('zenTimerDisplay');
   if (zenTimerDisplay) {
-    zenTimerDisplay.textContent = timeFormatted;
+    renderOdometerTime(zenTimerDisplay, timeFormatted);
     zenTimerDisplay.classList.toggle('timer-display-long', isLongTime);
   }
 
@@ -5135,10 +5188,11 @@ function updateSelectedSubjectUI() {
 
   if (isBreak) {
     if (metricSubjectVal) {
-      metricSubjectVal.textContent = 'Rest & Recharge';
+      metricSubjectVal.textContent = 'Rest';
+      metricSubjectVal.style.color = '#10b981';
       metricSubjectVal.style.setProperty('--active-subject-color', '#10b981');
     }
-    if (zenSubjectName) zenSubjectName.textContent = 'Rest & Recharge';
+    if (zenSubjectName) zenSubjectName.textContent = 'Rest';
     if (zenSubjectDot) zenSubjectDot.style.backgroundColor = '#10b981';
   } else {
     const activeSub = (appState.subjects || []).find(s => s.id === appState.selectedSubject?.id) || appState.selectedSubject || DEFAULT_SUBJECTS[0];
@@ -10248,13 +10302,23 @@ function closeCustomYoutubeModal() {
 // ============================================================================
 const BG_PRESETS = {
   none: '',
-  clouds: 'assets/default-bg.webp',
-  lofi: 'https://images.unsplash.com/photo-1518495973542-4542c06a5843?q=80&w=1920&auto=format&fit=crop',
-  rain: 'https://images.unsplash.com/photo-1515694346937-94d85e41e6f0?q=80&w=1920&auto=format&fit=crop',
-  library: 'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?q=80&w=1920&auto=format&fit=crop',
-  space: 'https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?q=80&w=1920&auto=format&fit=crop',
-  forest: 'https://images.unsplash.com/photo-1448375240586-882707db888b?q=80&w=1920&auto=format&fit=crop',
-  sunset: 'https://images.unsplash.com/photo-1495616811223-4d98c6e9c869?q=80&w=1920&auto=format&fit=crop',
+  // Light Wave
+  wave_warm_cream: 'assets/wallpapers/wave_warm_cream.webp',
+  wave_sage_mist: 'assets/wallpapers/wave_sage_mist.webp',
+  wave_sky_breeze: 'assets/wallpapers/wave_sky_breeze.webp',
+  wave_soft_lavender: 'assets/wallpapers/wave_soft_lavender.webp',
+  wave_blush_peach: 'assets/wallpapers/wave_blush_peach.webp',
+  wave_frost_slate: 'assets/wallpapers/wave_frost_slate.webp',
+  // Soft Light
+  soft_peach_coral: 'assets/wallpapers/soft_peach_coral.webp',
+  soft_baby_blue: 'assets/wallpapers/soft_baby_blue.webp',
+  soft_mint_glow: 'assets/wallpapers/soft_mint_glow.webp',
+  soft_lilac_haze: 'assets/wallpapers/soft_lilac_haze.webp',
+  // Soft Rich
+  soft_cobalt_indigo: 'assets/wallpapers/soft_cobalt_indigo.webp',
+  soft_ocean_teal: 'assets/wallpapers/soft_ocean_teal.webp',
+  soft_rose_berry: 'assets/wallpapers/soft_rose_berry.webp',
+  soft_dusty_mauve: 'assets/wallpapers/soft_dusty_mauve.webp',
   amoled: '#000000'
 };
 
@@ -10285,7 +10349,7 @@ const VIDEO_PRESETS = {
   }
 };
 
-let currentBgKey = localStorage.getItem('studytimer_bg_preset') || 'none';
+let currentBgKey = localStorage.getItem('studytimer_bg_preset') || 'soft_baby_blue';
 if (BG_PRESETS[currentBgKey] === undefined && !VIDEO_PRESETS[currentBgKey] && currentBgKey !== 'custom') {
   currentBgKey = 'none';
   localStorage.setItem('studytimer_bg_preset', 'none');

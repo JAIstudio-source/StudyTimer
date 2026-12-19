@@ -2639,7 +2639,7 @@ body.bg-tone-light .studio-footer a:hover {
   color: var(--active-subject-color, #3b82f6) !important;
   font-weight: 750 !important;
   letter-spacing: -0.01em;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  text-shadow: none !important;
 }
 
 

@@ -2686,6 +2686,97 @@ html body:not(.has-custom-bg) #viewFocusStudio .btn-finish-session:hover {
   color: #09090b !important;
 }
 
+/* 13.5b Idle state, quiet dial labels, readable quote, anchored subject menu */
+html body:not(.has-custom-bg) #viewFocusStudio .timer-session-ratio-badge {
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.14em !important;
+  color: #8b8b94 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 0 4px !important;
+  text-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html body:not(.has-custom-bg) #viewFocusStudio .timer-state-badge {
+  font-size: 11px !important;
+}
+
+[data-theme="light"] body:not(.has-custom-bg) #viewFocusStudio .timer-session-ratio-badge {
+  color: #71717a !important;
+}
+
+/* Idle: nothing to reset or save yet */
+html body:not(.has-custom-bg) #viewFocusStudio .btn-timer-subtle:disabled:not(.saved-success),
+html body:not(.has-custom-bg) #viewFocusStudio .btn-finish-session:disabled:not(.saved-success) {
+  opacity: 0.4 !important;
+  pointer-events: none !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  color: #8b8b94 !important;
+}
+
+[data-theme="light"] body:not(.has-custom-bg) #viewFocusStudio .btn-timer-subtle:disabled:not(.saved-success),
+[data-theme="light"] body:not(.has-custom-bg) #viewFocusStudio .btn-finish-session:disabled:not(.saved-success) {
+  color: #71717a !important;
+}
+
+/* Focus: quiet ring for keyboard only, none after a pointer click */
+html body:not(.has-custom-bg) #viewFocusStudio .btn-timer-primary:focus,
+html body:not(.has-custom-bg) #viewFocusStudio .btn-timer-subtle:focus,
+html body:not(.has-custom-bg) #viewFocusStudio .btn-finish-session:focus {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+html body:not(.has-custom-bg) #viewFocusStudio .btn-timer-primary:focus-visible,
+html body:not(.has-custom-bg) #viewFocusStudio .btn-timer-subtle:focus-visible,
+html body:not(.has-custom-bg) #viewFocusStudio .btn-finish-session:focus-visible {
+  outline: 2px solid rgba(56, 189, 248, 0.8) !important;
+  outline-offset: 2px !important;
+}
+
+[data-theme="light"] body:not(.has-custom-bg) #viewFocusStudio .btn-timer-primary:focus-visible,
+[data-theme="light"] body:not(.has-custom-bg) #viewFocusStudio .btn-timer-subtle:focus-visible,
+[data-theme="light"] body:not(.has-custom-bg) #viewFocusStudio .btn-finish-session:focus-visible {
+  outline-color: #0284c7 !important;
+}
+
+/* Quote text: contrast at least 4.5:1 in both themes */
+html body:not(.has-custom-bg) #viewFocusStudio .daily-quote-capsule.daily-quote-quiet .quote-text {
+  color: #a1a1aa !important;
+}
+
+html body:not(.has-custom-bg) #viewFocusStudio .daily-quote-capsule.daily-quote-quiet .quote-refresh-btn {
+  color: #a1a1aa !important;
+  opacity: 0.85 !important;
+}
+
+[data-theme="light"] body:not(.has-custom-bg) #viewFocusStudio .daily-quote-capsule.daily-quote-quiet .quote-text,
+[data-theme="light"] body:not(.has-custom-bg) #viewFocusStudio .daily-quote-capsule.daily-quote-quiet .quote-refresh-btn {
+  color: #52525b !important;
+}
+
+/* Subject menu: anchored beside the Subject stat on desktop, not over the dial */
+@media (min-width: 601px) {
+  html body:not(.has-custom-bg) #viewFocusStudio .subject-dropdown-menu.is-anchored {
+    top: var(--subject-menu-top, 120px) !important;
+    left: var(--subject-menu-left, 120px) !important;
+    right: auto !important;
+    bottom: auto !important;
+    transform: none !important;
+    max-height: calc(100vh - 24px) !important;
+  }
+
+  html body:not(.has-custom-bg) #viewFocusStudio .subject-dropdown-menu.is-anchored .subject-menu-items {
+    max-height: min(420px, calc(100vh - 150px)) !important;
+  }
+}
+
 /* 13.6 Topbar audio equalizer — a real 3-bar icon instead of three dots */
 html body .topbar-audio-cluster .audio-equalizer-bars {
   width: 12px;
@@ -2838,5 +2929,398 @@ html body:not(.has-custom-bg) #viewFocusStudio.timer-running .timer-center-conte
 
   html[data-bg-tone] body #viewFocusStudio .timer-indicator {
     transition: none;
+  }
+}
+
+/* ==========================================================================
+   15. TIMER SETTINGS WINDOW — quiet surfaces, hairline borders, one accent
+   ========================================================================== */
+
+html body .modal-card-settings {
+  background: #121215 !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 0 !important;
+}
+
+html body .modal-card-settings .modal-header {
+  background: transparent !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+  padding: 18px 56px 14px 20px !important;
+  gap: 12px !important;
+}
+
+html body .modal-card-settings .modal-icon-settings {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 10px !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #a1a1aa !important;
+}
+
+html body .modal-card-settings .modal-icon-settings svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+html body .modal-card-settings .modal-title-group .modal-title {
+  font-size: 17px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+  color: #fafafa !important;
+  margin-bottom: 2px !important;
+}
+
+html body .modal-card-settings .modal-title-group .modal-subtitle {
+  font-size: 12.5px !important;
+  color: #96969f !important;
+}
+
+html body .modal-card-settings .settings-modal-body {
+  background: #0d0d10 !important;
+  padding: 16px 20px 0 20px !important;
+  gap: 12px !important;
+}
+
+html body .modal-card-settings .settings-group-card {
+  background: #121215 !important;
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  border-radius: 12px !important;
+  padding: 14px !important;
+  gap: 10px !important;
+  box-shadow: none !important;
+}
+
+html body .modal-card-settings .settings-group-card:hover {
+  border-color: rgba(255, 255, 255, 0.07) !important;
+  box-shadow: none !important;
+}
+
+html body .modal-card-settings .settings-group-title {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  color: #f4f4f5 !important;
+}
+
+html body .modal-card-settings .settings-group-tag {
+  display: none !important;
+}
+
+html body .modal-card-settings .settings-field-box label {
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  color: #a1a1aa !important;
+  margin-bottom: 0 !important;
+}
+
+html body .modal-card-settings .settings-input-with-unit input {
+  padding: 9px 52px 9px 12px !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border-radius: 10px !important;
+  color: #fafafa !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+}
+
+html body .modal-card-settings .settings-input-with-unit input:focus {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: #38bdf8 !important;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16) !important;
+}
+
+html body .modal-card-settings .input-unit-badge {
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  color: #8b8b94 !important;
+}
+
+html body .modal-card-settings .settings-toggles-list {
+  gap: 8px !important;
+}
+
+html body .modal-card-settings .settings-toggle-card,
+html body .modal-card-settings .settings-toggle-card.highlight-toggle {
+  background: transparent !important;
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  border-radius: 10px !important;
+  padding: 11px 12px !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+html body .modal-card-settings .settings-toggle-card:hover,
+html body .modal-card-settings .settings-toggle-card.highlight-toggle:hover {
+  background: rgba(255, 255, 255, 0.03) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+html body .modal-card-settings .toggle-title {
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  color: #f4f4f5 !important;
+}
+
+html body .modal-card-settings .toggle-desc {
+  font-size: 12px !important;
+  color: #96969f !important;
+  line-height: 1.4 !important;
+}
+
+html body .modal-card-settings .switch-slider {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: none !important;
+}
+
+html body .modal-card-settings .switch-slider:before {
+  background-color: #d4d4d8 !important;
+  box-shadow: none !important;
+}
+
+html body .modal-card-settings .modern-switch input:checked + .switch-slider {
+  background-color: #0284c7 !important;
+  border-color: #0284c7 !important;
+  box-shadow: none !important;
+}
+
+html body .modal-card-settings .modern-switch input:checked + .switch-slider:before {
+  background-color: #ffffff !important;
+}
+
+html body .modal-card-settings .modern-switch input:focus-visible + .switch-slider {
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.28) !important;
+}
+
+html body .modal-card-settings .settings-quick-chip {
+  padding: 5px 12px !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  color: #a1a1aa !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  transform: none !important;
+}
+
+html body .modal-card-settings .settings-quick-chip:hover {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  color: #f4f4f5 !important;
+  transform: none !important;
+}
+
+html body .modal-card-settings .settings-quick-chip:active {
+  transform: none !important;
+}
+
+/* Sticky footer bar: cards scroll under a clear edge, never a cut title */
+html body .modal-card-settings .settings-actions-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-top: 0 !important;
+  padding: 12px 0 16px 0 !important;
+  background: #0d0d10 !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  gap: 8px !important;
+}
+
+html body .modal-card-settings .btn-settings-reset {
+  height: 40px !important;
+  padding: 0 16px !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #a1a1aa !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+}
+
+html body .modal-card-settings .btn-settings-reset:hover {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  color: #f4f4f5 !important;
+}
+
+html body .modal-card-settings .btn-settings-save {
+  height: 40px !important;
+  padding: 0 20px !important;
+  border-radius: 999px !important;
+  background: #0284c7 !important;
+  border: 1px solid #0284c7 !important;
+  color: #ffffff !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+  filter: none !important;
+  transform: none !important;
+}
+
+html body .modal-card-settings .btn-settings-save:hover {
+  background: #0ea5e9 !important;
+  border-color: #0ea5e9 !important;
+  box-shadow: none !important;
+  filter: none !important;
+  transform: none !important;
+}
+
+html body .modal-card-settings .btn-settings-save:active {
+  transform: none !important;
+}
+
+/* Light theme equivalents */
+html[data-theme="light"] body .modal-card-settings {
+  background: #ffffff !important;
+  border-color: rgba(9, 9, 11, 0.08) !important;
+  box-shadow: 0 24px 64px rgba(9, 9, 11, 0.16) !important;
+}
+
+html[data-theme="light"] body .modal-card-settings .modal-header {
+  background: transparent !important;
+  border-bottom-color: rgba(9, 9, 11, 0.08) !important;
+}
+
+html[data-theme="light"] body .modal-card-settings .modal-icon-settings {
+  background: rgba(9, 9, 11, 0.04) !important;
+  border-color: rgba(9, 9, 11, 0.08) !important;
+  color: #52525b !important;
+}
+
+html[data-theme="light"] body .modal-card-settings .modal-title-group .modal-title {
+  color: #09090b !important;
+}
+
+html[data-theme="light"] body .modal-card-settings .modal-title-group .modal-subtitle {
+  color: #52525b !important;
+}
+
+html[data-theme="light"] body .modal-card-settings .settings-modal-body {
+  background: #fafafa !important;
+}
+
+html[data-theme="light"] body .modal-card-settings .settings-group-card,
+html[data-theme="light"] body .modal-card-settings .settings-group-card:hover {
+  background: #ffffff !important;
+  border-color: rgba(9, 9, 11, 0.08) !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="light"] body .modal-card-settings .settings-group-title {
+  color: #09090b !important;
+}
+
+html[data-theme="light"] body .modal-card-settings .settings-field-box label {
+  color: #52525b !important;
+}
+
+html[data-theme="light"] body .modal-card-settings .settings-input-with-unit input {
+  background: #ffffff !important;
+  border-color: rgba(9, 9, 11, 0.14) !important;
+  color: #09090b !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="light"] body .modal-card-settings .settings-input-with-unit input:focus {
+  border-color: #0284c7 !important;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14) !important;
+}
+
+html[data-theme="light"] body .modal-card-settings .input-unit-badge {
+  color: #71717a !important;
+}
+
+html[data-theme="light"] body .modal-card-settings .settings-toggle-card,
+html[data-theme="light"] body .modal-card-settings .settings-toggle-card.highlight-toggle {
+  background: #ffffff !important;
+  border-color: rgba(9, 9, 11, 0.08) !important;
+}
+
+html[data-theme="light"] body .modal-card-settings .settings-toggle-card:hover,
+html[data-theme="light"] body .modal-card-settings .settings-toggle-card.highlight-toggle:hover {
+  background: #fafafa !important;
+  border-color: rgba(9, 9, 11, 0.14) !important;
+}
+
+html[data-theme="light"] body .modal-card-settings .toggle-title {
+  color: #09090b !important;
+}
+
+html[data-theme="light"] body .modal-card-settings .toggle-desc {
+  color: #52525b !important;
+}
+
+html[data-theme="light"] body .modal-card-settings .switch-slider {
+  background-color: #e4e4e7 !important;
+  border-color: #d4d4d8 !important;
+}
+
+html[data-theme="light"] body .modal-card-settings .switch-slider:before {
+  background-color: #ffffff !important;
+}
+
+html[data-theme="light"] body .modal-card-settings .modern-switch input:checked + .switch-slider {
+  background-color: #0284c7 !important;
+  border-color: #0284c7 !important;
+}
+
+html[data-theme="light"] body .modal-card-settings .settings-quick-chip {
+  background: #ffffff !important;
+  border-color: rgba(9, 9, 11, 0.14) !important;
+  color: #52525b !important;
+}
+
+html[data-theme="light"] body .modal-card-settings .settings-quick-chip:hover {
+  background: #f4f4f5 !important;
+  border-color: rgba(9, 9, 11, 0.2) !important;
+  color: #09090b !important;
+}
+
+html[data-theme="light"] body .modal-card-settings .settings-actions-footer {
+  background: #fafafa !important;
+  border-top-color: rgba(9, 9, 11, 0.08) !important;
+}
+
+html[data-theme="light"] body .modal-card-settings .btn-settings-reset {
+  background: transparent !important;
+  border-color: rgba(9, 9, 11, 0.14) !important;
+  color: #52525b !important;
+}
+
+html[data-theme="light"] body .modal-card-settings .btn-settings-reset:hover {
+  background: #f4f4f5 !important;
+  border-color: rgba(9, 9, 11, 0.2) !important;
+  color: #09090b !important;
+}
+
+html[data-theme="light"] body .modal-card-settings .btn-settings-save {
+  background: #0284c7 !important;
+  border-color: #0284c7 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] body .modal-card-settings .btn-settings-save:hover {
+  background: #0ea5e9 !important;
+  border-color: #0ea5e9 !important;
+}
+
+@media (max-width: 560px) {
+  html body .modal-card-settings .modal-header {
+    padding: 16px 52px 12px 16px !important;
+  }
+
+  html body .modal-card-settings .settings-modal-body {
+    padding: 14px 14px 0 14px !important;
   }
 }

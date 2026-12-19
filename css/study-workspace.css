@@ -1550,7 +1550,7 @@ body.modal-open {
 
 @media (max-width: 600px) {
   .toast-container {
-    bottom: 20px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 92px);
     right: 50%;
     transform: translateX(50%);
     width: max-content;

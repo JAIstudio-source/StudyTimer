@@ -2767,14 +2767,63 @@ function setupEventListeners() {
       const subjectDropdownMenu = document.getElementById('subjectDropdownMenu');
       if (subjectDropdownMenu && timerStatus !== 'RUNNING') {
         subjectDropdownMenu.classList.remove('hidden');
+        positionMainSubjectMenu();
       }
     } else {
       // If already on, toggle the subject dropdown menu
       const subjectDropdownMenu = document.getElementById('subjectDropdownMenu');
       if (subjectDropdownMenu && timerStatus !== 'RUNNING') {
         subjectDropdownMenu.classList.toggle('hidden');
+        positionMainSubjectMenu();
       }
     }
+  }
+
+  // Place the subject menu beside the Subject stat on wide screens instead of over the dial.
+  // Narrow screens keep the centered sheet from the stylesheet.
+  function positionMainSubjectMenu() {
+    const menu = document.getElementById('subjectDropdownMenu');
+    const card = document.getElementById('metricCardSubject');
+    const grid = document.getElementById('statusMetricsGrid');
+    if (!menu || !card || !grid) return;
+    menu.classList.remove('is-anchored');
+    menu.style.removeProperty('--subject-menu-top');
+    menu.style.removeProperty('--subject-menu-left');
+    if (menu.classList.contains('hidden') || window.innerWidth <= 600) return;
+
+    // Add the anchored class first so the final menu height is measured
+    menu.classList.add('is-anchored');
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const margin = 12;
+    const gap = 10;
+    const cardRect = card.getBoundingClientRect();
+    const gridRect = grid.getBoundingClientRect();
+    const menuRect = menu.getBoundingClientRect();
+    const menuWidth = menuRect.width || 296;
+    const menuHeight = menuRect.height || 360;
+    let top;
+    let left;
+
+    if (vw - gridRect.right - gap - margin >= menuWidth) {
+      left = gridRect.right + gap;
+      top = Math.max(margin, Math.min(cardRect.top, vh - margin - menuHeight));
+    } else if (vh - cardRect.bottom - gap - margin >= Math.min(menuHeight, 280)) {
+      left = Math.max(margin, Math.min(cardRect.left, vw - margin - menuWidth));
+      top = cardRect.bottom + gap;
+    } else {
+      menu.classList.remove('is-anchored');
+      return;
+    }
+
+    // The fixed menu lives inside a transformed host, so offsets are relative to it
+    const host = menu.parentElement;
+    const hostStyle = host ? getComputedStyle(host) : null;
+    const hostIsFixedContainer = !!hostStyle && (hostStyle.transform !== 'none' || hostStyle.willChange.includes('transform') || hostStyle.filter !== 'none' || hostStyle.perspective !== 'none' || hostStyle.contain.includes('paint') || hostStyle.contain.includes('layout'));
+    const hostRect = hostIsFixedContainer ? host.getBoundingClientRect() : { left: 0, top: 0 };
+    menu.style.setProperty('--subject-menu-top', Math.round(top - hostRect.top) + 'px');
+    menu.style.setProperty('--subject-menu-left', Math.round(left - hostRect.left) + 'px');
   }
 
   document.getElementById('metricCardSubject')?.addEventListener('click', handleEnableSubjectsFromMenu);
@@ -2792,6 +2841,7 @@ function setupEventListeners() {
     e.stopPropagation();
     if (subjectDropdownMenu) {
       subjectDropdownMenu.classList.toggle('hidden');
+      positionMainSubjectMenu();
     }
   }
 
@@ -2807,12 +2857,21 @@ function setupEventListeners() {
   zenSubjectDisplay?.addEventListener('click', toggleZenSubjectMenu);
 
   document.addEventListener('click', (e) => {
-    if (subjectDropdownMenu && !subjectDropdownMenu.contains(e.target) && !timerSubjectDisplay?.contains(e.target)) {
+    if (subjectDropdownMenu && !subjectDropdownMenu.contains(e.target) && !timerSubjectDisplay?.contains(e.target) && !document.getElementById('metricCardSubject')?.contains(e.target)) {
       subjectDropdownMenu.classList.add('hidden');
     }
     if (zenSubjectDropdownMenu && !zenSubjectDropdownMenu.contains(e.target) && !zenSubjectDisplay?.contains(e.target)) {
       zenSubjectDropdownMenu.classList.add('hidden');
     }
+  });
+
+  window.addEventListener('resize', positionMainSubjectMenu);
+
+  // Pointer clicks should not leave a focus ring on the timer buttons
+  ['btnToggleTimer', 'btnResetTimer', 'btnFinishSession'].forEach(id => {
+    document.getElementById(id)?.addEventListener('click', (e) => {
+      if (e.detail > 0) e.currentTarget.blur();
+    });
   });
 
   document.getElementById('btnCloseSubjectMenu')?.addEventListener('click', (e) => {
@@ -4589,7 +4648,8 @@ function updateTimerDisplay() {
     progressRatio = (stopwatchElapsed % 60) / 60;
   } else {
     displaySec = timeRemaining;
-    progressRatio = totalSec > 0 ? timeRemaining / totalSec : 0;
+    // Idle shows only the quiet track; the ring appears when a session starts
+    progressRatio = timerStatus === 'IDLE' ? 0 : (totalSec > 0 ? timeRemaining / totalSec : 0);
   }
 
   const hours = Math.floor(displaySec / 3600);
@@ -4789,6 +4849,13 @@ function updateTimerControlsUI() {
   const resumeLabel = isBreak ? 'Resume Break' : (currentMode === 'stopwatch' ? 'Resume Stopwatch' : 'Resume Focus');
   const finishLabel = isBreak ? 'Finish Break' : 'Finish &amp; Save';
   const zenFinishLabel = isBreak ? 'End Break' : 'Save Session';
+
+  // Idle has nothing to reset or save yet
+  const isIdle = timerStatus === 'IDLE';
+  const btnResetMain = document.getElementById('btnResetTimer');
+  if (btnResetMain) btnResetMain.disabled = isIdle;
+  if (btnFinishSession) btnFinishSession.disabled = isIdle;
+  if (btnZenSave) btnZenSave.disabled = isIdle;
 
   if (btnFinishSession && !btnFinishSession.classList.contains('saved-success')) {
     const span = btnFinishSession.querySelector('span');
@@ -5066,7 +5133,6 @@ function updateSelectedSubjectUI() {
   if (isBreak) {
     if (metricSubjectVal) {
       metricSubjectVal.textContent = 'Rest & Recharge';
-      metricSubjectVal.style.setProperty('color', '#10b981', 'important');
       metricSubjectVal.style.setProperty('--active-subject-color', '#10b981');
     }
     if (zenSubjectName) zenSubjectName.textContent = 'Rest & Recharge';
@@ -5082,7 +5148,6 @@ function updateSelectedSubjectUI() {
 
     if (metricSubjectVal && activeSub) {
       metricSubjectVal.textContent = activeSub.name;
-      metricSubjectVal.style.setProperty('color', subColor, 'important');
       metricSubjectVal.style.setProperty('--active-subject-color', subColor);
     }
   }
@@ -5335,7 +5400,6 @@ function updateProgressAndStreak() {
     const activeSub = (appState.subjects || []).find(s => s.id === appState.selectedSubject?.id) || appState.selectedSubject || DEFAULT_SUBJECTS[0];
     const subColor = (activeSub && (activeSub.color || activeSub.colorHex)) ? (activeSub.color || activeSub.colorHex) : '#3b82f6';
     metricSubjectVal.textContent = activeSub ? activeSub.name : 'General';
-    metricSubjectVal.style.setProperty('color', subColor, 'important');
     metricSubjectVal.style.setProperty('--active-subject-color', subColor);
   }
 }

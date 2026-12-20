@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light" data-bg-tone="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
   <meta name="color-scheme" content="dark light">
+  <link rel="preload" as="image" href="assets/wallpapers/wave_frost_slate.webp" fetchpriority="high">
 
   <!-- Instant Anti-FOUC Paint Shield (Zero White Flash on Cold Load) -->
   <style>
@@ -25,7 +26,7 @@
   <script>
     (function () {
       try {
-        var saved = localStorage.getItem('studytimer-theme') || 'dark';
+        var saved = localStorage.getItem('studytimer-theme') || 'light';
         document.documentElement.setAttribute('data-theme', saved);
         if (saved === 'light') {
           document.documentElement.style.backgroundColor = '#f9f9f7';
@@ -41,8 +42,6 @@
   <meta name="keywords" content="online pomodoro timer, aesthetic pomodoro timer, free pomodoro timer, lofi study timer, 25 5 timer, 50 10 pomodoro">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://studytimer.site/pomodoro-timer">
-  <meta name="google-site-verification" content="google280896fbdb950624">
-  <meta name="google-site-verification" content="280896fbdb950624">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#09090b">
 
@@ -87,7 +86,7 @@
   <!-- Main & Modular Stylesheets (Loaded directly in parallel to eliminate @import waterfall) -->
   <link rel="stylesheet" href="style.css?v=5.4.5">
   <link rel="stylesheet" href="css/study-base.css?v=5.4.5">
-  <link rel="stylesheet" href="css/study-workspace.css?v=5.4.5">
+  <link rel="stylesheet" href="css/study-workspace.css?v=5.4.6">
   <link rel="stylesheet" href="css/study-leaderboard.css?v=5.4.5">
   <link rel="stylesheet" href="css/study-themes.css?v=5.4.5">
   <link rel="stylesheet" href="css/study-audio.css?v=5.4.5">
@@ -151,7 +150,15 @@
           "name": "Can I customize the Pomodoro focus and break lengths?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. Open Timer Preferences to set any focus duration (such as 25, 50, or 90 minutes), short break, and long break interval."
+            "text": "Yes. Open Timer Settings to set any focus duration (such as 25, 50, or 90 minutes), short break, and long break interval."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the difference between 25/5 and 50/10 Pomodoro?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "25/5 keeps resistance low with frequent breaks and is ideal for getting started or reviewing flashcards. 50/10 gives you longer uninterrupted focus time for math, coding, or deep reading before a 10-minute reset."
           }
         },
         {
@@ -167,7 +174,15 @@
           "name": "Does this online Pomodoro timer work offline?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. StudyTimer caches StudyTimer Web locally via a Service Worker so your Pomodoro timer continues working even if your internet drops."
+            "text": "Yes. StudyTimer caches locally via a Service Worker so your Pomodoro timer continues working smoothly even if your internet disconnects."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I use lofi music or rain sounds while the timer runs?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Open the audio controls to play built-in ambient soundscapes or add your own YouTube study stream without leaving the timer tab."
           }
         }
       ]
@@ -213,7 +228,7 @@
   <script>
     (function() {
       try {
-        var savedTheme = localStorage.getItem('studytimer-theme') || 'dark';
+        var savedTheme = localStorage.getItem('studytimer-theme') || 'light';
         document.documentElement.setAttribute('data-theme', savedTheme);
         var savedSidebar = localStorage.getItem('studytimer_sidebar_collapsed');
         var isCollapsed = savedSidebar === null ? true : (savedSidebar === 'true');
@@ -234,7 +249,7 @@
             initTone = savedTheme === 'light' ? 'light' : 'dark';
           } else {
             var savedDimmer = parseInt(localStorage.getItem('studytimer_bg_dimmer') || '10', 10);
-            var lightBgs = { 'clouds': 175, 'v-clouds': 170, 'v-doraemon': 165, 'sunset': 142 };
+            var lightBgs = { 'clouds': 175, 'v-clouds': 170, 'sunset': 142 };
             var baseL = lightBgs[savedBg] || 40;
             var effL = baseL * (1 - savedDimmer / 100);
             initTone = effL >= 120 ? 'light' : 'dark';
@@ -254,10 +269,6 @@
   </script>
   <!-- YouTube IFrame Player API for Custom Music & Audio Streams (Deferred to avoid blocking DOM rendering) -->
   <script defer src="https://www.youtube.com/iframe_api"></script>
-  <!-- Route Preset Configuration -->
-  <script>
-    window.__STUDYTIMER_PRESET__ = {"mode":"pomodoro","enableSubjects":false};
-  </script>
   <!-- Google Tag Manager / GA4 -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZMTLXSRL0F"></script>
   <script>
@@ -266,12 +277,34 @@
     gtag('js', new Date());
     gtag('config', 'G-ZMTLXSRL0F');
   </script>
+  <!-- Route Preset Configuration -->
+  <script>
+    window.__STUDYTIMER_PRESET__ = {"mode":"pomodoro","enableSubjects":false};
+  </script>
 </head>
 <body class="demo-page-body">
-  <h1 class="sr-only">Free Aesthetic Online Pomodoro Timer — StudyTimer</h1>
+  <h1 class="sr-only">Aesthetic Online Pomodoro Timer (25/5) | StudyTimer</h1>
 
   <!-- DYNAMIC AMBIENT STUDIO BACKGROUND & GLASS DIMMER -->
   <div class="studio-bg-layer" id="studioBgLayer" aria-hidden="true">
+    <script>
+      (function () {
+        try {
+          var bgKey = localStorage.getItem('studytimer_bg_preset') || 'wave_frost_slate';
+          var layer = document.getElementById('studioBgLayer');
+          if (!layer) return;
+          if (bgKey === 'none') {
+            document.body.classList.remove('has-custom-bg');
+          } else if (bgKey === 'amoled') {
+            layer.style.backgroundColor = '#000000';
+            document.body.classList.add('has-custom-bg');
+          } else if (/^(wave|soft)_[a-z_]+$/.test(bgKey)) {
+            layer.style.backgroundImage = 'url("assets/wallpapers/' + bgKey + '.webp")';
+            document.body.classList.add('has-custom-bg');
+          }
+        } catch (_) {}
+      })();
+    </script>
     <video id="studioBgVideo" class="studio-bg-video hidden" autoplay loop muted playsinline aria-hidden="true"></video>
     <iframe id="studioBgYoutubeIframe" class="studio-bg-yt-iframe hidden" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen aria-hidden="true"></iframe>
   </div>
@@ -370,13 +403,13 @@
         </div>
       </nav>
 
-      <!-- Sidebar Footer (Themes, Settings, Theme toggle) -->
+      <!-- Sidebar Footer (Wallpapers, Settings, Theme toggle) -->
       <div class="sidebar-footer">
         
         <div class="sidebar-tools-row">
-          <button type="button" class="sidebar-tool-btn" id="btnOpenBackgroundModal" title="Studio Ambience & Wallpapers" aria-label="Studio Ambience & Wallpapers">
+          <button type="button" class="sidebar-tool-btn" id="btnOpenBackgroundModal" title="Wallpapers &amp; Studio Ambience" aria-label="Wallpapers and Studio Ambience">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg>
-            <span class="sidebar-tool-label">Themes</span>
+            <span class="sidebar-tool-label">Wallpapers</span>
           </button>
           <button type="button" class="sidebar-tool-btn" id="btnOpenTimerSettings" title="Timer Settings" aria-label="Timer Settings">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
@@ -563,7 +596,7 @@
             </div>
           </div>
 
-          <button type="button" class="topbar-icon-btn" id="btnTopbarBackground" title="Wallpapers &amp; Themes" aria-label="Wallpapers and Studio Themes">
+          <button type="button" class="topbar-icon-btn" id="btnTopbarBackground" title="Wallpapers" aria-label="Wallpapers">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg>
           </button>
 
@@ -595,8 +628,15 @@
         
         <div class="focus-studio-center-wrap">
 
-          <!-- Mode Selector Tabs -->
+          <!-- Mode Selector Tabs (with inline Subject selector at front) -->
           <div class="timer-mode-selector" role="tablist" aria-label="Timer Mode Selection">
+            <button type="button" class="mode-subject-btn metric-card-interactive" id="metricCardSubject" title="Subject: Click to select subject" aria-haspopup="listbox">
+              <span class="metric-value metric-subject-val" id="metricSubjectVal">General</span>
+              <span class="metric-dropdown-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </span>
+            </button>
+            <span class="mode-subject-divider" aria-hidden="true"></span>
             <button class="mode-btn active" role="tab" aria-selected="true" data-mode="stopwatch" id="tabModeStopwatch">
               <svg class="mode-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
               <span>Stopwatch</span>
@@ -609,31 +649,6 @@
               <svg class="mode-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path><line x1="6" y1="6" x2="6" y2="4"></line><line x1="10" y1="1" x2="10" y2="4"></line><line x1="14" y1="1" x2="14" y2="4"></line></svg>
               <span>Break</span>
             </button>
-          </div>
-
-          <!-- 4 Glanceable Status Metrics Cards -->
-          <div class="status-metrics-grid" id="statusMetricsGrid">
-            <div class="metric-card metric-card-interactive" id="metricCardSubject" style="cursor: pointer;" title="Subject: Click to select subject" role="button" tabindex="0" aria-haspopup="listbox">
-              <div class="metric-label-row">
-                <span class="metric-label">Subject</span>
-                <span class="metric-dropdown-arrow" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                </span>
-              </div>
-              <span class="metric-value metric-subject-val" id="metricSubjectVal">General</span>
-            </div>
-            <div class="metric-card">
-              <span class="metric-label">Today</span>
-              <span class="metric-value" id="metricTodayVal">0m</span>
-            </div>
-            <div class="metric-card">
-              <span class="metric-label">Streak</span>
-              <span class="metric-value highlight-fire" id="metricStreakVal">0 Days</span>
-            </div>
-            <div class="metric-card">
-              <span class="metric-label">Target</span>
-              <span class="metric-value" id="metricGoalVal">0%</span>
-            </div>
           </div>
 
           <!-- Floating Subject Dropdown Menu -->
@@ -700,6 +715,21 @@
               </div>
             </div>
 
+          </div>
+          <!-- 3 Glanceable Status Metrics (borderless bottom row) -->
+          <div class="status-metrics-grid status-metrics-grid--three" id="statusMetricsGrid">
+            <div class="metric-card">
+              <span class="metric-label">Today</span>
+              <span class="metric-value" id="metricTodayVal">0m</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Streak</span>
+              <span class="metric-value highlight-fire" id="metricStreakVal">0 Days</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Target</span>
+              <span class="metric-value" id="metricGoalVal">0%</span>
+            </div>
           </div>
           <!-- Quiet cycle plan line -->
           <div class="timer-plan-line" id="timerPlanLine" aria-live="polite">
@@ -942,16 +972,29 @@
           <a href="terms" class="footer-link">Terms</a>
           <a href="about" class="footer-link">About</a>
           <a href="contact" class="footer-link">Support</a>
-          <button type="button" class="footer-link-btn" id="btnOpenDeleteAllDataModal">Wipe Local Data</button>
+          <button type="button" class="footer-link-btn" id="btnOpenDeleteAllDataModal">Clear Local Data</button>
         </div>
         <details class="seo-preset-guide">
-          <summary>About StudyTimer Online Pomodoro Timer &amp; FAQ</summary>
+          <summary>Pomodoro Timer Guide &amp; FAQ</summary>
           <div class="seo-preset-guide-body">
-            <h2>About StudyTimer Online Pomodoro Timer</h2>
-            <p>StudyTimer opens directly in Pomodoro mode with customizable 25/5 and 50/10 focus intervals, automatic break transitions, ambient soundscapes, and optional Google Cloud Sync with the Android app.</p>
-            <h3>How the 25/5 &amp; 50/10 Pomodoro Method Works</h3><p>Start a 25-minute focus sprint followed by a 5-minute break, or switch to 50/10 deep-work blocks in Timer Settings. Every completed session logs automatically to your daily study total, streak calendar, and subject breakdown—with zero ads or pop-ups.</p><h3>Built for Distraction-Free Browser &amp; Android Study</h3><p>Pair your Pomodoro timer with built-in lofi beats, rain ambience, or custom YouTube streams, and switch to Landscape Desk Clock mode for full-screen focus. Sign in with Google anytime to sync progress between Web and the StudyTimer Android app.</p>
-            <h3>Can I customize the Pomodoro focus and break lengths?</h3><p>Yes. Open Timer Preferences to set any focus duration (such as 25, 50, or 90 minutes), short break, and long break interval.</p><h3>Does my Pomodoro progress sync to Android?</h3><p>Yes. Sign in with your Google account in the sidebar to sync your study sessions, streaks, and subjects between StudyTimer Web and the Android app.</p><h3>Does this online Pomodoro timer work offline?</h3><p>Yes. StudyTimer caches StudyTimer Web locally via a Service Worker so your Pomodoro timer continues working even if your internet drops.</p>
-            <p style="margin-top:10px;opacity:0.85;">Explore presets: <a href="/pomodoro-timer">Pomodoro Timer</a> · <a href="/stopwatch">Study Stopwatch</a> · <a href="/neet-study-timer">NEET Timer</a> · <a href="/jee-study-timer">JEE Timer</a> · <a href="/upsc-study-timer">UPSC Timer</a> · <a href="/">Android App</a></p>
+            <h2>Pomodoro Timer Guide &amp; FAQ</h2>
+            <p>StudyTimer opens directly in Pomodoro mode with customizable 25/5, 50/10, and 90/20 focus intervals, automatic break transitions, lofi ambient soundscapes, and optional Google Cloud Sync with the Android app.</p>
+            <h3>Choosing the Right Interval: 25/5 vs 50/10 vs 90/20</h3><p>Use 25/5 (classic Pomodoro) when starting a hard chapter, overcoming procrastination, or doing light revision. Switch to 50/10 for moderate problem-solving and lecture notes where 25 minutes feels too short. Use 90/20 blocks for deep focus work like essays, coding, or full-chapter synthesis when you already have momentum.</p>
+            <h3>How to Get the Most From Every Break</h3><p>Step away from your screen during short breaks: stretch, drink water, or look at something 20 feet away to reset eye strain. Avoid opening social media feeds between rounds so your attention stays fresh when the next focus bell sounds.</p>
+            <h3>Aesthetic Full-Screen Focus with Ambient Soundscapes</h3><p>Pair your Pomodoro cycles with built-in rain, fireplace, or lofi ambience—or paste a custom YouTube study stream. Toggle Landscape Desk Clock / Zen mode for a clean, distraction-free display beside your laptop or textbook, with zero ads or pop-ups.</p>
+            <h3>Recommended Pomodoro Schedules</h3>
+            <div style="overflow-x:auto;margin:10px 0 14px;">
+              <table style="width:100%;border-collapse:collapse;font-size:0.9em;">
+                <thead><tr><th style="text-align:left;padding:6px 8px;border-bottom:1px solid currentColor;opacity:0.8;">Interval</th><th style="text-align:left;padding:6px 8px;border-bottom:1px solid currentColor;opacity:0.8;">Focus / Break</th><th style="text-align:left;padding:6px 8px;border-bottom:1px solid currentColor;opacity:0.8;">Best For</th><th style="text-align:left;padding:6px 8px;border-bottom:1px solid currentColor;opacity:0.8;">Daily Rounds</th></tr></thead>
+                <tbody><tr><td style="padding:6px 8px;border-bottom:1px solid rgba(128,128,128,0.2);">Classic</td><td style="padding:6px 8px;border-bottom:1px solid rgba(128,128,128,0.2);">25 min / 5 min</td><td style="padding:6px 8px;border-bottom:1px solid rgba(128,128,128,0.2);">Starting tough tasks, flashcards, light reading</td><td style="padding:6px 8px;border-bottom:1px solid rgba(128,128,128,0.2);">8–12 rounds (4–6 hrs)</td></tr><tr><td style="padding:6px 8px;border-bottom:1px solid rgba(128,128,128,0.2);">Deep Study</td><td style="padding:6px 8px;border-bottom:1px solid rgba(128,128,128,0.2);">50 min / 10 min</td><td style="padding:6px 8px;border-bottom:1px solid rgba(128,128,128,0.2);">Problem sets, coding, lecture review, writing</td><td style="padding:6px 8px;border-bottom:1px solid rgba(128,128,128,0.2);">5–8 rounds (4–7 hrs)</td></tr><tr><td style="padding:6px 8px;border-bottom:1px solid rgba(128,128,128,0.2);">Ultradian</td><td style="padding:6px 8px;border-bottom:1px solid rgba(128,128,128,0.2);">90 min / 20 min</td><td style="padding:6px 8px;border-bottom:1px solid rgba(128,128,128,0.2);">Mock practice, deep research, project builds</td><td style="padding:6px 8px;border-bottom:1px solid rgba(128,128,128,0.2);">3–4 rounds (4.5–6 hrs)</td></tr></tbody>
+              </table>
+            </div>
+            <h3>Can I customize the Pomodoro focus and break lengths?</h3><p>Yes. Open Timer Settings to set any focus duration (such as 25, 50, or 90 minutes), short break, and long break interval.</p>
+            <h3>What is the difference between 25/5 and 50/10 Pomodoro?</h3><p>25/5 keeps resistance low with frequent breaks and is ideal for getting started or reviewing flashcards. 50/10 gives you longer uninterrupted focus time for math, coding, or deep reading before a 10-minute reset.</p>
+            <h3>Does my Pomodoro progress sync to Android?</h3><p>Yes. Sign in with your Google account in the sidebar to sync your study sessions, streaks, and subjects between StudyTimer Web and the Android app.</p>
+            <h3>Does this online Pomodoro timer work offline?</h3><p>Yes. StudyTimer caches locally via a Service Worker so your Pomodoro timer continues working smoothly even if your internet disconnects.</p>
+            <h3>Can I use lofi music or rain sounds while the timer runs?</h3><p>Yes. Open the audio controls to play built-in ambient soundscapes or add your own YouTube study stream without leaving the timer tab.</p>
+            <p style="margin-top:10px;opacity:0.85;">Explore presets: <a href="/pomodoro-timer">Pomodoro Timer</a> · <a href="/stopwatch">Study Stopwatch</a> · <a href="/neet-study-timer">NEET Timer</a> · <a href="/jee-study-timer">JEE Timer</a> · <a href="/upsc-study-timer">UPSC Timer</a> · <a href="/app">Android App</a></p>
           </div>
         </details>
       </footer>
@@ -1266,8 +1309,8 @@
           </svg>
         </div>
         <div class="modal-title-group">
-          <h3 class="modal-title">Timer Preferences</h3>
-          <p class="modal-subtitle">Configure intervals, continuous cycle automations, and focus visuals.</p>
+          <h3 class="modal-title">Timer Settings</h3>
+          <p class="modal-subtitle">Configure intervals, auto-transitions, and timer visuals.</p>
         </div>
       </div>
 
@@ -1301,7 +1344,7 @@
             <div class="settings-field-box">
               <label for="pomoTotalCyclesInput">Sessions / Cycle</label>
               <div class="settings-input-with-unit">
-                <input type="number" id="pomoTotalCyclesInput" min="1" max="12" value="4" required>
+                <input type="number" id="pomoTotalCyclesInput" min="1" max="12" value="3" required>
                 <span class="input-unit-badge">cycles</span>
               </div>
             </div>
@@ -1767,7 +1810,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
         </div>
         <div>
-          <h3 class="modal-title">Erase All Local Data?</h3>
+          <h3 class="modal-title">Clear Local Data?</h3>
           <p class="modal-subtitle">Clear all local sessions, goals, streaks, and custom subjects.</p>
         </div>
       </div>
@@ -1778,7 +1821,7 @@
         </div>
         <div class="modal-actions-row" style="display: flex; gap: 10px; margin-top: 18px;">
           <button type="button" class="btn btn-secondary flex-1" id="btnCancelDeleteAllData">Cancel</button>
-          <button type="button" class="btn btn-danger flex-1" id="btnConfirmDeleteAllData">Wipe Local Data</button>
+          <button type="button" class="btn btn-danger flex-1" id="btnConfirmDeleteAllData">Clear Local Data</button>
         </div>
       </div>
     </div>
@@ -1825,8 +1868,8 @@
           </svg>
         </div>
         <div>
-          <h3 class="modal-title">Studio Ambience &amp; Background</h3>
-          <p class="modal-subtitle">Choose aesthetic wallpapers, dynamic video loops (&lt;1 min), upload custom media, or adjust glass dimming.</p>
+          <h3 class="modal-title">Wallpapers &amp; Backgrounds</h3>
+          <p class="modal-subtitle">Choose a wallpaper, video loop, or custom upload, and adjust dimming or contrast.</p>
         </div>
       </div>
       <div class="modal-body">
@@ -1842,62 +1885,96 @@
 
         <!-- 1. STATIC WALLPAPERS CONTAINER -->
         <div id="bgWallpapersSection">
-          <div class="bg-section-label">Preset Studio Backgrounds</div>
+          <div class="bg-section-label">Minimal</div>
           <div class="bg-preset-grid">
-            <button type="button" class="bg-preset-card active" data-bg="none">
+            <button type="button" class="bg-preset-card" data-bg="none">
               <div class="bg-preset-preview minimal-bg"></div>
               <span>Studio Minimal</span>
-            </button>
-            <button type="button" class="bg-preset-card" data-bg="clouds">
-              <div class="bg-preset-preview clouds-bg"></div>
-              <span>Anime Clouds</span>
-            </button>
-            <button type="button" class="bg-preset-card" data-bg="lofi">
-              <div class="bg-preset-preview lofi-bg"></div>
-              <span>Lofi Study Room</span>
-            </button>
-            <button type="button" class="bg-preset-card" data-bg="rain">
-              <div class="bg-preset-preview rain-bg"></div>
-              <span>Rainy Window</span>
-            </button>
-            <button type="button" class="bg-preset-card" data-bg="library">
-              <div class="bg-preset-preview library-bg"></div>
-              <span>Cozy Library</span>
-            </button>
-            <button type="button" class="bg-preset-card" data-bg="space">
-              <div class="bg-preset-preview space-bg"></div>
-              <span>Deep Cosmos</span>
-            </button>
-            <button type="button" class="bg-preset-card" data-bg="forest">
-              <div class="bg-preset-preview forest-bg"></div>
-              <span>Misty Forest</span>
-            </button>
-            <button type="button" class="bg-preset-card" data-bg="sunset">
-              <div class="bg-preset-preview sunset-bg"></div>
-              <span>Sunset Clouds</span>
             </button>
             <button type="button" class="bg-preset-card" data-bg="amoled">
               <div class="bg-preset-preview amoled-bg"></div>
               <span>AMOLED Black</span>
             </button>
           </div>
+
+          <div class="bg-section-label">Light Wave</div>
+          <div class="bg-preset-grid">
+            <button type="button" class="bg-preset-card" data-bg="wave_warm_cream">
+              <div class="bg-preset-preview" style="background-image: url('assets/wallpapers/thumbs/wave_warm_cream.webp'); background-size: cover; background-position: center;"></div>
+              <span>Warm Cream</span>
+            </button>
+            <button type="button" class="bg-preset-card" data-bg="wave_sage_mist">
+              <div class="bg-preset-preview" style="background-image: url('assets/wallpapers/thumbs/wave_sage_mist.webp'); background-size: cover; background-position: center;"></div>
+              <span>Sage Mist</span>
+            </button>
+            <button type="button" class="bg-preset-card" data-bg="wave_sky_breeze">
+              <div class="bg-preset-preview" style="background-image: url('assets/wallpapers/thumbs/wave_sky_breeze.webp'); background-size: cover; background-position: center;"></div>
+              <span>Sky Breeze</span>
+            </button>
+            <button type="button" class="bg-preset-card" data-bg="wave_soft_lavender">
+              <div class="bg-preset-preview" style="background-image: url('assets/wallpapers/thumbs/wave_soft_lavender.webp'); background-size: cover; background-position: center;"></div>
+              <span>Soft Lavender</span>
+            </button>
+            <button type="button" class="bg-preset-card" data-bg="wave_blush_peach">
+              <div class="bg-preset-preview" style="background-image: url('assets/wallpapers/thumbs/wave_blush_peach.webp'); background-size: cover; background-position: center;"></div>
+              <span>Blush Peach</span>
+            </button>
+            <button type="button" class="bg-preset-card active" data-bg="wave_frost_slate">
+              <div class="bg-preset-preview" style="background-image: url('assets/wallpapers/thumbs/wave_frost_slate.webp'); background-size: cover; background-position: center;"></div>
+              <span>Frost Slate</span>
+            </button>
+          </div>
+
+          <div class="bg-section-label">Soft Light</div>
+          <div class="bg-preset-grid">
+            <button type="button" class="bg-preset-card" data-bg="soft_peach_coral">
+              <div class="bg-preset-preview" style="background-image: url('assets/wallpapers/thumbs/soft_peach_coral.webp'); background-size: cover; background-position: center;"></div>
+              <span>Peach Coral</span>
+            </button>
+            <button type="button" class="bg-preset-card" data-bg="soft_baby_blue">
+              <div class="bg-preset-preview" style="background-image: url('assets/wallpapers/thumbs/soft_baby_blue.webp'); background-size: cover; background-position: center;"></div>
+              <span>Baby Blue</span>
+            </button>
+            <button type="button" class="bg-preset-card" data-bg="soft_mint_glow">
+              <div class="bg-preset-preview" style="background-image: url('assets/wallpapers/thumbs/soft_mint_glow.webp'); background-size: cover; background-position: center;"></div>
+              <span>Mint Glow</span>
+            </button>
+            <button type="button" class="bg-preset-card" data-bg="soft_lilac_haze">
+              <div class="bg-preset-preview" style="background-image: url('assets/wallpapers/thumbs/soft_lilac_haze.webp'); background-size: cover; background-position: center;"></div>
+              <span>Lilac Haze</span>
+            </button>
+          </div>
+
+          <div class="bg-section-label">Soft Rich</div>
+          <div class="bg-preset-grid">
+            <button type="button" class="bg-preset-card" data-bg="soft_cobalt_indigo">
+              <div class="bg-preset-preview" style="background-image: url('assets/wallpapers/thumbs/soft_cobalt_indigo.webp'); background-size: cover; background-position: center;"></div>
+              <span>Cobalt Indigo</span>
+            </button>
+            <button type="button" class="bg-preset-card" data-bg="soft_ocean_teal">
+              <div class="bg-preset-preview" style="background-image: url('assets/wallpapers/thumbs/soft_ocean_teal.webp'); background-size: cover; background-position: center;"></div>
+              <span>Ocean Teal</span>
+            </button>
+            <button type="button" class="bg-preset-card" data-bg="soft_rose_berry">
+              <div class="bg-preset-preview" style="background-image: url('assets/wallpapers/thumbs/soft_rose_berry.webp'); background-size: cover; background-position: center;"></div>
+              <span>Rose Berry</span>
+            </button>
+            <button type="button" class="bg-preset-card" data-bg="soft_dusty_mauve">
+              <div class="bg-preset-preview" style="background-image: url('assets/wallpapers/thumbs/soft_dusty_mauve.webp'); background-size: cover; background-position: center;"></div>
+              <span>Dusty Mauve</span>
+            </button>
+          </div>
         </div>
 
         <!-- 2. LIVE VIDEO AMBIENCE STREAMS -->
         <div id="bgVideosSection">
-          <div class="bg-section-label">Live Video Ambience (Streamed Online)</div>
+          <div class="bg-section-label">Video Loops (Streamed)</div>
           <div class="bg-preset-grid">
             <button type="button" class="bg-preset-card" data-bg="v-clouds">
               <div class="bg-preset-preview v-clouds-bg">
                 <span class="bg-video-badge">▶ Stream</span>
               </div>
               <span>Anime Clouds</span>
-            </button>
-            <button type="button" class="bg-preset-card" data-bg="v-doraemon">
-              <div class="bg-preset-preview v-doraemon-bg">
-                <span class="bg-video-badge">▶ Stream</span>
-              </div>
-              <span>Doraemon</span>
             </button>
             <button type="button" class="bg-preset-card" data-bg="v-rain">
               <div class="bg-preset-preview v-rain-bg">
@@ -1914,7 +1991,7 @@
           </div>
         </div>
 
-        <div class="bg-section-label" style="margin-top: 18px;">Custom Media Selector (Images, GIFs, or Videos &lt; 1 min)</div>
+        <div class="bg-section-label" style="margin-top: 18px;">Custom Upload (Image, GIF, or Video &lt; 1 min)</div>
         <div class="bg-upload-zone" id="bgUploadZone">
           <div class="bg-upload-options-row">
             <input type="file" id="bgImageFileInput" accept="image/png, image/jpeg, image/webp, image/gif, video/mp4, video/webm, video/ogg" style="display:none;">
@@ -1952,7 +2029,7 @@
           </div>
         </div>
 
-        <div class="bg-section-label" style="margin-top: 18px;">Atmosphere &amp; Glass Adjustments</div>
+        <div class="bg-section-label" style="margin-top: 18px;">Dimming &amp; Blur</div>
         <div class="bg-sliders-row">
           <div class="bg-slider-item">
             <div class="bg-slider-header">
@@ -2052,7 +2129,7 @@
   <div class="toast-container" id="toastContainer"></div>
 
   <!-- APPLICATION SCRIPT BUNDLE -->
-  <script src="study.js?v=5.4.7"></script>
+  <script src="study.js?v=5.4.8"></script>
   <!-- Service Worker Registration for 100% Offline Capability -->
   <script>
     if ('serviceWorker' in navigator) {

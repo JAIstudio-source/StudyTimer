@@ -373,7 +373,7 @@ let timerConfig = {
   pomoFocusMinutes: 50,
   pomoBreakMinutes: 10,
   pomoLongBreakMinutes: 20,
-  pomoTotalCycles: 4,
+  pomoTotalCycles: 3,
   pomoEnableLongBreak: true,
   pomoAutoSwitchBreak: true,
   pomoAutoSwitchFocus: true,
@@ -404,7 +404,9 @@ let defaultPageTitle = (typeof document !== 'undefined' && document.title) ? doc
 // Anti-Cheat & Continuous Study Tracking
 const CONTINUOUS_STUDY_LIMIT_SEC = 12600; // 3.5 hours uninterrupted limit
 const INACTIVITY_CHECK_WINDOW_SEC = 300; // 5 minutes confirmation window
+const MAX_STOPWATCH_SESSION_SEC = 14400; // 4 hours hard cap per single stopwatch session
 const MAX_DAILY_LEADERBOARD_SECONDS = 57600; // 16 hours daily hard cap
+const MAX_DAILY_STUDY_SECONDS = MAX_DAILY_LEADERBOARD_SECONDS; // 16 hours daily hard cap (local + cloud)
 let continuousStudyAccumulatedSec = 0;
 let continuousStudyStartTimestamp = null;
 let continuousStudyElapsedSec = 0;
@@ -1678,7 +1680,7 @@ async function pushDataToCloud(silent = false, force = false) {
       pomo_focus_minutes: Math.min(180, Math.max(1, Number(timerConfig.pomoFocusMinutes) || 50)),
       pomo_break_minutes: Math.min(60, Math.max(1, Number(timerConfig.pomoBreakMinutes) || 10)),
       pomo_long_break_minutes: Math.min(120, Math.max(1, Number(timerConfig.pomoLongBreakMinutes) || 20)),
-      pomo_total_cycles: Math.min(12, Math.max(1, Number(timerConfig.pomoTotalCycles) || 4)),
+      pomo_total_cycles: Math.min(12, Math.max(1, Number(timerConfig.pomoTotalCycles) || 3)),
       pomo_auto_switch_break: timerConfig.pomoAutoSwitchBreak !== false,
       pomo_auto_switch_focus: timerConfig.pomoAutoSwitchFocus !== false,
       last_used_mode: currentMode,
@@ -2129,10 +2131,20 @@ function loadLocalState(targetUserId = null) {
   }
 }
 
+let lastLocalStorageQuotaWarnAt = 0;
+
 function saveLocalState() {
   try {
     markLocalDataModified();
     const uid = appState.currentUser?.id;
+    // Cap arrays so localStorage stays compact even after months/years of heavy use
+    const safeTimeline = Array.isArray(appState.timelineEntries) && appState.timelineEntries.length > 500
+      ? appState.timelineEntries.slice(-500)
+      : (appState.timelineEntries || []);
+    const safeSessions = Array.isArray(appState.todaySessions) && appState.todaySessions.length > 500
+      ? appState.todaySessions.slice(0, 500)
+      : (appState.todaySessions || []);
+
     const stateToSave = {
       currentMode,
       lastUsedMode: currentMode,
@@ -2146,8 +2158,8 @@ function saveLocalState() {
       userProfile: appState.userProfile,
       subjects: appState.subjects,
       plannerGoals: appState.plannerGoals || [],
-      timelineEntries: appState.timelineEntries || [],
-      todaySessions: appState.todaySessions || [],
+      timelineEntries: safeTimeline,
+      todaySessions: safeSessions,
       dailyFocusTotals: appState.dailyFocusTotals || {},
       subjectDurations: appState.subjectDurations || {},
       dailySubjectDurations: appState.dailySubjectDurations || {}
@@ -2160,6 +2172,17 @@ function saveLocalState() {
     }
   } catch (e) {
     console.error('Failed to save local state:', e);
+    const now = Date.now();
+    if (typeof showToast === 'function' && now - lastLocalStorageQuotaWarnAt > 30000) {
+      lastLocalStorageQuotaWarnAt = now;
+      const isQuota = e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22);
+      showToast(
+        isQuota
+          ? 'Browser storage is full — clear custom wallpaper or sign in to back up your data.'
+          : 'Could not save study data to browser storage.',
+        'warning'
+      );
+    }
   }
 }
 
@@ -2697,7 +2720,7 @@ function setupEventListeners() {
     if (pomoFocusInput) pomoFocusInput.value = 50;
     if (pomoBreakInput) pomoBreakInput.value = 10;
     if (pomoLongBreakInput) pomoLongBreakInput.value = 20;
-    if (pomoTotalCyclesInput) pomoTotalCyclesInput.value = 4;
+    if (pomoTotalCyclesInput) pomoTotalCyclesInput.value = 3;
     if (pomoEnableLongBreak) pomoEnableLongBreak.checked = true;
     if (pomoAutoSwitchBreak) pomoAutoSwitchBreak.checked = true;
     if (pomoAutoSwitchFocus) pomoAutoSwitchFocus.checked = true;
@@ -2705,7 +2728,7 @@ function setupEventListeners() {
     if (checkEnableSubjects) checkEnableSubjects.checked = false;
     if (dailyGoalInput) dailyGoalInput.value = 120;
 
-    showToast('Preferences reset to default values (50m focus, 10m break)', 'info');
+    showToast('Preferences reset to default values (50m focus, 10m break, 3 sessions)', 'info');
   });
 
   // Presets in Settings Modal
@@ -3112,7 +3135,7 @@ function syncModeUI(modeKey) {
   const modeBadge = document.getElementById('activeModeBadge');
   if (modeBadge) {
     if (modeKey === 'pomodoro') {
-      const total = timerConfig.pomoTotalCycles || 4;
+      const total = timerConfig.pomoTotalCycles || 3;
       modeBadge.textContent = `Focus (${pomoCurrentCycle}/${total})`;
     } else if (modeKey === 'stopwatch') {
       modeBadge.textContent = 'Stopwatch';
@@ -3587,9 +3610,36 @@ function restoreActiveSessionIfAny() {
     } else if (session.timerStatus === 'RUNNING' && session.timerStartTimestamp) {
       const now = Date.now();
       const elapsedSinceStart = Math.floor((now - session.timerStartTimestamp) / 1000);
-      const totalElapsed = (session.accumulatedElapsedSec || 0) + elapsedSinceStart;
+      const savedAccumulated = Math.max(0, Number(session.accumulatedElapsedSec) || 0);
+      const totalElapsed = savedAccumulated + Math.max(0, elapsedSinceStart);
       const totalSec = getModeDurationSec();
-      lastAutoSavedMinute = session.lastAutoSavedMinute !== undefined ? session.lastAutoSavedMinute : Math.floor(totalElapsed / 60);
+      const lastSavedMs = Number(session.savedAt) || Number(session.timerStartTimestamp) || now;
+      const elapsedSinceLastSaveSec = Math.max(0, Math.floor((now - lastSavedMs) / 1000));
+      lastAutoSavedMinute = session.lastAutoSavedMinute !== undefined ? session.lastAutoSavedMinute : Math.floor(savedAccumulated / 60);
+
+      // Anti-Cheat: If stopwatch exceeded the 4h hard session cap or sat unattended past the 3.5h+5m window,
+      // auto-pause at the last verified safe duration instead of crediting hours/days spent away.
+      if (
+        currentMode === 'stopwatch' &&
+        (totalElapsed >= MAX_STOPWATCH_SESSION_SEC || elapsedSinceLastSaveSec >= CONTINUOUS_STUDY_LIMIT_SEC + INACTIVITY_CHECK_WINDOW_SEC)
+      ) {
+        const safeElapsed = Math.min(MAX_STOPWATCH_SESSION_SEC, Math.max(savedAccumulated, lastAutoSavedMinute * 60));
+        timerStatus = 'PAUSED';
+        accumulatedElapsedSec = safeElapsed;
+        stopwatchElapsed = safeElapsed;
+        lastAutoSavedMinute = Math.floor(safeElapsed / 60);
+        timerStartTimestamp = null;
+        continuousStudyAccumulatedSec = 0;
+        continuousStudyStartTimestamp = null;
+        continuousStudyElapsedSec = 0;
+        saveActiveSessionState();
+        updateTimerControlsUI();
+        updateTimerDisplay();
+        if (typeof showToast === 'function') {
+          showToast('Timer auto-paused: exceeded maximum uninterrupted session limit while away.', 'warning');
+        }
+        return true;
+      }
 
       if (currentMode !== 'stopwatch' && totalElapsed >= totalSec && totalSec > 0) {
         // Session finished while tab/browser was away
@@ -3600,10 +3650,10 @@ function restoreActiveSessionIfAny() {
         return true;
       } else {
         timerStatus = 'RUNNING';
-        accumulatedElapsedSec = session.accumulatedElapsedSec || 0;
+        accumulatedElapsedSec = savedAccumulated;
         timerStartTimestamp = session.timerStartTimestamp;
         if (currentMode === 'stopwatch') {
-          stopwatchElapsed = totalElapsed;
+          stopwatchElapsed = Math.min(MAX_STOPWATCH_SESSION_SEC, totalElapsed);
         } else {
           timeRemaining = Math.max(0, totalSec - totalElapsed);
         }
@@ -3630,8 +3680,62 @@ function tickTimer() {
   if (timerStatus !== 'RUNNING' || !timerStartTimestamp) return;
 
   const now = Date.now();
-  const elapsedSinceResume = Math.floor((now - timerStartTimestamp) / 1000);
-  const totalElapsedSec = accumulatedElapsedSec + elapsedSinceResume;
+  const elapsedSinceResume = Math.max(0, Math.floor((now - timerStartTimestamp) / 1000));
+  const rawTotalElapsedSec = accumulatedElapsedSec + elapsedSinceResume;
+
+  // Anti-Cheat: Hard 4-hour session cap for stopwatch (fires BEFORE auto-save so sleep/days are never credited)
+  if (currentMode === 'stopwatch' && rawTotalElapsedSec >= MAX_STOPWATCH_SESSION_SEC) {
+    stopwatchElapsed = MAX_STOPWATCH_SESSION_SEC;
+    accumulatedElapsedSec = MAX_STOPWATCH_SESSION_SEC;
+    lastAutoSavedMinute = Math.max(lastAutoSavedMinute, Math.floor(MAX_STOPWATCH_SESSION_SEC / 60));
+    timerStartTimestamp = null;
+    pauseTimer();
+    dismissInactivityModal();
+    saveActiveSessionState();
+    updateTimerDisplay();
+    showToast('Timer auto-paused at the 4h maximum session limit. Save to start a new session.', 'warning');
+    return;
+  }
+
+  // Anti-Cheat: Track continuous uninterrupted study & enforce 3.5h check-in BEFORE auto-saving
+  if (currentMode !== 'break') {
+    if (!continuousStudyStartTimestamp) {
+      continuousStudyStartTimestamp = now;
+    }
+    const currentContinuousElapsed = (continuousStudyAccumulatedSec || 0) + Math.max(0, Math.floor((now - continuousStudyStartTimestamp) / 1000));
+    continuousStudyElapsedSec = currentContinuousElapsed;
+
+    // If laptop/tab slept straight past 3.5h + 5m confirmation window, cap & auto-pause without crediting sleep time
+    if (continuousStudyElapsedSec >= CONTINUOUS_STUDY_LIMIT_SEC + INACTIVITY_CHECK_WINDOW_SEC) {
+      const overshootSec = continuousStudyElapsedSec - CONTINUOUS_STUDY_LIMIT_SEC;
+      const safeTotalElapsed = Math.max(lastAutoSavedMinute * 60, rawTotalElapsedSec - overshootSec);
+      const cappedElapsed = Math.min(MAX_STOPWATCH_SESSION_SEC, Math.max(0, safeTotalElapsed));
+      if (currentMode === 'stopwatch') {
+        stopwatchElapsed = cappedElapsed;
+      }
+      accumulatedElapsedSec = cappedElapsed;
+      lastAutoSavedMinute = Math.max(lastAutoSavedMinute, Math.floor(cappedElapsed / 60));
+      timerStartTimestamp = null;
+      pauseTimer();
+      dismissInactivityModal();
+      saveActiveSessionState();
+      updateTimerDisplay();
+      showToast('Timer auto-paused after 3.5h continuous session without check-in.', 'warning');
+      return;
+    }
+
+    if (!inactivityCheckPending && continuousStudyElapsedSec >= CONTINUOUS_STUDY_LIMIT_SEC) {
+      triggerInactivityCheck();
+    }
+    if (inactivityCheckPending && (now - inactivityPromptTimestamp >= INACTIVITY_CHECK_WINDOW_SEC * 1000)) {
+      pauseTimer();
+      dismissInactivityModal();
+      showToast('Timer auto-paused after 3.5h continuous session without check-in.', 'warning');
+      return;
+    }
+  }
+
+  const totalElapsedSec = rawTotalElapsedSec;
 
   if (currentMode === 'stopwatch') {
     stopwatchElapsed = totalElapsedSec;
@@ -3654,34 +3758,26 @@ function tickTimer() {
   updateTimerDisplay();
   saveActiveSessionState();
 
-  // Anti-Cheat: Track continuous uninterrupted study & trigger 3.5h check-in prompt (Accurate wall-clock time)
-  if (currentMode !== 'break') {
-    if (!continuousStudyStartTimestamp) {
-      continuousStudyStartTimestamp = now;
-    }
-    const currentContinuousElapsed = (continuousStudyAccumulatedSec || 0) + Math.floor((now - continuousStudyStartTimestamp) / 1000);
-    continuousStudyElapsedSec = currentContinuousElapsed;
-
-    if (!inactivityCheckPending && continuousStudyElapsedSec >= CONTINUOUS_STUDY_LIMIT_SEC) {
-      triggerInactivityCheck();
-    }
-    if (inactivityCheckPending && (now - inactivityPromptTimestamp >= INACTIVITY_CHECK_WINDOW_SEC * 1000)) {
-      pauseTimer();
-      dismissInactivityModal();
-      showToast('Timer auto-paused after 3.5h continuous session without check-in.', 'warning');
-      return;
-    }
-  }
-
-  // Minute-by-Minute Auto-Save (Saves locally & syncs to cloud every 60s for logged-in user, resilient to multi-minute background wakes)
+  // Minute-by-Minute Auto-Save (Saves locally & syncs to cloud every 60s, clamped to 16h daily cap)
   const currentMinute = Math.floor(totalElapsedSec / 60);
   if (currentMinute > lastAutoSavedMinute && currentMinute > 0) {
     const deltaMinutes = currentMinute - lastAutoSavedMinute;
-    const deltaSec = deltaMinutes * 60;
+    let deltaSec = deltaMinutes * 60;
     lastAutoSavedMinute = currentMinute;
     if (currentMode !== 'break') {
       const todayKey = getLocalDateStr();
-      appState.dailyFocusTotals[todayKey] = (appState.dailyFocusTotals[todayKey] || 0) + deltaSec;
+      const currentDailyTotal = Math.max(0, Number(appState.dailyFocusTotals[todayKey]) || 0);
+      const remainingDailySec = Math.max(0, MAX_DAILY_STUDY_SECONDS - currentDailyTotal);
+
+      if (remainingDailySec <= 0) {
+        pauseTimer();
+        dismissInactivityModal();
+        showToast('Daily 16-hour study limit reached. Timer auto-paused.', 'warning');
+        return;
+      }
+
+      deltaSec = Math.min(deltaSec, remainingDailySec);
+      appState.dailyFocusTotals[todayKey] = currentDailyTotal + deltaSec;
 
       const subId = appState.selectedSubject?.id || 'general';
       appState.subjectDurations[subId] = (appState.subjectDurations[subId] || 0) + deltaSec;
@@ -4057,8 +4153,11 @@ function finishSession(isAutoFinished = false) {
   }
 
   let studiedDurationSec = Math.max(isAutoFinished ? 60 : 1, currentElapsed);
+  if (currentMode !== 'break') {
+    studiedDurationSec = Math.min(studiedDurationSec, MAX_STOPWATCH_SESSION_SEC);
+  }
   if (timerStatus === 'RUNNING' && timerStartTimestamp) {
-    const elapsedSinceResume = Math.floor((Date.now() - timerStartTimestamp) / 1000);
+    const elapsedSinceResume = Math.max(0, Math.floor((Date.now() - timerStartTimestamp) / 1000));
     accumulatedElapsedSec += elapsedSinceResume;
   }
 
@@ -4079,7 +4178,7 @@ function finishSession(isAutoFinished = false) {
     const wasLongBreak = isLongBreakActive;
     isLongBreakActive = false;
 
-    const totalCycles = timerConfig.pomoTotalCycles || 4;
+    const totalCycles = timerConfig.pomoTotalCycles || 3;
     const isLongBreakEnabled = timerConfig.pomoEnableLongBreak !== false;
 
     if (wasLongBreak) {
@@ -4167,12 +4266,15 @@ function finishSession(isAutoFinished = false) {
       appState.timelineEntries = appState.timelineEntries.slice(-500);
     }
 
-    // 3. Accumulate daily focus totals & per-subject statistics
+    // 3. Accumulate daily focus totals & per-subject statistics (clamped to 16h daily anti-cheat cap)
     const todayKey = getLocalDateStr(now);
     if (!appState.dailyFocusTotals || typeof appState.dailyFocusTotals !== 'object') {
       appState.dailyFocusTotals = {};
     }
-    appState.dailyFocusTotals[todayKey] = (Number(appState.dailyFocusTotals[todayKey]) || 0) + studiedDurationSec;
+    const existingDailyTotal = Math.max(0, Number(appState.dailyFocusTotals[todayKey]) || 0);
+    const allowedDeltaSec = Math.max(0, Math.min(studiedDurationSec, MAX_DAILY_STUDY_SECONDS - existingDailyTotal));
+    studiedDurationSec = allowedDeltaSec;
+    appState.dailyFocusTotals[todayKey] = existingDailyTotal + studiedDurationSec;
 
     if (!appState.dailySubjectDurations || typeof appState.dailySubjectDurations !== 'object') {
       appState.dailySubjectDurations = {};
@@ -4219,7 +4321,7 @@ function finishSession(isAutoFinished = false) {
 
     // Automation: Handle session progression and break transition ONLY when countdown auto-completes
     if (prevMode === 'pomodoro' && isAutoFinished) {
-      const totalCycles = timerConfig.pomoTotalCycles || 4;
+      const totalCycles = timerConfig.pomoTotalCycles || 3;
       const isLongBreakEnabled = timerConfig.pomoEnableLongBreak !== false;
 
       if (pomoCurrentCycle >= totalCycles) {
@@ -4466,7 +4568,7 @@ function updateLockScreenMediaMetadata(timeFormatted, displaySec) {
     : (currentMode === 'stopwatch' ? 'Stopwatch' : 'Focus');
   const subjectName = (appState.selectedSubject && appState.selectedSubject.name) || 'General Study';
   const cycleInfo = currentMode === 'pomodoro'
-    ? `Session ${pomoCurrentCycle}/${timerConfig.pomoTotalCycles || 4}`
+    ? `Session ${pomoCurrentCycle}/${timerConfig.pomoTotalCycles || 3}`
     : (currentMode === 'stopwatch' ? 'Count-up' : 'Focus');
 
   try {
@@ -4861,7 +4963,7 @@ function updateTimerDisplay() {
   const sessionBadge = document.getElementById('timerSessionRatioBadge');
   const zenSessionBadge = document.getElementById('zenSessionRatioBadge');
   if (currentMode === 'pomodoro' || currentMode === 'break') {
-    const totalCycles = timerConfig.pomoTotalCycles || 4;
+    const totalCycles = timerConfig.pomoTotalCycles || 3;
     const curCycle = pomoCurrentCycle || 1;
     const badgeText = `Session ${curCycle}/${totalCycles}`;
 
@@ -8972,7 +9074,7 @@ function openTimerSettingsModal() {
   if (pomoFocusInput) pomoFocusInput.value = timerConfig.pomoFocusMinutes || 50;
   if (pomoBreakInput) pomoBreakInput.value = timerConfig.pomoBreakMinutes || 10;
   if (pomoLongBreakInput) pomoLongBreakInput.value = timerConfig.pomoLongBreakMinutes || 20;
-  if (pomoTotalCyclesInput) pomoTotalCyclesInput.value = timerConfig.pomoTotalCycles || 4;
+  if (pomoTotalCyclesInput) pomoTotalCyclesInput.value = timerConfig.pomoTotalCycles || 3;
   if (pomoEnableLongBreak) pomoEnableLongBreak.checked = timerConfig.pomoEnableLongBreak !== false;
   if (pomoAutoSwitchBreak) pomoAutoSwitchBreak.checked = timerConfig.pomoAutoSwitchBreak !== false;
   if (pomoAutoSwitchFocus) pomoAutoSwitchFocus.checked = timerConfig.pomoAutoSwitchFocus !== false;
@@ -9020,7 +9122,7 @@ async function handleSaveTimerSettings(e) {
   timerConfig.pomoFocusMinutes = Math.max(1, Math.min(180, !isNaN(pomoFocusVal) ? pomoFocusVal : 50));
   timerConfig.pomoBreakMinutes = Math.max(1, Math.min(60, !isNaN(pomoBreakVal) ? pomoBreakVal : 10));
   timerConfig.pomoLongBreakMinutes = Math.max(1, Math.min(120, !isNaN(pomoLongBreakVal) ? pomoLongBreakVal : 20));
-  timerConfig.pomoTotalCycles = Math.max(1, Math.min(12, !isNaN(pomoTotalCyclesVal) ? pomoTotalCyclesVal : 4));
+  timerConfig.pomoTotalCycles = Math.max(1, Math.min(12, !isNaN(pomoTotalCyclesVal) ? pomoTotalCyclesVal : 3));
   timerConfig.pomoEnableLongBreak = pomoEnableLongBreak;
   timerConfig.pomoAutoSwitchBreak = pomoAutoSwitchBreak;
   timerConfig.pomoAutoSwitchFocus = pomoAutoSwitchFocus;
@@ -9112,7 +9214,7 @@ function confirmDeleteAllData() {
     pomoFocusMinutes: 50,
     pomoBreakMinutes: 10,
     pomoLongBreakMinutes: 20,
-    pomoTotalCycles: 4,
+    pomoTotalCycles: 3,
     pomoAutoSwitchBreak: true,
     pomoAutoSwitchFocus: true,
     dailyGoalMinutes: 120
@@ -9375,25 +9477,101 @@ function handleAddCustomSubject(e) {
   showToast(`Subject "${name}" added!`, 'success');
 }
 
-// Toast Notifications
+// Toast Notifications (Clean icon-based, zero glowing dots, duplicate guard, hover-pause, max 3 stacked)
+const TOAST_ICONS = {
+  success: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>',
+  error: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m15 9-6 6"></path><path d="m9 9 6 6"></path></svg>',
+  warning: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>',
+  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>'
+};
+
+const TOAST_CLOSE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>';
+
 function showToast(message, type = 'info') {
   const container = document.getElementById('toastContainer');
-  if (!container) return;
+  if (!container || !message) return;
+
+  const safeType = Object.prototype.hasOwnProperty.call(TOAST_ICONS, type) ? type : 'info';
+  const durationMs = (safeType === 'error' || safeType === 'warning') ? 4500 : 3200;
+
+  // Deduplicate: if same message is already shown, pulse/refresh its dismiss timer
+  const existing = Array.from(container.children).find(
+    el => el.dataset.toastMessage === String(message) && el.dataset.toastType === safeType && !el.classList.contains('toast-leaving')
+  );
+  if (existing && typeof existing._resetToastTimer === 'function') {
+    existing._resetToastTimer();
+    return;
+  }
+
+  // Keep stack clean (max 3 visible toasts)
+  const activeToasts = Array.from(container.children).filter(el => !el.classList.contains('toast-leaving'));
+  while (activeToasts.length >= 3) {
+    const oldest = activeToasts.shift();
+    if (oldest && typeof oldest._dismissToast === 'function') {
+      oldest._dismissToast();
+    } else if (oldest) {
+      oldest.remove();
+    }
+  }
 
   const toast = document.createElement('div');
-  toast.className = `toast toast-${type}`;
-  toast.setAttribute('role', 'status');
-  toast.setAttribute('aria-live', 'polite');
-  toast.textContent = message;
+  toast.className = `toast toast-${safeType}`;
+  toast.dataset.toastMessage = String(message);
+  toast.dataset.toastType = safeType;
+  toast.setAttribute('role', safeType === 'error' ? 'alert' : 'status');
+  toast.setAttribute('aria-live', safeType === 'error' ? 'assertive' : 'polite');
 
+  const iconEl = document.createElement('span');
+  iconEl.className = 'toast-icon';
+  iconEl.innerHTML = TOAST_ICONS[safeType];
+
+  const msgEl = document.createElement('span');
+  msgEl.className = 'toast-message';
+  msgEl.textContent = String(message);
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'toast-close';
+  closeBtn.setAttribute('aria-label', 'Dismiss notification');
+  closeBtn.innerHTML = TOAST_CLOSE_SVG;
+
+  toast.appendChild(iconEl);
+  toast.appendChild(msgEl);
+  toast.appendChild(closeBtn);
   container.appendChild(toast);
 
-  setTimeout(() => {
-    toast.style.opacity = '0';
-    toast.style.transform = 'translateY(8px) scale(0.97)';
-    toast.style.transition = 'opacity 0.16s cubic-bezier(0.23, 1, 0.32, 1), transform 0.16s cubic-bezier(0.23, 1, 0.32, 1)';
-    setTimeout(() => toast.remove(), 170);
-  }, 3500);
+  let timerId = null;
+  let dismissed = false;
+
+  const dismiss = () => {
+    if (dismissed) return;
+    dismissed = true;
+    if (timerId) clearTimeout(timerId);
+    toast.classList.add('toast-leaving');
+    setTimeout(() => toast.remove(), 190);
+  };
+
+  const resetTimer = () => {
+    if (timerId) clearTimeout(timerId);
+    timerId = setTimeout(dismiss, durationMs);
+  };
+
+  toast._dismissToast = dismiss;
+  toast._resetToastTimer = resetTimer;
+
+  closeBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    dismiss();
+  });
+  toast.addEventListener('click', dismiss);
+  toast.addEventListener('mouseenter', () => {
+    if (timerId) clearTimeout(timerId);
+  });
+  toast.addEventListener('mouseleave', () => {
+    if (!dismissed) resetTimer();
+  });
+
+  resetTimer();
 }
 
 // ============================================================================
@@ -9411,7 +9589,7 @@ function updateTimerPlanLine() {
     const focus = Number(timerConfig.pomoFocusMinutes) || 50;
     const brk = Number(timerConfig.pomoBreakMinutes) || 10;
     const longBrk = Number(timerConfig.pomoLongBreakMinutes) || 20;
-    const cycles = Number(timerConfig.pomoTotalCycles) || 4;
+    const cycles = Number(timerConfig.pomoTotalCycles) || 3;
     text = timerConfig.pomoEnableLongBreak === false
       ? `${focus}m focus · ${brk}m break · ${cycles} sessions`
       : `${focus}m focus · ${brk}m break · ${longBrk}m long break after ${cycles}`;
@@ -10528,12 +10706,6 @@ const VIDEO_PRESETS = {
     thumb: 'https://i.ytimg.com/vi/xZS4gBmHXeE/hqdefault.jpg',
     title: 'Anime Clouds'
   },
-  'v-doraemon': {
-    type: 'youtube',
-    id: 'T01id9psRf4',
-    thumb: 'https://i.ytimg.com/vi/T01id9psRf4/hqdefault.jpg',
-    title: 'Doraemon'
-  },
   'v-rain': {
     type: 'video',
     url: 'https://upload.wikimedia.org/wikipedia/commons/9/95/Raindrops_against_the_window_in_the_night_city%2C_Las_Palmas.webm',
@@ -10568,7 +10740,6 @@ let customImageLuminance = null;
 const PRESET_BASE_LUMINANCE = {
   'clouds': 175,      // Anime Clouds (Daylight sky + bright white clouds)
   'v-clouds': 170,    // YouTube Anime Clouds Stream
-  'v-doraemon': 165,  // YouTube Doraemon Anime Stream
   'sunset': 142,      // Sunset Clouds (Golden / pink clouds)
   'lofi': 110,        // Cozy Lofi Room
   'forest': 90,       // Misty Forest
@@ -10848,6 +11019,55 @@ async function deleteCustomVideoBlob() {
   }
 }
 
+async function saveCustomImageBlob(blob) {
+  try {
+    const db = await openMediaStore();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('media', 'readwrite');
+      const store = tx.objectStore('media');
+      const req = store.put(blob, 'custom_bg_image');
+      req.onsuccess = () => resolve(true);
+      req.onerror = (e) => reject(e.target.error);
+    });
+  } catch (err) {
+    console.warn('[StudyTimer MediaDB] Image save error:', err);
+    return false;
+  }
+}
+
+async function loadCustomImageBlob() {
+  try {
+    const db = await openMediaStore();
+    return new Promise((resolve) => {
+      const tx = db.transaction('media', 'readonly');
+      const store = tx.objectStore('media');
+      const req = store.get('custom_bg_image');
+      req.onsuccess = (e) => {
+        const result = e.target.result;
+        resolve(result instanceof Blob ? result : null);
+      };
+      req.onerror = () => resolve(null);
+    });
+  } catch (_) {
+    return null;
+  }
+}
+
+async function deleteCustomImageBlob() {
+  try {
+    const db = await openMediaStore();
+    return new Promise((resolve) => {
+      const tx = db.transaction('media', 'readwrite');
+      const store = tx.objectStore('media');
+      const req = store.delete('custom_bg_image');
+      req.onsuccess = () => resolve(true);
+      req.onerror = () => resolve(false);
+    });
+  } catch (_) {
+    return false;
+  }
+}
+
 async function initBackgroundManager() {
   // If active preset is custom video from local IndexedDB, restore its blob URL first
   if (currentBgKey === 'custom' && customBgType === 'video' && customBgDataUrl === 'indexeddb:custom_bg_video') {
@@ -10858,6 +11078,32 @@ async function initBackgroundManager() {
       }
       customBgBlobUrl = URL.createObjectURL(blob);
     }
+  }
+
+  // Restore custom image from IndexedDB (keeps 5MB localStorage quota free for study data)
+  if (currentBgKey === 'custom' && customBgType === 'image' && customBgDataUrl === 'indexeddb:custom_bg_image') {
+    const blob = await loadCustomImageBlob();
+    if (blob) {
+      if (customBgBlobUrl) {
+        URL.revokeObjectURL(customBgBlobUrl);
+      }
+      customBgBlobUrl = URL.createObjectURL(blob);
+    }
+  }
+
+  // Auto-migrate legacy base64 wallpaper images out of localStorage into IndexedDB
+  if (currentBgKey === 'custom' && customBgType === 'image' && typeof customBgDataUrl === 'string' && customBgDataUrl.startsWith('data:image/')) {
+    try {
+      const res = await fetch(customBgDataUrl);
+      const blob = await res.blob();
+      const saved = await saveCustomImageBlob(blob);
+      if (saved) {
+        if (customBgBlobUrl) URL.revokeObjectURL(customBgBlobUrl);
+        customBgBlobUrl = URL.createObjectURL(blob);
+        customBgDataUrl = 'indexeddb:custom_bg_image';
+        localStorage.setItem('studytimer_custom_bg', 'indexeddb:custom_bg_image');
+      }
+    } catch (_) {}
   }
 
   applyStudioBackground();
@@ -11170,13 +11416,13 @@ async function initBackgroundManager() {
           if (resetBtn) resetBtn.style.display = 'inline-block';
           showToast('Custom video loop applied!', 'success');
         } catch (err) {
-          showToast('Failed to save video to local browser storage.', 'danger');
+          showToast('Failed to save video to local browser storage.', 'error');
         }
       };
 
       testVid.onerror = () => {
         URL.revokeObjectURL(fileUrl);
-        showToast('Unable to read video file.', 'danger');
+        showToast('Unable to read video file.', 'error');
       };
     } else {
       if (file.size > 5 * 1024 * 1024) {
@@ -11184,6 +11430,32 @@ async function initBackgroundManager() {
         return;
       }
 
+      const savedToIdb = await saveCustomImageBlob(file);
+      if (savedToIdb) {
+        try {
+          if (customBgBlobUrl) {
+            URL.revokeObjectURL(customBgBlobUrl);
+          }
+          customBgBlobUrl = URL.createObjectURL(file);
+          customBgDataUrl = 'indexeddb:custom_bg_image';
+          customBgType = 'image';
+          currentBgKey = 'custom';
+          localStorage.setItem('studytimer_custom_bg', 'indexeddb:custom_bg_image');
+          localStorage.setItem('studytimer_custom_bg_type', 'image');
+          localStorage.removeItem('studytimer_custom_bg_yt_id');
+          localStorage.setItem('studytimer_bg_preset', 'custom');
+          applyStudioBackground();
+          testAndPreviewMediaUrl(customBgBlobUrl);
+          if (resetBtn) resetBtn.style.display = 'inline-block';
+          showToast('Custom wallpaper applied!', 'success');
+          return;
+        } catch (err) {
+          showToast('Failed to save wallpaper: browser storage full.', 'error');
+          return;
+        }
+      }
+
+      // Fallback to localStorage only if IndexedDB is unavailable
       const reader = new FileReader();
       reader.onload = (event) => {
         const result = event.target?.result;
@@ -11201,7 +11473,7 @@ async function initBackgroundManager() {
             if (resetBtn) resetBtn.style.display = 'inline-block';
             showToast('Custom wallpaper applied!', 'success');
           } catch (err) {
-            showToast('Failed to save wallpaper: browser storage full.', 'danger');
+            showToast('Failed to save wallpaper: browser storage full.', 'error');
           }
         }
       };
@@ -11256,6 +11528,7 @@ async function initBackgroundManager() {
     localStorage.removeItem('studytimer_custom_bg_type');
     localStorage.removeItem('studytimer_custom_bg_yt_id');
     await deleteCustomVideoBlob();
+    await deleteCustomImageBlob();
     if (customBgBlobUrl) {
       URL.revokeObjectURL(customBgBlobUrl);
       customBgBlobUrl = '';
@@ -11462,10 +11735,17 @@ function applyStudioBackground() {
         bgLayer.style.backgroundColor = 'transparent';
         if (bgDimmer) bgDimmer.style.backgroundColor = 'transparent';
         document.body.classList.remove('has-custom-bg');
-      } else if (currentBgKey === 'custom' && customBgDataUrl) {
-        bgLayer.style.backgroundImage = `url("${customBgDataUrl}")`;
-        bgLayer.style.backgroundColor = 'transparent';
-        document.body.classList.add('has-custom-bg');
+      } else if (currentBgKey === 'custom' && (customBgBlobUrl || customBgDataUrl)) {
+        const customImgSrc = (customBgDataUrl === 'indexeddb:custom_bg_image') ? customBgBlobUrl : (customBgBlobUrl || customBgDataUrl);
+        if (customImgSrc) {
+          bgLayer.style.backgroundImage = `url("${customImgSrc}")`;
+          bgLayer.style.backgroundColor = 'transparent';
+          document.body.classList.add('has-custom-bg');
+        } else {
+          bgLayer.style.backgroundImage = 'none';
+          bgLayer.style.backgroundColor = 'transparent';
+          document.body.classList.remove('has-custom-bg');
+        }
       } else if (currentBgKey === 'amoled') {
         bgLayer.style.backgroundImage = 'none';
         bgLayer.style.backgroundColor = '#000000';

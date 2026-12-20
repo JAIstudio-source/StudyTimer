@@ -4,7 +4,7 @@
  * Guarantees 100% offline functionality for the Pomodoro Web Studio & App Landing.
  */
 
-var CACHE_NAME = 'studytimer-web-v100';
+var CACHE_NAME = 'studytimer-web-v101';
 
 var CORE_ASSETS = [
     './',
@@ -19,6 +19,7 @@ var CORE_ASSETS = [
     './js/study-analytics.js',
     './js/study-leaderboard.js',
     './js/study-audio.js',
+    './js/study-tour.js',
     './css/study-base.css',
     './css/study-workspace.css',
     './css/study-leaderboard.css',
@@ -26,6 +27,7 @@ var CORE_ASSETS = [
     './css/study-audio.css',
     './css/study-sidebar.css',
     './css/study-responsive.css',
+    './css/study-tour.css',
     './assets/supabase.js',
     './style.css',
     './script.js',

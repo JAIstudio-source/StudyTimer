@@ -1,0 +1,346 @@
+/* ==========================================================================
+   STUDYTIMER - FIRST-USER QUICK TOUR
+   Lightweight, theme-aware spotlight tour + soft invite pill.
+   ========================================================================== */
+
+/* 1. Soft Invite Pill (non-blocking bottom-right prompt) */
+.st-tour-invite {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 1200;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 8px 14px;
+  border-radius: 9999px;
+  background: var(--bg-card, #ffffff);
+  color: var(--text-primary, #09090b);
+  border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.1));
+  box-shadow: var(--shadow-lg, 0 12px 32px rgba(0, 0, 0, 0.14));
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.2;
+  opacity: 0;
+  transform: translateY(12px) scale(0.98);
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+              transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  max-width: calc(100vw - 32px);
+}
+
+.st-tour-invite.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.st-tour-invite-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--accent, #0284c7);
+  flex-shrink: 0;
+}
+
+.st-tour-invite-text {
+  white-space: nowrap;
+  color: var(--text-primary, #09090b);
+}
+
+.st-tour-invite-start {
+  appearance: none;
+  border: none;
+  border-radius: 9999px;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: var(--accent, #0284c7);
+  color: #ffffff;
+  cursor: pointer;
+  transition: background 150ms ease, transform 120ms ease;
+  white-space: nowrap;
+}
+
+.st-tour-invite-start:hover {
+  background: var(--accent-hover, #0369a1);
+}
+
+.st-tour-invite-start:active {
+  transform: scale(0.96);
+}
+
+.st-tour-invite-dismiss {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-muted, #71717a);
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 1.05rem;
+  line-height: 1;
+  padding: 0;
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.st-tour-invite-dismiss:hover {
+  background: var(--bg-card-hover, rgba(0, 0, 0, 0.06));
+  color: var(--text-primary, #09090b);
+}
+
+/* 2. Spotlight Backdrop & Highlight Ring */
+.st-tour-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1400;
+  pointer-events: auto;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.st-tour-overlay.is-visible {
+  opacity: 1;
+}
+
+/* Clickable invisible catch layer so clicking outside dismisses */
+.st-tour-backdrop-click {
+  position: fixed;
+  inset: 0;
+  background: transparent;
+}
+
+/* Spotlight cutout created via oversized box-shadow */
+.st-tour-spotlight {
+  position: fixed;
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 2px var(--accent, #0284c7),
+    0 0 0 9999px rgba(9, 9, 11, 0.56);
+  pointer-events: none;
+  transition:
+    top 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    left 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 220ms ease;
+}
+
+[data-theme="dark"] .st-tour-spotlight {
+  box-shadow:
+    0 0 0 2px var(--accent, #38bdf8),
+    0 0 0 9999px rgba(0, 0, 0, 0.68);
+}
+
+/* 3. Tour Popover Card */
+.st-tour-card {
+  position: fixed;
+  z-index: 1410;
+  width: min(320px, calc(100vw - 28px));
+  padding: 16px 18px 14px;
+  border-radius: 16px;
+  background: var(--bg-card, #ffffff);
+  color: var(--text-primary, #09090b);
+  border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.1));
+  box-shadow: var(--shadow-lg, 0 18px 48px rgba(0, 0, 0, 0.22));
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    top 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    left 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease,
+    transform 180ms ease;
+}
+
+.st-tour-card.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.st-tour-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.st-tour-step-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--accent, #0284c7);
+}
+
+.st-tour-close {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-muted, #71717a);
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  font-size: 1.1rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.st-tour-close:hover {
+  background: var(--bg-card-hover, rgba(0, 0, 0, 0.06));
+  color: var(--text-primary, #09090b);
+}
+
+.st-tour-title {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.3;
+  color: var(--text-primary, #09090b);
+}
+
+.st-tour-body {
+  margin: 0 0 14px;
+  font-size: 0.875rem;
+  line-height: 1.48;
+  color: var(--text-secondary, #52525b);
+}
+
+.st-tour-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.st-tour-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.st-tour-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--border-subtle, rgba(0, 0, 0, 0.16));
+  transition: width 180ms ease, background 180ms ease;
+}
+
+.st-tour-dot.is-active {
+  width: 16px;
+  background: var(--accent, #0284c7);
+}
+
+.st-tour-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.st-tour-btn {
+  appearance: none;
+  border-radius: 9999px;
+  padding: 6px 13px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease, transform 120ms ease;
+}
+
+.st-tour-btn:active {
+  transform: scale(0.96);
+}
+
+.st-tour-btn-ghost {
+  background: transparent;
+  color: var(--text-secondary, #52525b);
+  border-color: var(--border-subtle, rgba(0, 0, 0, 0.12));
+}
+
+.st-tour-btn-ghost:hover {
+  background: var(--bg-card-hover, rgba(0, 0, 0, 0.05));
+  color: var(--text-primary, #09090b);
+}
+
+.st-tour-btn-primary {
+  background: var(--accent, #0284c7);
+  color: #ffffff;
+}
+
+.st-tour-btn-primary:hover {
+  background: var(--accent-hover, #0369a1);
+}
+
+.st-tour-invite-start:focus-visible,
+.st-tour-invite-dismiss:focus-visible,
+.st-tour-close:focus-visible,
+.st-tour-btn:focus-visible {
+  outline: 2px solid var(--accent, #0284c7);
+  outline-offset: 2px;
+}
+
+/* Mobile Responsive Refinements */
+@media (max-width: 640px) {
+  .st-tour-invite {
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    justify-content: space-between;
+  }
+
+  .st-tour-invite-text {
+    white-space: normal;
+  }
+
+  .st-tour-card {
+    left: 14px !important;
+    right: 14px;
+    width: auto;
+    bottom: 16px !important;
+    top: auto !important;
+  }
+}
+
+/* Subtle pulse on the footer "Quick Tour" button after exiting tour */
+@keyframes stTourReplayPulse {
+  0%, 100% {
+    color: inherit;
+    box-shadow: none;
+  }
+  50% {
+    color: var(--accent, #0284c7);
+    box-shadow: 0 0 0 3px var(--accent-muted, rgba(2, 132, 199, 0.22));
+  }
+}
+
+.st-tour-replay-pulse {
+  border-radius: 6px;
+  animation: stTourReplayPulse 0.8s ease-in-out 3;
+}
+
+/* Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .st-tour-replay-pulse {
+    animation: none !important;
+  }
+  .st-tour-invite,
+  .st-tour-overlay,
+  .st-tour-spotlight,
+  .st-tour-card,
+  .st-tour-dot,
+  .st-tour-btn,
+  .st-tour-invite-start,
+  .st-tour-invite-dismiss,
+  .st-tour-close {
+    transition: none !important;
+  }
+}

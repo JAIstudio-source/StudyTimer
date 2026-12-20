@@ -1586,6 +1586,10 @@ body.has-custom-bg .app-sidebar {
     padding: 10px 16px 64px !important;
   }
 
+  .seo-preset-guide {
+    display: none;
+  }
+
   .floating-audio-dock {
     bottom: 16px;
     right: 16px;

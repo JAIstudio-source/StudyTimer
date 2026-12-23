@@ -4,43 +4,43 @@
  * Guarantees 100% offline functionality for the Pomodoro Web Studio & App Landing.
  */
 
-var CACHE_NAME = 'studytimer-web-v102';
+var CACHE_NAME = 'studytimer-web-v103';
 
 var CORE_ASSETS = [
-    './',
-    './index.html',
-    './app.html',
-    './manifest.json',
-    './study.css',
-    './study.js',
-    './js/study-profanity.js',
-    './js/study-quotes.js',
-    './js/study-cloud-sync.js',
-    './js/study-analytics.js',
-    './js/study-leaderboard.js',
-    './js/study-audio.js',
-    './js/study-tour.js',
-    './css/study-base.css',
-    './css/study-workspace.css',
-    './css/study-leaderboard.css',
-    './css/study-themes.css',
-    './css/study-audio.css',
-    './css/study-sidebar.css',
-    './css/study-responsive.css',
-    './css/study-tour.css',
-    './assets/supabase.js',
-    './style.css',
-    './script.js',
-    './assets/logo.png',
-    './assets/og-preview.png',
-    './assets/default-bg.webp',
-    './about.html',
-    './contact.html',
-    './privacy.html',
-    './terms.html',
-    './delete-account.html',
-    './thank-you.html',
-    './404.html'
+    '/',
+    '/app',
+    '/manifest.json',
+    '/study.css',
+    '/study.js',
+    '/js/study-profanity.js',
+    '/js/study-quotes.js',
+    '/js/study-cloud-sync.js',
+    '/js/study-analytics.js',
+    '/js/study-leaderboard.js',
+    '/js/study-audio.js',
+    '/js/study-tour.js',
+    '/css/study-base.css',
+    '/css/study-workspace.css',
+    '/css/study-leaderboard.css',
+    '/css/study-themes.css',
+    '/css/study-audio.css',
+    '/css/study-sidebar.css',
+    '/css/study-responsive.css',
+    '/css/study-tour.css',
+    '/assets/supabase.js',
+    '/style.css',
+    '/script.js',
+    '/assets/logo.png',
+    '/assets/icon-192.png',
+    '/assets/icon-512-maskable.png',
+    '/assets/og-preview.png',
+    '/assets/default-bg.webp',
+    '/about',
+    '/contact',
+    '/privacy',
+    '/terms',
+    '/delete-account',
+    '/thank-you'
 ];
 
 // Third-party CDN domains allowed to be cached for offline capability
@@ -118,9 +118,9 @@ self.addEventListener('fetch', function (event) {
                     if (cachedResponse) return cachedResponse;
                     if (request.mode === 'navigate') {
                         if (url.pathname.includes('app')) {
-                            return caches.match('./app.html');
+                            return caches.match('/app');
                         }
-                        return caches.match('./index.html');
+                        return caches.match('/');
                     }
                 });
             })

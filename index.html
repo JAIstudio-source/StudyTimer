@@ -86,13 +86,13 @@
   <!-- Main & Modular Stylesheets (Loaded directly in parallel to eliminate @import waterfall) -->
   <link rel="stylesheet" href="style.css?v=5.4.5">
   <link rel="stylesheet" href="css/study-base.css?v=5.4.5">
-  <link rel="stylesheet" href="css/study-workspace.css?v=5.4.6">
+  <link rel="stylesheet" href="css/study-workspace.css?v=5.4.9">
   <link rel="stylesheet" href="css/study-leaderboard.css?v=5.4.5">
   <link rel="stylesheet" href="css/study-themes.css?v=5.4.5">
   <link rel="stylesheet" href="css/study-audio.css?v=5.4.5">
   <link rel="stylesheet" href="css/study-sidebar.css?v=5.4.9">
   <link rel="stylesheet" href="css/study-responsive.css?v=5.4.5">
-  <link rel="stylesheet" href="css/study-tour.css?v=5.4.8">
+  <link rel="stylesheet" href="css/study-tour.css?v=5.4.9">
 
   <!-- Vercel Web Analytics & Speed Insights -->
   <script>
@@ -580,7 +580,12 @@
             <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
           </button>
 
-          <a href="/app" class="topbar-download-btn" id="btnTopbarDownload" title="Download StudyTimer Android App">
+          <button type="button" class="topbar-download-btn topbar-install-pwa-btn" id="btnTopbarInstallPwa" title="Install StudyTimer Web App on Desktop" aria-label="Install Web App">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path></svg>
+            <span class="dl-label-desktop">Install App</span>
+          </button>
+
+          <a href="/app" class="topbar-download-btn topbar-android-mobile-only" id="btnTopbarDownload" title="Download StudyTimer Android App">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path></svg>
             <span class="dl-label-desktop">Get App</span>
             <span class="dl-label-mobile">App</span>
@@ -2087,13 +2092,13 @@
   <div class="toast-container" id="toastContainer"></div>
 
   <!-- APPLICATION SCRIPT BUNDLE -->
-  <script src="study.js?v=5.4.8"></script>
-  <script src="js/study-tour.js?v=5.4.8"></script>
+  <script src="study.js?v=5.4.9"></script>
+  <script src="js/study-tour.js?v=5.4.9"></script>
   <!-- Service Worker Registration for 100% Offline Capability -->
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function() {
-        navigator.serviceWorker.register('./sw.js').catch(function(err) {
+        navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function(err) {
           console.warn('Service Worker registration warning:', err);
         });
       });

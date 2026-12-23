@@ -10,6 +10,7 @@ let lastCloudPushTime = 0;
 let cloudPushDebounceTimer = null;
 let autoSyncIntervalTimer = null;
 let lastAutoSyncAttempt = 0;
+let lastPulledCloudPrefs = {};
 
 function markLocalDataModified() {
   isLocalStateDirty = true;
@@ -87,6 +88,9 @@ function mergeCloudDataIntoLocal(data) {
       console.warn('Failed to parse cloud prefs_data:', e);
     }
   }
+  if (cloudPrefs && typeof cloudPrefs === 'object') {
+    lastPulledCloudPrefs = { ...cloudPrefs };
+  }
 
   // 1. TIMELINE ENTRIES MERGE (De-duplicate by unique ID / session timestamp)
   let cloudTimeline = [];
@@ -139,7 +143,7 @@ function mergeCloudDataIntoLocal(data) {
   appState.timelineEntries = Array.from(mergedTimelineMap.values())
     .filter(e => e && typeof e.t === 'number' && e.t <= nowFutureThreshold)
     .sort((a, b) => a.t - b.t)
-    .slice(-500);
+    .slice(-5000);
 
   // 2. DAILY FOCUS TOTALS MERGE (Safe max retention for every calendar date)
   const mergedDailyFocus = { ...(appState.dailyFocusTotals || {}) };
@@ -361,6 +365,7 @@ function mergeCloudDataIntoLocal(data) {
     }
     if (cloudPrefs.last_used_mode && ['pomodoro', 'stopwatch', 'break'].includes(cloudPrefs.last_used_mode)) {
       currentMode = cloudPrefs.last_used_mode;
+      if (typeof syncModeUI === 'function') syncModeUI(currentMode);
     }
   }
 
@@ -606,19 +611,30 @@ async function pushDataToCloud(silent = false, force = false) {
       : sanitizeString(appState.userProfile?.displayName || defaultAuthName, 50);
 
     const userEmail = sanitizeString(user.email || user.user_metadata?.email || '', 100);
+    const isHttpUrl = (v) => typeof v === 'string' && /^https?:\/\//i.test(v.trim());
     const effectiveAvatar = (
-      appState.userProfile?.avatarUrl ||
-      appState.userProfile?.avatar_url ||
-      appState.userProfile?.profile_image_uri ||
-      user.user_metadata?.avatar_url ||
-      appState.userProfile?.avatarPreset ||
+      (isHttpUrl(appState.userProfile?.avatarUrl) ? appState.userProfile.avatarUrl : '') ||
+      (isHttpUrl(appState.userProfile?.avatar_url) ? appState.userProfile.avatar_url : '') ||
+      (isHttpUrl(appState.userProfile?.lastApprovedAvatar) ? appState.userProfile.lastApprovedAvatar : '') ||
+      (isHttpUrl(appState.userProfile?.profile_image_uri) ? appState.userProfile.profile_image_uri : '') ||
+      (isHttpUrl(appState.userProfile?.avatarPreset) ? appState.userProfile.avatarPreset : '') ||
+      (isHttpUrl(user.user_metadata?.avatar_url) ? user.user_metadata.avatar_url : '') ||
       ''
     );
-    const profileImg = sanitizeAvatar(effectiveAvatar);
+    const profileImg = isHttpUrl(effectiveAvatar) ? sanitizeUrl(effectiveAvatar) : '';
+    const sanitizedProfileForSync = (() => {
+      const p = { ...(appState.userProfile || {}) };
+      ['avatarUrl', 'avatar_url', 'avatarPreset', 'lastApprovedAvatar', 'profile_image_uri', 'fallbackSticker'].forEach(k => {
+        if (typeof p[k] === 'string' && /^(data:|blob:)/i.test(p[k].trim())) {
+          p[k] = profileImg || '';
+        }
+      });
+      return p;
+    })();
 
     // Payload sanitization & safety caps
     const sanitizedSubjects = (Array.isArray(appState.subjects) ? appState.subjects : []).slice(0, 50);
-    const sanitizedTimeline = (Array.isArray(appState.timelineEntries) ? appState.timelineEntries : []).slice(-500);
+    const sanitizedTimeline = (Array.isArray(appState.timelineEntries) ? appState.timelineEntries : []).slice(-5000);
     const sanitizedGoals = (Array.isArray(appState.plannerGoals) ? appState.plannerGoals : []).slice(0, 50);
 
     const defaultIds = DEFAULT_SUBJECTS.map(d => d.id);
@@ -673,6 +689,7 @@ async function pushDataToCloud(silent = false, force = false) {
     totalSecToday = Math.min(86400, totalSecToday);
 
     const prefsObj = {
+      ...(lastPulledCloudPrefs && typeof lastPulledCloudPrefs === 'object' ? lastPulledCloudPrefs : {}),
       daily_goal_minutes: dailyGoalMin,
       daily_goal_secs: dailyGoalMin * 60,
       study_interval_minutes: Math.min(180, Math.max(1, Number(timerConfig.pomoFocusMinutes) || 50)),
@@ -695,7 +712,7 @@ async function pushDataToCloud(silent = false, force = false) {
       __subject_tags_data__: JSON.stringify(subjectTagsObj),
       custom_subjects_json: JSON.stringify(customSubjectsForAndroid),
       __planner_goals_data__: JSON.stringify(androidPlannerGoals),
-      __user_profile__: JSON.stringify(appState.userProfile)
+      __user_profile__: JSON.stringify(sanitizedProfileForSync)
     };
 
     if (appState.dailyFocusTotals) {
@@ -718,15 +735,15 @@ async function pushDataToCloud(silent = false, force = false) {
     lastPulledCloudUpdatedAt = nowMs;
     const payload = {
       user_id: user.id,
-      user_name: userName,
       user_email: userEmail,
-      profile_image_uri: profileImg,
-      profile_status: appState.userProfile?.profileStatus || 'approved',
-      pending_profile_json: appState.userProfile?.profileStatus === 'pending' ? JSON.stringify(appState.userProfile) : null,
       prefs_data: JSON.stringify(prefsObj),
       timeline_data: JSON.stringify(sanitizedTimeline),
       updated_at: nowMs
     };
+    if (!isPendingOrRejected) {
+      if (userName && userName !== 'Student') payload.user_name = userName;
+      if (profileImg) payload.profile_image_uri = profileImg;
+    }
 
     const { error } = await supabaseClient
       .from('user_sync_data')

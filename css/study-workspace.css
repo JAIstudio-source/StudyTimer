@@ -1779,10 +1779,23 @@ body.focus-autohide .studio-floating-topbar {
   pointer-events: none;
 }
 
-body.focus-autohide .app-sidebar {
-  opacity: 0;
-  transform: translateX(-24px);
-  pointer-events: none;
+@media (min-width: 981px) {
+  body.focus-autohide .app-sidebar {
+    opacity: 0;
+    transform: translateX(-24px);
+    pointer-events: none;
+  }
+
+  /* Desktop top bar shows Install Web App; Android APK button stays in opened sidebar */
+  .topbar-android-mobile-only {
+    display: none !important;
+  }
+}
+
+@media (max-width: 980px) {
+  .topbar-install-pwa-btn {
+    display: none !important;
+  }
 }
 
 body.focus-autohide .status-metrics-grid {
@@ -1814,8 +1827,12 @@ body.focus-autohide #btnToggleTimer {
   transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-body.focus-autohide #btnFinishSession,
-body.focus-autohide .btn-finish-session {
+html body.focus-autohide #btnFinishSession,
+html body.focus-autohide .btn-finish-session,
+html body.focus-autohide #viewFocusStudio .btn-finish-session,
+html body.focus-autohide #viewFocusStudio .btn-finish-session:disabled:not(.saved-success),
+html[data-theme] body.focus-autohide #viewFocusStudio .btn-finish-session:disabled:not(.saved-success),
+html body.focus-autohide .timer-secondary-actions .btn-finish-session {
   opacity: 0.16 !important;
   pointer-events: auto !important;
   transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1);
@@ -1828,9 +1845,11 @@ body.focus-autohide .timer-secondary-actions {
 
 /* Hovering over timer controls area or buttons immediately brings them to 100% opacity */
 body.focus-autohide .timer-controls-area:hover .btn-timer-primary,
-body.focus-autohide .timer-controls-area:hover #btnFinishSession,
+html body.focus-autohide .timer-controls-area:hover #btnFinishSession,
+html body.focus-autohide .timer-controls-area:hover .btn-finish-session,
 body.focus-autohide .btn-timer-primary:hover,
-body.focus-autohide #btnFinishSession:hover {
+html body.focus-autohide #btnFinishSession:hover,
+html body.focus-autohide .btn-finish-session:hover {
   opacity: 1 !important;
 }
 

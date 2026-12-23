@@ -469,6 +469,7 @@ async function initApp() {
   initDomElements();
   setupEventListeners();
   initFocusAutohideListeners();
+  initPwaInstallPrompt();
   initTimerWorker();
   initBackgroundSyncListeners();
   initAutoSyncEngine();
@@ -966,6 +967,7 @@ let lastCloudPushTime = 0;
 let cloudPushDebounceTimer = null;
 let autoSyncIntervalTimer = null;
 let lastAutoSyncAttempt = 0;
+let lastPulledCloudPrefs = {};
 
 function markLocalDataModified() {
   isLocalStateDirty = true;
@@ -1043,6 +1045,9 @@ function mergeCloudDataIntoLocal(data) {
       console.warn('Failed to parse cloud prefs_data:', e);
     }
   }
+  if (cloudPrefs && typeof cloudPrefs === 'object') {
+    lastPulledCloudPrefs = { ...cloudPrefs };
+  }
 
   // 1. TIMELINE ENTRIES MERGE (De-duplicate by unique ID / session timestamp)
   let cloudTimeline = [];
@@ -1095,7 +1100,7 @@ function mergeCloudDataIntoLocal(data) {
   appState.timelineEntries = Array.from(mergedTimelineMap.values())
     .filter(e => e && typeof e.t === 'number' && e.t <= nowFutureThreshold)
     .sort((a, b) => a.t - b.t)
-    .slice(-500);
+    .slice(-5000);
 
   // 2. DAILY FOCUS TOTALS MERGE (Safe max retention for every calendar date)
   const mergedDailyFocus = { ...(appState.dailyFocusTotals || {}) };
@@ -1325,6 +1330,7 @@ function mergeCloudDataIntoLocal(data) {
     }
     if (timerStatus !== 'RUNNING' && cloudPrefs.last_used_mode && ['pomodoro', 'stopwatch', 'break'].includes(cloudPrefs.last_used_mode)) {
       currentMode = cloudPrefs.last_used_mode;
+      if (typeof syncModeUI === 'function') syncModeUI(currentMode);
     }
   }
 
@@ -1387,37 +1393,91 @@ function mergeCloudDataIntoLocal(data) {
         ? JSON.parse(cloudPrefs.__user_profile__)
         : cloudPrefs.__user_profile__;
       if (loadedProfile && typeof loadedProfile === 'object') {
+        const isHttpUrl = (v) => typeof v === 'string' && /^https?:\/\//i.test(v.trim());
+        const isDataOrBlob = (v) => typeof v === 'string' && /^(data:|blob:)/i.test(v.trim());
         const localPendingAvatar = (appState.userProfile?.profileStatus === 'pending' && appState.userProfile?.avatarPreset)
           ? appState.userProfile.avatarPreset
           : null;
 
-        const customUrl = (data.profile_image_uri && /^(https?:\/\/|data:|blob:)/i.test(data.profile_image_uri))
-          ? data.profile_image_uri
-          : (loadedProfile.avatarUrl && /^(https?:\/\/|data:|blob:)/i.test(loadedProfile.avatarUrl)
-              ? loadedProfile.avatarUrl
-              : (loadedProfile.avatarPreset && /^(https?:\/\/|data:|blob:)/i.test(loadedProfile.avatarPreset) ? loadedProfile.avatarPreset : ''));
+        let pendingFromCloud = null;
+        if (data.pending_profile_json) {
+          try {
+            pendingFromCloud = typeof data.pending_profile_json === 'string'
+              ? JSON.parse(data.pending_profile_json)
+              : data.pending_profile_json;
+          } catch (_) {}
+        }
+
+        const pendingAvatar = pendingFromCloud?.avatarUrl || pendingFromCloud?.avatar_url || '';
+        const pendingName = (pendingFromCloud?.displayName || pendingFromCloud?.display_name || '').trim();
+        const pendingBio = pendingFromCloud?.bio ?? pendingFromCloud?.mood;
+        const pendingExam = pendingFromCloud?.targetExam || pendingFromCloud?.exam_target;
+
+        const customUrl = (serverProfileStatus === 'approved' && isHttpUrl(pendingAvatar))
+          ? pendingAvatar.trim()
+          : (isHttpUrl(data.profile_image_uri)
+              ? data.profile_image_uri.trim()
+              : (isHttpUrl(loadedProfile.avatarUrl)
+                  ? loadedProfile.avatarUrl.trim()
+                  : (isHttpUrl(loadedProfile.avatarPreset)
+                      ? loadedProfile.avatarPreset.trim()
+                      : (isHttpUrl(loadedProfile.lastApprovedAvatar)
+                          ? loadedProfile.lastApprovedAvatar.trim()
+                          : ''))));
 
         const rawAvatarCandidate = (serverProfileStatus === 'pending' && localPendingAvatar)
           ? localPendingAvatar
-          : (customUrl || (loadedProfile.avatarPreset && loadedProfile.avatarPreset !== 'avatar_default' ? loadedProfile.avatarPreset : '') || loadedProfile.avatarUrl || data.profile_image_uri || appState.userProfile?.avatarPreset || '');
+          : (customUrl || (!isDataOrBlob(loadedProfile.avatarPreset) && loadedProfile.avatarPreset && loadedProfile.avatarPreset !== 'avatar_default' ? loadedProfile.avatarPreset : '') || (!isDataOrBlob(loadedProfile.avatarUrl) ? loadedProfile.avatarUrl : '') || (!isDataOrBlob(data.profile_image_uri) ? data.profile_image_uri : '') || (!isDataOrBlob(appState.userProfile?.avatarPreset) ? appState.userProfile?.avatarPreset : '') || '');
 
         const resolvedAvatar = sanitizeAvatar(rawAvatarCandidate);
+
+        const loadedName = (loadedProfile.displayName || '').trim();
+        const verifiedName = (remoteVerifiedName || '').trim();
+        const effectiveLoadedName = (serverProfileStatus === 'rejected')
+          ? (loadedProfile.lastApprovedDisplayName || appState.approvedDisplayName || verifiedName || 'Student')
+          : (serverProfileStatus === 'approved'
+              ? ((pendingName && pendingName !== 'Student') ? pendingName : ((verifiedName && verifiedName !== 'Student') ? verifiedName : (loadedName || appState.userProfile?.displayName || 'Student')))
+              : (loadedName || appState.userProfile?.displayName || verifiedName || 'Student'));
+
+        const resolvedBio = (serverProfileStatus === 'rejected')
+          ? (loadedProfile.lastApprovedBio || '')
+          : ((serverProfileStatus === 'approved' && pendingBio !== undefined) ? String(pendingBio || '') : (loadedProfile.bio || loadedProfile.mood || loadedProfile.motto || appState.userProfile?.bio || ''));
+
+        const resolvedExam = (serverProfileStatus === 'rejected')
+          ? 'Self-Study'
+          : ((serverProfileStatus === 'approved' && pendingExam) ? String(pendingExam) : (loadedProfile.targetExam || loadedProfile.examTarget || appState.userProfile?.targetExam || 'Self-Study'));
 
         appState.userProfile = {
           ...appState.userProfile,
           ...loadedProfile,
-          displayName: sanitizeString(loadedProfile.displayName || appState.userProfile?.displayName || '', 50),
+          displayName: sanitizeString(effectiveLoadedName, 50),
+          lastApprovedDisplayName: serverProfileStatus === 'approved'
+            ? sanitizeString(effectiveLoadedName, 50)
+            : (loadedProfile.lastApprovedDisplayName || appState.approvedDisplayName || 'Student'),
+          lastApprovedAvatar: serverProfileStatus === 'approved' && resolvedAvatar
+            ? resolvedAvatar
+            : (isHttpUrl(loadedProfile.lastApprovedAvatar) ? loadedProfile.lastApprovedAvatar.trim() : resolvedAvatar),
+          lastApprovedBio: serverProfileStatus === 'approved'
+            ? resolvedBio
+            : (loadedProfile.lastApprovedBio !== undefined ? loadedProfile.lastApprovedBio : resolvedBio),
+          avatarUrl: resolvedAvatar,
           avatarPreset: resolvedAvatar,
           avatarRing: loadedProfile.avatarRing || appState.userProfile?.avatarRing || 'glow-gold',
           bannerTheme: loadedProfile.bannerTheme || appState.userProfile?.bannerTheme || 'banner-midnight',
           countryFlag: loadedProfile.countryFlag || appState.userProfile?.countryFlag || '🌐',
-          mood: loadedProfile.mood || appState.userProfile?.mood || '',
-          examTarget: loadedProfile.examTarget || appState.userProfile?.examTarget || '',
-          motto: loadedProfile.motto || appState.userProfile?.motto || '',
+          bio: resolvedBio,
+          mood: resolvedBio,
+          motto: resolvedBio,
+          targetExam: resolvedExam,
+          examTarget: resolvedExam,
+          dailyGoalMinutes: loadedProfile.dailyGoalMinutes || appState.userProfile?.dailyGoalMinutes || 120,
+          leaderboard_participate: loadedProfile.leaderboard_participate !== undefined ? loadedProfile.leaderboard_participate : (loadedProfile.isPublicLeaderboard !== false),
+          leaderboard_share_live_status: loadedProfile.leaderboard_share_live_status !== undefined ? loadedProfile.leaderboard_share_live_status : true,
           primarySubjectId: loadedProfile.primarySubjectId || appState.userProfile?.primarySubjectId || 'math',
           isStealth: Boolean(loadedProfile.isStealth),
           isPublicLeaderboard: loadedProfile.isPublicLeaderboard !== false,
-          profileStatus: serverProfileStatus
+          profileStatus: serverProfileStatus,
+          moderationStatus: serverProfileStatus.toUpperCase()
         };
       }
     } catch (_) {}
@@ -1604,19 +1664,30 @@ async function pushDataToCloud(silent = false, force = false) {
       : sanitizeString(appState.userProfile?.displayName || defaultAuthName, 50);
 
     const userEmail = sanitizeString(user.email || user.user_metadata?.email || '', 100);
+    const isHttpUrl = (v) => typeof v === 'string' && /^https?:\/\//i.test(v.trim());
     const effectiveAvatar = (
-      appState.userProfile?.avatarUrl ||
-      appState.userProfile?.avatar_url ||
-      appState.userProfile?.profile_image_uri ||
-      user.user_metadata?.avatar_url ||
-      appState.userProfile?.avatarPreset ||
+      (isHttpUrl(appState.userProfile?.avatarUrl) ? appState.userProfile.avatarUrl : '') ||
+      (isHttpUrl(appState.userProfile?.avatar_url) ? appState.userProfile.avatar_url : '') ||
+      (isHttpUrl(appState.userProfile?.lastApprovedAvatar) ? appState.userProfile.lastApprovedAvatar : '') ||
+      (isHttpUrl(appState.userProfile?.profile_image_uri) ? appState.userProfile.profile_image_uri : '') ||
+      (isHttpUrl(appState.userProfile?.avatarPreset) ? appState.userProfile.avatarPreset : '') ||
+      (isHttpUrl(user.user_metadata?.avatar_url) ? user.user_metadata.avatar_url : '') ||
       ''
     );
-    const profileImg = sanitizeAvatar(effectiveAvatar);
+    const profileImg = isHttpUrl(effectiveAvatar) ? sanitizeUrl(effectiveAvatar) : '';
+    const sanitizedProfileForSync = (() => {
+      const p = { ...(appState.userProfile || {}) };
+      ['avatarUrl', 'avatar_url', 'avatarPreset', 'lastApprovedAvatar', 'profile_image_uri', 'fallbackSticker'].forEach(k => {
+        if (typeof p[k] === 'string' && /^(data:|blob:)/i.test(p[k].trim())) {
+          p[k] = profileImg || '';
+        }
+      });
+      return p;
+    })();
 
     // Payload sanitization & safety caps
     const sanitizedSubjects = (Array.isArray(appState.subjects) ? appState.subjects : []).slice(0, 50);
-    const sanitizedTimeline = (Array.isArray(appState.timelineEntries) ? appState.timelineEntries : []).slice(-500);
+    const sanitizedTimeline = (Array.isArray(appState.timelineEntries) ? appState.timelineEntries : []).slice(-5000);
     const sanitizedGoals = (Array.isArray(appState.plannerGoals) ? appState.plannerGoals : []).slice(0, 50);
 
     const defaultIds = DEFAULT_SUBJECTS.map(d => d.id);
@@ -1672,6 +1743,7 @@ async function pushDataToCloud(silent = false, force = false) {
     totalSecToday = Math.min(86400, Math.max(totalSecToday, liveTodayFocus));
 
     const prefsObj = {
+      ...(lastPulledCloudPrefs && typeof lastPulledCloudPrefs === 'object' ? lastPulledCloudPrefs : {}),
       daily_goal_minutes: dailyGoalMin,
       daily_goal_secs: dailyGoalMin * 60,
       study_interval_minutes: Math.min(180, Math.max(1, Number(timerConfig.pomoFocusMinutes) || 50)),
@@ -1681,6 +1753,7 @@ async function pushDataToCloud(silent = false, force = false) {
       pomo_break_minutes: Math.min(60, Math.max(1, Number(timerConfig.pomoBreakMinutes) || 10)),
       pomo_long_break_minutes: Math.min(120, Math.max(1, Number(timerConfig.pomoLongBreakMinutes) || 20)),
       pomo_total_cycles: Math.min(12, Math.max(1, Number(timerConfig.pomoTotalCycles) || 3)),
+      pomo_enable_long_break: timerConfig.pomoEnableLongBreak !== false,
       pomo_auto_switch_break: timerConfig.pomoAutoSwitchBreak !== false,
       pomo_auto_switch_focus: timerConfig.pomoAutoSwitchFocus !== false,
       last_used_mode: currentMode,
@@ -1693,7 +1766,7 @@ async function pushDataToCloud(silent = false, force = false) {
       __subject_tags_data__: JSON.stringify(subjectTagsObj),
       custom_subjects_json: JSON.stringify(customSubjectsForAndroid),
       __planner_goals_data__: JSON.stringify(androidPlannerGoals),
-      __user_profile__: JSON.stringify(appState.userProfile),
+      __user_profile__: JSON.stringify(sanitizedProfileForSync),
       ...(appState.examCountdownsData ? { __exam_countdowns_data__: appState.examCountdownsData } : {})
     };
 
@@ -1717,15 +1790,17 @@ async function pushDataToCloud(silent = false, force = false) {
     lastPulledCloudUpdatedAt = nowMs;
     const payload = {
       user_id: user.id,
-      user_name: userName,
       user_email: userEmail,
-      profile_image_uri: profileImg,
-      profile_status: appState.userProfile?.profileStatus || 'approved',
-      pending_profile_json: appState.userProfile?.profileStatus === 'pending' ? JSON.stringify(appState.userProfile) : null,
       prefs_data: JSON.stringify(prefsObj),
       timeline_data: JSON.stringify(sanitizedTimeline),
       updated_at: nowMs
     };
+    // Never overwrite moderation-owned columns (profile_status, pending_profile_json).
+    // Only write user_name / profile_image_uri when no moderation is pending.
+    if (!isPendingOrRejected) {
+      if (userName && userName !== 'Student') payload.user_name = userName;
+      if (profileImg) payload.profile_image_uri = profileImg;
+    }
 
     const { error } = await supabaseClient
       .from('user_sync_data')
@@ -1888,29 +1963,38 @@ function reconstructTodaySessionsFromTimeline() {
   if (todayFocusSec > currentSum) {
     const missingSec = todayFocusSec - currentSum;
     const dayBreakdown = (appState.dailySubjectDurations && appState.dailySubjectDurations[todayKey]) || null;
-    if (dayBreakdown && typeof dayBreakdown === 'object') {
-      Object.keys(dayBreakdown).forEach((subId, idx) => {
-        const subSec = Number(dayBreakdown[subId]) || 0;
-        if (subSec > 0) {
-          const matchingSub = (appState.subjects || []).find(s => s.id === subId) || {
-            id: subId,
-            name: subId.charAt(0).toUpperCase() + subId.slice(1),
-            color: '#3b82f6'
-          };
-          sessions.push({
-            id: `today_cloud_${todayKey}_${subId}_${idx}`,
-            subject: {
-              id: matchingSub.id,
-              name: matchingSub.name,
-              color: matchingSub.color || matchingSub.colorHex || '#3b82f6'
-            },
-            durationSec: subSec,
-            startTime: startOfDayMs + 36000000 + idx * 1000,
-            endTime: startOfDayMs + 36000000 + idx * 1000 + subSec * 1000,
-            timestamp: startOfDayMs + 36000000 + idx * 1000,
-            mode: 'Focus Study'
-          });
-        }
+    const breakdownEntries = (dayBreakdown && typeof dayBreakdown === 'object')
+      ? Object.keys(dayBreakdown).map(subId => ({ subId, subSec: Math.max(0, Number(dayBreakdown[subId]) || 0) })).filter(x => x.subSec > 0)
+      : [];
+    const breakdownTotal = breakdownEntries.reduce((acc, x) => acc + x.subSec, 0);
+
+    if (breakdownEntries.length > 0 && breakdownTotal > 0) {
+      let remainingToAdd = missingSec;
+      breakdownEntries.forEach(({ subId, subSec }, idx) => {
+        if (remainingToAdd <= 0) return;
+        const scaledSec = idx === breakdownEntries.length - 1
+          ? remainingToAdd
+          : Math.min(remainingToAdd, Math.round((subSec / breakdownTotal) * missingSec));
+        if (scaledSec <= 0) return;
+        remainingToAdd -= scaledSec;
+        const matchingSub = (appState.subjects || []).find(s => s.id === subId) || {
+          id: subId,
+          name: subId.charAt(0).toUpperCase() + subId.slice(1),
+          color: '#3b82f6'
+        };
+        sessions.push({
+          id: `today_cloud_${todayKey}_${subId}_${idx}`,
+          subject: {
+            id: matchingSub.id,
+            name: matchingSub.name,
+            color: matchingSub.color || matchingSub.colorHex || '#3b82f6'
+          },
+          durationSec: scaledSec,
+          startTime: startOfDayMs + 36000000 + idx * 1000,
+          endTime: startOfDayMs + 36000000 + idx * 1000 + scaledSec * 1000,
+          timestamp: startOfDayMs + 36000000 + idx * 1000,
+          mode: 'Focus Study'
+        });
       });
     } else {
       const defaultSub = appState.selectedSubject || (appState.subjects && appState.subjects[0]) || DEFAULT_SUBJECTS[0];
@@ -1970,29 +2054,38 @@ function getAllValidatedSessions() {
       const ts = !isNaN(parsedDate.getTime()) ? parsedDate.getTime() : Date.now();
 
       const dayBreakdown = (appState.dailySubjectDurations && appState.dailySubjectDurations[dateStr]) || null;
-      if (dayBreakdown && typeof dayBreakdown === 'object') {
-        Object.keys(dayBreakdown).forEach((subId, idx) => {
-          const subSec = Number(dayBreakdown[subId]) || 0;
-          if (subSec > 0) {
-            const matchingSub = (appState.subjects || []).find(s => s.id === subId) || {
-              id: subId,
-              name: subId.charAt(0).toUpperCase() + subId.slice(1),
-              color: '#3b82f6'
-            };
-            sessions.push({
-              id: `cloud_day_${dateStr}_${subId}_${idx}`,
-              subject: {
-                id: matchingSub.id,
-                name: matchingSub.name,
-                color: matchingSub.color || matchingSub.colorHex || '#3b82f6'
-              },
-              durationSec: subSec,
-              startTime: ts + idx * 1000,
-              endTime: ts + idx * 1000 + subSec * 1000,
-              timestamp: ts + idx * 1000,
-              mode: 'Focus Study'
-            });
-          }
+      const breakdownEntries = (dayBreakdown && typeof dayBreakdown === 'object')
+        ? Object.keys(dayBreakdown).map(subId => ({ subId, subSec: Math.max(0, Number(dayBreakdown[subId]) || 0) })).filter(x => x.subSec > 0)
+        : [];
+      const breakdownTotal = breakdownEntries.reduce((acc, x) => acc + x.subSec, 0);
+
+      if (breakdownEntries.length > 0 && breakdownTotal > 0) {
+        let remainingToAdd = missingSec;
+        breakdownEntries.forEach(({ subId, subSec }, idx) => {
+          if (remainingToAdd <= 0) return;
+          const scaledSec = idx === breakdownEntries.length - 1
+            ? remainingToAdd
+            : Math.min(remainingToAdd, Math.round((subSec / breakdownTotal) * missingSec));
+          if (scaledSec <= 0) return;
+          remainingToAdd -= scaledSec;
+          const matchingSub = (appState.subjects || []).find(s => s.id === subId) || {
+            id: subId,
+            name: subId.charAt(0).toUpperCase() + subId.slice(1),
+            color: '#3b82f6'
+          };
+          sessions.push({
+            id: `cloud_day_${dateStr}_${subId}_${idx}`,
+            subject: {
+              id: matchingSub.id,
+              name: matchingSub.name,
+              color: matchingSub.color || matchingSub.colorHex || '#3b82f6'
+            },
+            durationSec: scaledSec,
+            startTime: ts + idx * 1000,
+            endTime: ts + idx * 1000 + scaledSec * 1000,
+            timestamp: ts + idx * 1000,
+            mode: 'Focus Study'
+          });
         });
       } else {
         const defaultSub = appState.selectedSubject || (appState.subjects && appState.subjects[0]) || DEFAULT_SUBJECTS[0];
@@ -3569,7 +3662,10 @@ function restoreActiveSessionIfAny() {
     const session = JSON.parse(raw);
     if (!session || !session.timerStatus) return false;
 
-    if (session.currentMode) currentMode = session.currentMode;
+    if (session.currentMode) {
+      currentMode = session.currentMode;
+      if (typeof syncModeUI === 'function') syncModeUI(currentMode);
+    }
     if (session.pomoCurrentCycle) pomoCurrentCycle = session.pomoCurrentCycle;
     if (typeof session.isLongBreakActive === 'boolean') isLongBreakActive = session.isLongBreakActive;
 
@@ -4262,19 +4358,26 @@ function finishSession(isAutoFinished = false) {
       t: now,
       s: 'IDLE'
     });
-    if (appState.timelineEntries.length > 500) {
-      appState.timelineEntries = appState.timelineEntries.slice(-500);
+    if (appState.timelineEntries.length > 5000) {
+      appState.timelineEntries = appState.timelineEntries.slice(-5000);
     }
 
-    // 3. Accumulate daily focus totals & per-subject statistics (clamped to 16h daily anti-cheat cap)
+    // 3. Accumulate ONLY the unsaved remainder (subtract per-minute auto-saves to prevent 2x double counting)
     const todayKey = getLocalDateStr(now);
+    const alreadyAutoSavedSec = Math.max(0, Math.min(studiedDurationSec, lastAutoSavedMinute * 60));
+    const unsavedDurationSec = Math.max(0, studiedDurationSec - alreadyAutoSavedSec);
+
     if (!appState.dailyFocusTotals || typeof appState.dailyFocusTotals !== 'object') {
       appState.dailyFocusTotals = {};
     }
     const existingDailyTotal = Math.max(0, Number(appState.dailyFocusTotals[todayKey]) || 0);
-    const allowedDeltaSec = Math.max(0, Math.min(studiedDurationSec, MAX_DAILY_STUDY_SECONDS - existingDailyTotal));
-    studiedDurationSec = allowedDeltaSec;
-    appState.dailyFocusTotals[todayKey] = existingDailyTotal + studiedDurationSec;
+    const allowedDeltaSec = Math.max(0, Math.min(unsavedDurationSec, MAX_DAILY_STUDY_SECONDS - existingDailyTotal));
+    appState.dailyFocusTotals[todayKey] = existingDailyTotal + allowedDeltaSec;
+
+    if (!appState.subjectDurations || typeof appState.subjectDurations !== 'object') {
+      appState.subjectDurations = {};
+    }
+    appState.subjectDurations[subject.id] = (Number(appState.subjectDurations[subject.id]) || 0) + allowedDeltaSec;
 
     if (!appState.dailySubjectDurations || typeof appState.dailySubjectDurations !== 'object') {
       appState.dailySubjectDurations = {};
@@ -4282,9 +4385,9 @@ function finishSession(isAutoFinished = false) {
     if (!appState.dailySubjectDurations[todayKey]) {
       appState.dailySubjectDurations[todayKey] = {};
     }
-    appState.dailySubjectDurations[todayKey][subject.id] = (Number(appState.dailySubjectDurations[todayKey][subject.id]) || 0) + studiedDurationSec;
+    appState.dailySubjectDurations[todayKey][subject.id] = (Number(appState.dailySubjectDurations[todayKey][subject.id]) || 0) + allowedDeltaSec;
 
-    subject.studiedSeconds = (Number(subject.studiedSeconds) || 0) + studiedDurationSec;
+    subject.studiedSeconds = (Number(subject.studiedSeconds) || 0) + allowedDeltaSec;
     checkAndUpdateStreak();
 
     // 4. Reset Timer Engine and clear active elapsed seconds
@@ -4294,8 +4397,16 @@ function finishSession(isAutoFinished = false) {
     timerStartTimestamp = null;
     resetTimer();
 
-    // 5. Cloud & Leaderboard Sync
-    logSessionToLeaderboard(studiedDurationSec, subject);
+    // 5. Cloud & Leaderboard Sync (send ONLY the unsaved remainder if minutes were already auto-synced)
+    if (alreadyAutoSavedSec > 0) {
+      if (allowedDeltaSec > 0) {
+        syncStudyProgressToLeaderboard(allowedDeltaSec);
+      } else {
+        updateStudyPresence(false);
+      }
+    } else if (studiedDurationSec >= 10) {
+      logSessionToLeaderboard(studiedDurationSec, subject);
+    }
     saveLocalState();
     pushDataToCloud(true);
 
@@ -4799,6 +4910,10 @@ function renderOdometerTime(el, timeStr) {
 
 function updateTimerDisplay() {
   document.body.classList.toggle('timer-mode-stopwatch', currentMode === 'stopwatch');
+  const activeModeBtn = document.querySelector('.mode-btn[data-mode].active');
+  if (activeModeBtn && activeModeBtn.dataset.mode !== currentMode && typeof syncModeUI === 'function') {
+    syncModeUI(currentMode);
+  }
   let displaySec = 0;
   let progressRatio = 1;
   const totalSec = getModeDurationSec();
@@ -6934,24 +7049,26 @@ function resolveAvatarSticker(val) {
 
 function getPublicLeaderboardAvatarUrl(profile) {
   if (!profile) return '';
+  const isHttpUrl = (v) => typeof v === 'string' && /^https?:\/\//i.test(v.trim());
   const rawAvatar = (
-    profile.avatarUrl ||
-    profile.avatar_url ||
-    profile.profile_image_uri ||
-    (typeof profile.avatarPreset === 'string' && /^(https?:\/\/|data:|blob:)/i.test(profile.avatarPreset) ? profile.avatarPreset : '') ||
-    appState.currentUser?.user_metadata?.avatar_url ||
+    (isHttpUrl(profile.avatarUrl) ? profile.avatarUrl : '') ||
+    (isHttpUrl(profile.avatar_url) ? profile.avatar_url : '') ||
+    (isHttpUrl(profile.lastApprovedAvatar) ? profile.lastApprovedAvatar : '') ||
+    (isHttpUrl(profile.profile_image_uri) ? profile.profile_image_uri : '') ||
+    (isHttpUrl(profile.avatarPreset) ? profile.avatarPreset : '') ||
+    (isHttpUrl(appState.currentUser?.user_metadata?.avatar_url) ? appState.currentUser.user_metadata.avatar_url : '') ||
     ''
   ).trim();
 
-  const isCustomPhoto = /^(https?:\/\/|data:|blob:)/i.test(rawAvatar);
-  if (isCustomPhoto) {
-    if (profile.photoApproved === true || profile.profileStatus === 'approved' || profile.moderationStatus === 'APPROVED') {
-      return rawAvatar;
-    }
-    // Gated: Unapproved custom photo must not leak to public leaderboard
-    return '';
+  if (!isHttpUrl(rawAvatar)) return '';
+  if (profile.photoApproved === true || profile.profileStatus === 'approved' || profile.moderationStatus === 'APPROVED') {
+    return rawAvatar;
   }
-  return rawAvatar;
+  // If pending moderation, allow only the last approved public URL (never an unapproved new photo)
+  if (isHttpUrl(profile.lastApprovedAvatar)) {
+    return profile.lastApprovedAvatar.trim();
+  }
+  return '';
 }
 
 const GOOGLE_AVATAR_PALETTE = [
@@ -7123,6 +7240,8 @@ async function refreshProfileStatusFromCloud() {
   }
 }
 
+let _profileEditBaseline = { name: '', bio: '', avatar: '' };
+
 function openProfileModal() {
   const modal = document.getElementById('profileModalOverlay');
   if (!modal) return;
@@ -7171,15 +7290,20 @@ function openProfileModal() {
   const participateToggle = document.getElementById('checkLeaderboardParticipate') || document.getElementById('checkLeaderboardPublic');
   const liveStatusToggle = document.getElementById('checkShareLiveStatus');
 
-  const initialName = profile.pendingDisplayName ||
-                      (profile.displayName && profile.displayName !== 'Student' ? profile.displayName : '') ||
-                      appState.currentUser?.user_metadata?.full_name ||
-                      appState.currentUser?.user_metadata?.name ||
-                      appState.currentUser?.email?.split('@')[0] ||
-                      profile.displayName ||
+  const initialName = (profile.pendingDisplayName || '').trim() ||
+                      (profile.displayName || '').trim() ||
+                      (profile.lastApprovedDisplayName || '').trim() ||
+                      (appState.approvedDisplayName || '').trim() ||
                       'Student';
+  const initialBio = (profile.bio || profile.mood || profile.motto || '').trim();
+  _profileEditBaseline = {
+    name: initialName,
+    bio: initialBio,
+    avatar: sanitizeAvatar(selectedAvatarPreset || '')
+  };
+
   if (nameInput) nameInput.value = initialName;
-  if (bioInput) bioInput.value = profile.bio || profile.mood || profile.motto || '';
+  if (bioInput) bioInput.value = initialBio;
   if (examInput) examInput.value = profile.targetExam || profile.examTarget || 'Self-Study';
   if (goalInput) goalInput.value = profile.dailyGoalMinutes || appState.dailyGoalMinutes || 120;
   if (participateToggle) {
@@ -7427,11 +7551,20 @@ async function handleSaveProfile(e) {
   const preservedApprovedBio = (prevProfile.lastApprovedBio !== undefined ? prevProfile.lastApprovedBio : prevProfile.bio) || '';
   const preservedApprovedAvatar = prevProfile.lastApprovedAvatar || prevProfile.avatarUrl || prevProfile.avatarPreset || '';
 
+  const baselineName = (_profileEditBaseline?.name || preservedApprovedName || '').trim();
+  const baselineBio = (_profileEditBaseline?.bio !== undefined ? _profileEditBaseline.bio : preservedApprovedBio).trim();
+  const baselineAvatar = (_profileEditBaseline?.avatar || preservedApprovedAvatar || '').trim();
+
   const candidateAvatar = sanitizeAvatar(selectedAvatarPreset || '');
   const isDataUpload = candidateAvatar.startsWith('data:image/');
-  const isNameChanged = displayName !== preservedApprovedName.trim();
-  const isBioChanged = Boolean(bio && bio !== preservedApprovedBio.trim());
-  const isPhotoChanged = Boolean(candidateAvatar && candidateAvatar !== preservedApprovedAvatar && /^(http|https|data:image\/)/i.test(candidateAvatar));
+  const isNameChanged = displayName !== baselineName;
+  const isBioChanged = Boolean(bio !== baselineBio && (bio || baselineBio));
+  const isPhotoChanged = Boolean(
+    candidateAvatar &&
+    candidateAvatar !== baselineAvatar &&
+    candidateAvatar !== preservedApprovedAvatar &&
+    /^(http|https|data:image\/)/i.test(candidateAvatar)
+  );
 
   if (isPhotoChanged && !canEditProfileFieldToday('image')) {
     showToast(`You can update your profile photo up to ${PROFILE_MAX_EDITS_PER_DAY} times per day. Try again tomorrow.`, 'warning');
@@ -8338,11 +8471,15 @@ async function logSessionToLeaderboard(durationSec, subject) {
     return;
   }
 
-  const userName = (profile.displayName || 
-                   appState.currentUser.user_metadata?.full_name || 
+  const defaultAuthName = appState.currentUser.user_metadata?.full_name || 
                    appState.currentUser.user_metadata?.name || 
                    appState.currentUser.email?.split('@')[0] || 
-                   'Student').slice(0, 50);
+                   'Student';
+  const isPendingOrRejected = profile.profileStatus === 'pending' || profile.profileStatus === 'rejected';
+  const userName = (isPendingOrRejected
+    ? (appState.approvedDisplayName || profile.lastApprovedDisplayName || defaultAuthName)
+    : (profile.displayName || defaultAuthName)
+  ).slice(0, 50);
   // Strict moderation gate: unapproved custom photos strictly fallback to sticker on recorded sessions
   const avatarUrl = getPublicLeaderboardAvatarUrl(profile);
 
@@ -11866,6 +12003,58 @@ function closeStudioBgModal() {
 // ============================================================================
 // APP ENTRY POINT (Executed after all modules and variables are initialized)
 // ============================================================================
+// ============================================================================
+// PWA INSTALL PROMPT (Desktop Top Bar "Install App" Button)
+// ============================================================================
+let _deferredPwaPrompt = null;
+let _pwaInstallInitialized = false;
+
+function initPwaInstallPrompt() {
+  if (_pwaInstallInitialized || typeof window === 'undefined') return;
+  _pwaInstallInitialized = true;
+
+  const installBtn = document.getElementById('btnTopbarInstallPwa');
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (isStandalone && installBtn) {
+    installBtn.style.display = 'none';
+    return;
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    _deferredPwaPrompt = e;
+    if (installBtn) installBtn.classList.add('is-ready');
+  });
+
+  window.addEventListener('appinstalled', () => {
+    _deferredPwaPrompt = null;
+    if (installBtn) installBtn.style.display = 'none';
+    if (typeof showToast === 'function') {
+      showToast('StudyTimer installed! Launch it anytime from your apps.', 'success');
+    }
+  });
+
+  installBtn?.addEventListener('click', async () => {
+    if (_deferredPwaPrompt) {
+      try {
+        _deferredPwaPrompt.prompt();
+        const { outcome } = await _deferredPwaPrompt.userChoice;
+        if (outcome === 'accepted') {
+          _deferredPwaPrompt = null;
+          installBtn.style.display = 'none';
+        }
+      } catch (err) {
+        console.warn('PWA install prompt error:', err);
+      }
+      return;
+    }
+
+    if (typeof showToast === 'function') {
+      showToast('Click the install icon in your browser address bar (or menu → Install StudyTimer).', 'info');
+    }
+  });
+}
+
 if (typeof document !== 'undefined') {
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initApp);

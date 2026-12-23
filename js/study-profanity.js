@@ -151,24 +151,25 @@ function resolveAvatarSticker(val) {
 
 function getPublicLeaderboardAvatarUrl(profile) {
   if (!profile) return '';
+  const isHttpUrl = (v) => typeof v === 'string' && /^https?:\/\//i.test(v.trim());
   const rawAvatar = (
-    profile.avatarUrl ||
-    profile.avatar_url ||
-    profile.profile_image_uri ||
-    (typeof profile.avatarPreset === 'string' && /^(https?:\/\/|data:|blob:)/i.test(profile.avatarPreset) ? profile.avatarPreset : '') ||
-    appState.currentUser?.user_metadata?.avatar_url ||
+    (isHttpUrl(profile.avatarUrl) ? profile.avatarUrl : '') ||
+    (isHttpUrl(profile.avatar_url) ? profile.avatar_url : '') ||
+    (isHttpUrl(profile.lastApprovedAvatar) ? profile.lastApprovedAvatar : '') ||
+    (isHttpUrl(profile.profile_image_uri) ? profile.profile_image_uri : '') ||
+    (isHttpUrl(profile.avatarPreset) ? profile.avatarPreset : '') ||
+    (isHttpUrl(appState.currentUser?.user_metadata?.avatar_url) ? appState.currentUser.user_metadata.avatar_url : '') ||
     ''
   ).trim();
 
-  const isCustomPhoto = /^(https?:\/\/|data:|blob:)/i.test(rawAvatar);
-  if (isCustomPhoto) {
-    if (profile.photoApproved === true || profile.profileStatus === 'approved' || profile.moderationStatus === 'APPROVED') {
-      return rawAvatar;
-    }
-    // Gated: Unapproved custom photo must not leak to public leaderboard
-    return '';
+  if (!isHttpUrl(rawAvatar)) return '';
+  if (profile.photoApproved === true || profile.profileStatus === 'approved' || profile.moderationStatus === 'APPROVED') {
+    return rawAvatar;
   }
-  return rawAvatar;
+  if (isHttpUrl(profile.lastApprovedAvatar)) {
+    return profile.lastApprovedAvatar.trim();
+  }
+  return '';
 }
 
 const GOOGLE_AVATAR_PALETTE = [

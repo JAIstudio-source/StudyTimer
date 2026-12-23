@@ -124,6 +124,8 @@ async function refreshProfileStatusFromCloud() {
   }
 }
 
+let _profileEditBaseline = { name: '', bio: '', avatar: '' };
+
 function openProfileModal() {
   const modal = document.getElementById('profileModalOverlay');
   if (!modal) return;
@@ -172,14 +174,20 @@ function openProfileModal() {
   const participateToggle = document.getElementById('checkLeaderboardParticipate') || document.getElementById('checkLeaderboardPublic');
   const liveStatusToggle = document.getElementById('checkShareLiveStatus');
 
-  const initialName = profile.pendingDisplayName ||
-                      profile.displayName ||
-                      appState.currentUser?.user_metadata?.full_name ||
-                      appState.currentUser?.user_metadata?.name ||
-                      appState.currentUser?.email?.split('@')[0] ||
+  const initialName = (profile.pendingDisplayName || '').trim() ||
+                      (profile.displayName || '').trim() ||
+                      (profile.lastApprovedDisplayName || '').trim() ||
+                      (appState.approvedDisplayName || '').trim() ||
                       'Student';
+  const initialBio = (profile.bio || profile.mood || profile.motto || '').trim();
+  _profileEditBaseline = {
+    name: initialName,
+    bio: initialBio,
+    avatar: sanitizeAvatar(selectedAvatarPreset || '')
+  };
+
   if (nameInput) nameInput.value = initialName;
-  if (bioInput) bioInput.value = profile.bio || profile.mood || profile.motto || '';
+  if (bioInput) bioInput.value = initialBio;
   if (examInput) examInput.value = profile.targetExam || profile.examTarget || 'Self-Study';
   if (goalInput) goalInput.value = profile.dailyGoalMinutes || appState.dailyGoalMinutes || 120;
   if (participateToggle) {
@@ -429,11 +437,20 @@ async function handleSaveProfile(e) {
   const preservedApprovedBio = (prevProfile.lastApprovedBio !== undefined ? prevProfile.lastApprovedBio : prevProfile.bio) || '';
   const preservedApprovedAvatar = prevProfile.lastApprovedAvatar || prevProfile.avatarUrl || prevProfile.avatarPreset || '';
 
+  const baselineName = (_profileEditBaseline?.name || preservedApprovedName || '').trim();
+  const baselineBio = (_profileEditBaseline?.bio !== undefined ? _profileEditBaseline.bio : preservedApprovedBio).trim();
+  const baselineAvatar = (_profileEditBaseline?.avatar || preservedApprovedAvatar || '').trim();
+
   const candidateAvatar = sanitizeAvatar(selectedAvatarPreset || '');
   const isDataUpload = candidateAvatar.startsWith('data:image/');
-  const isNameChanged = displayName !== preservedApprovedName.trim();
-  const isBioChanged = Boolean(bio && bio !== preservedApprovedBio.trim());
-  const isPhotoChanged = Boolean(candidateAvatar && candidateAvatar !== preservedApprovedAvatar && /^(http|https|data:image\/)/i.test(candidateAvatar));
+  const isNameChanged = displayName !== baselineName;
+  const isBioChanged = Boolean(bio !== baselineBio && (bio || baselineBio));
+  const isPhotoChanged = Boolean(
+    candidateAvatar &&
+    candidateAvatar !== baselineAvatar &&
+    candidateAvatar !== preservedApprovedAvatar &&
+    /^(http|https|data:image\/)/i.test(candidateAvatar)
+  );
 
   // Step 2: Daily per-field rate limit (matches Android: 2/day per field)
   if (isPhotoChanged && !canEditProfileFieldToday('image')) {
@@ -1077,11 +1094,15 @@ async function logSessionToLeaderboard(durationSec, subject) {
     return;
   }
 
-  const userName = (profile.displayName || 
-                   appState.currentUser.user_metadata?.full_name || 
+  const defaultAuthName = appState.currentUser.user_metadata?.full_name || 
                    appState.currentUser.user_metadata?.name || 
                    appState.currentUser.email?.split('@')[0] || 
-                   'Student').slice(0, 50);
+                   'Student';
+  const isPendingOrRejected = profile.profileStatus === 'pending' || profile.profileStatus === 'rejected';
+  const userName = (isPendingOrRejected
+    ? (appState.approvedDisplayName || profile.lastApprovedDisplayName || defaultAuthName)
+    : (profile.displayName || defaultAuthName)
+  ).slice(0, 50);
   // Strict moderation gate: unapproved custom photos strictly fallback to sticker on recorded sessions
   const avatarUrl = getPublicLeaderboardAvatarUrl(profile);
 

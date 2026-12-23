@@ -350,6 +350,17 @@
             '<button type="button" class="st-tour-btn st-tour-btn-primary" id="stTourNext">Next</button>' +
           '</div>' +
         '</div>' +
+        '<div class="st-tour-confirm" id="stTourConfirm" aria-hidden="true">' +
+          '<div class="st-tour-confirm-inner">' +
+            '<div class="st-tour-confirm-content">' +
+              '<span class="st-tour-confirm-text">Skip the quick tour?</span>' +
+              '<div class="st-tour-confirm-actions">' +
+                '<button type="button" class="st-tour-btn st-tour-btn-ghost st-tour-btn-sm" id="stTourConfirmContinue">Continue</button>' +
+                '<button type="button" class="st-tour-btn st-tour-btn-danger st-tour-btn-sm" id="stTourConfirmSkip">Skip</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
       '</div>';
 
     document.body.appendChild(overlayEl);
@@ -357,15 +368,19 @@
     spotlightEl = overlayEl.querySelector('#stTourSpotlight');
     cardEl = overlayEl.querySelector('#stTourCard');
 
-    overlayEl.querySelector('#stTourBackdrop').addEventListener('click', endTour);
+    overlayEl.querySelector('#stTourBackdrop').addEventListener('click', showSkipConfirm);
     overlayEl.querySelector('#stTourClose').addEventListener('click', endTour);
+    overlayEl.querySelector('#stTourConfirmContinue').addEventListener('click', hideSkipConfirm);
+    overlayEl.querySelector('#stTourConfirmSkip').addEventListener('click', endTour);
     overlayEl.querySelector('#stTourBack').addEventListener('click', function () {
+      hideSkipConfirm();
       if (currentIndex > 0) {
         currentIndex -= 1;
         renderStep();
       }
     });
     overlayEl.querySelector('#stTourNext').addEventListener('click', function () {
+      hideSkipConfirm();
       if (currentIndex < activeSteps.length - 1) {
         currentIndex += 1;
         renderStep();
@@ -373,6 +388,44 @@
         endTour();
       }
     });
+  }
+
+  function nudgeTourCard() {
+    if (!cardEl) return;
+    cardEl.classList.remove('is-nudging');
+    void cardEl.offsetWidth;
+    cardEl.classList.add('is-nudging');
+  }
+
+  function showSkipConfirm() {
+    if (!overlayEl || !cardEl) return;
+    var confirmEl = overlayEl.querySelector('#stTourConfirm');
+    if (!confirmEl) return;
+    if (confirmEl.classList.contains('is-open')) {
+      nudgeTourCard();
+      return;
+    }
+    confirmEl.classList.add('is-open');
+    confirmEl.setAttribute('aria-hidden', 'false');
+    nudgeTourCard();
+    var continueBtn = confirmEl.querySelector('#stTourConfirmContinue');
+    if (continueBtn) {
+      window.setTimeout(function () {
+        if (confirmEl.classList.contains('is-open')) {
+          continueBtn.focus({ preventScroll: true });
+        }
+      }, 60);
+    }
+    window.requestAnimationFrame(scheduleReposition);
+  }
+
+  function hideSkipConfirm() {
+    if (!overlayEl) return;
+    var confirmEl = overlayEl.querySelector('#stTourConfirm');
+    if (!confirmEl || !confirmEl.classList.contains('is-open')) return;
+    confirmEl.classList.remove('is-open');
+    confirmEl.setAttribute('aria-hidden', 'true');
+    window.requestAnimationFrame(scheduleReposition);
   }
 
   function positionStep(step, rect) {
@@ -560,11 +613,13 @@
       e.preventDefault();
       endTour();
     } else if (e.key === 'ArrowRight') {
+      hideSkipConfirm();
       if (currentIndex < activeSteps.length - 1) {
         currentIndex += 1;
         renderStep();
       }
     } else if (e.key === 'ArrowLeft') {
+      hideSkipConfirm();
       if (currentIndex > 0) {
         currentIndex -= 1;
         renderStep();

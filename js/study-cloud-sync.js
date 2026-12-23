@@ -571,7 +571,7 @@ async function pullDataFromCloud(isUserTriggered = false) {
   }
 }
 
-async function pushDataToCloud(silent = false, force = false) {
+async function pushDataToCloud(silent = true, force = false) {
   saveLocalState();
   if (!supabaseClient || !appState.currentUser) return;
 

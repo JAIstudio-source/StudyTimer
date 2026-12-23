@@ -1623,7 +1623,7 @@ async function pullDataFromCloud(isUserTriggered = false) {
   }
 }
 
-async function pushDataToCloud(silent = false, force = false) {
+async function pushDataToCloud(silent = true, force = false) {
   saveLocalState();
   if (webRemoteConfig.disable_cloud_sync) return;
   if (!supabaseClient || !appState.currentUser) return;
@@ -3511,6 +3511,10 @@ function initBackgroundSyncListeners() {
         tickTimer();
         requestWakeLock();
         if (timerWorker) timerWorker.postMessage('start');
+        if (currentMode !== 'break' && appState.currentUser && supabaseClient && navigator.onLine) {
+          lastPresencePingMs = Date.now();
+          syncStudyProgressToLeaderboard(0);
+        }
       }
       if (isAudioPlaying && ytPlayerInstance && typeof ytPlayerInstance.playVideo === 'function') {
         try { ytPlayerInstance.playVideo(); } catch (_) {}
@@ -3888,6 +3892,7 @@ function tickTimer() {
       // If user is logged in, auto-save to cloud & leaderboard progress
       if (appState.currentUser && supabaseClient && navigator.onLine) {
         pushDataToCloud(true);
+        lastPresencePingMs = Date.now();
         syncStudyProgressToLeaderboard(deltaSec);
 
         const syncStatusPill = document.getElementById('syncStatusPill');
@@ -3904,6 +3909,15 @@ function tickTimer() {
           }, 2500);
         }
       }
+    }
+  }
+
+  // Worker-driven presence heartbeat (every 60s even when main-thread setInterval is throttled in background)
+  if (timerStatus === 'RUNNING' && currentMode !== 'break' && appState.currentUser && supabaseClient && navigator.onLine) {
+    const nowPingMs = Date.now();
+    if ((nowPingMs - lastPresencePingMs) >= 60000) {
+      lastPresencePingMs = nowPingMs;
+      syncStudyProgressToLeaderboard(0);
     }
   }
 }
@@ -6883,6 +6897,7 @@ function handleSaveDailyGoal(e) {
 // ----------------------------------------------------------------------------
 
 let presenceHeartbeatInterval = null;
+let lastPresencePingMs = 0;
 let leaderboardCache = { data: null, timestamp: 0 };
 const LEADERBOARD_CACHE_TTL_MS = 60000; // 60-second client cache to conserve database quota
 let resetCountdownInterval = null;

@@ -30,17 +30,9 @@ const versionName = nameMatch ? nameMatch[1] : '2.9.7';
 
 console.log(`📌 Detected Version from App: v${versionName} (build ${versionCode})`);
 
-// 2. Copy binary APK
-const srcApk = path.join(appRoot, 'StudyTimer-release.apk');
-const destApk = path.join(websiteRoot, 'StudyTimer-release.apk');
-
-if (fs.existsSync(srcApk)) {
-    fs.copyFileSync(srcApk, destApk);
-    const sizeMb = (fs.statSync(destApk).size / (1024 * 1024)).toFixed(2);
-    console.log(`✅ Copied StudyTimer-release.apk (${sizeMb} MB) to website repo`);
-} else {
-    console.warn('⚠️ Warning: srcApk not found at', srcApk);
-}
+// 2. Skip copying APK binary to website repo (hosted on StudyTimer-releases GitHub Releases)
+const releasesApkUrl = 'https://github.com/JAIstudio-source/StudyTimer-releases/releases/latest/download/StudyTimer-release.apk';
+console.log('ℹ️ APKs are now hosted on StudyTimer-releases (not copied into website repo)');
 
 // 3. Read Release Notes
 const srcReleaseNotes = path.join(appRoot, 'RELEASE_NOTES.md');
@@ -55,7 +47,7 @@ if (fs.existsSync(srcReleaseNotes)) {
 // 4. Update version.json
 const versionJsonPath = path.join(websiteRoot, 'version.json');
 const versionJsonObj = {
-    apkUrl: "https://raw.githubusercontent.com/JAIstudio-source/StudyTimer/main/StudyTimer-release.apk",
+    apkUrl: releasesApkUrl,
     url: "https://studytimer.site/?download=true",
     versionCode: versionCode,
     versionName: versionName,

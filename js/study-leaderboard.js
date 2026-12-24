@@ -1010,59 +1010,140 @@ async function updateStudyPresence(isStudying = false) {
   }
 }
 
-async function syncStudyProgressToLeaderboard(incrementalSeconds = 0) {
-  if (!supabaseClient || !appState.currentUser) return;
+async function syncStudyProgressToLeaderboard(incrementalSeconds = 0, options = {}) {
+  if (!supabaseClient || !appState.currentUser) return false;
   const profile = appState.userProfile || {};
-  if (profile.isPublicLeaderboard === false) return;
+  if (profile.isPublicLeaderboard === false) return false;
 
-  const defaultAuthName = appState.currentUser.user_metadata?.full_name || 
-                          appState.currentUser.user_metadata?.name || 
-                          appState.currentUser.email?.split('@')[0] || 
-                          'Student';
-  const isPendingOrRejected = profile.profileStatus === 'pending' || profile.profileStatus === 'rejected';
+  const runSync = async () => {
+    const defaultAuthName = appState.currentUser.user_metadata?.full_name || 
+                            appState.currentUser.user_metadata?.name || 
+                            appState.currentUser.email?.split('@')[0] || 
+                            'Student';
+    const isPendingOrRejected = profile.profileStatus === 'pending' || profile.profileStatus === 'rejected';
 
-  // Strict moderation gate: unapproved names NEVER go to daily_leaderboard table
-  const userName = (isPendingOrRejected 
-    ? (appState.approvedDisplayName || defaultAuthName)
-    : (profile.displayName || defaultAuthName)
-  ).slice(0, 50);
+    // Strict moderation gate: unapproved names NEVER go to daily_leaderboard table
+    const userName = (isPendingOrRejected 
+      ? (appState.approvedDisplayName || defaultAuthName)
+      : (profile.displayName || defaultAuthName)
+    ).slice(0, 50);
 
-  const currentSub = appState.selectedSubject || { name: 'Focus Study', color: '#3b82f6' };
-  // Strict moderation gate: unapproved custom photos strictly fallback to sticker on public progress sync
-  const avatarUrl = getPublicLeaderboardAvatarUrl(profile);
+    const currentSub = appState.selectedSubject || { name: 'Focus Study', color: '#3b82f6' };
+    // Strict moderation gate: unapproved custom photos strictly fallback to sticker on public progress sync
+    const avatarUrl = getPublicLeaderboardAvatarUrl(profile);
 
-  const isStudying = timerStatus === 'RUNNING' && currentMode !== 'break';
-  const todayKey = getLocalDateStr();
-  const currentDailyTotal = (appState.dailyFocusTotals && appState.dailyFocusTotals[todayKey]) || 0;
-  // Enforce 16h daily hard cap on leaderboard increments
-  const effectiveIncrementalSeconds = currentDailyTotal >= MAX_DAILY_LEADERBOARD_SECONDS ? 0 : Math.min(Math.max(incrementalSeconds, 0), 600);
+    const isStudying = timerStatus === 'RUNNING' && currentMode !== 'break';
+    const todayKey = getLocalDateStr();
+    const currentDailyTotal = options.dailyTotalBeforeDelta !== undefined
+      ? Math.max(0, Number(options.dailyTotalBeforeDelta) || 0)
+      : ((appState.dailyFocusTotals && appState.dailyFocusTotals[todayKey]) || 0);
+    const remainingDailySec = Math.max(0, MAX_DAILY_LEADERBOARD_SECONDS - currentDailyTotal);
+    const requestedSec = Math.max(0, Math.floor(Number(incrementalSeconds) || 0));
+    const effectiveIncrementalSeconds = Math.min(requestedSec, remainingDailySec, MAX_STOPWATCH_SESSION_SEC);
 
-  try {
-    if (effectiveIncrementalSeconds > 0) {
-      await supabaseClient.rpc('sync_study_progress_leaderboard', {
-        p_user_id: appState.currentUser.id,
-        p_user_name: userName,
-        p_avatar_url: avatarUrl,
-        p_incremental_seconds: effectiveIncrementalSeconds,
-        p_is_studying: isStudying,
-        p_subject: isStudying ? (currentSub.name || 'Focus Study') : '',
-        p_subject_color: isStudying ? (currentSub.color || '#3b82f6') : '#3b82f6',
-        p_study_date: todayKey
-      });
-    } else {
-      await supabaseClient.rpc('update_study_presence', {
-        p_user_id: appState.currentUser.id,
-        p_user_name: userName,
-        p_avatar_url: avatarUrl,
-        p_is_studying: isStudying,
-        p_current_subject: isStudying ? (currentSub.name || 'Focus Study') : '',
-        p_subject_color: isStudying ? (currentSub.color || '#3b82f6') : '#3b82f6',
-        p_study_date: todayKey
-      });
+    if (typeof leaderboardSyncInFlight !== 'undefined') leaderboardSyncInFlight = true;
+    try {
+      if (effectiveIncrementalSeconds > 0) {
+        const lastSuccess = (typeof lastLeaderboardRpcSuccessMs !== 'undefined') ? lastLeaderboardRpcSuccessMs : 0;
+        const elapsedSinceLastRpcSec = lastSuccess > 0
+          ? Math.max(1, Math.floor((Date.now() - lastSuccess) / 1000))
+          : effectiveIncrementalSeconds;
+        const wouldBeVelocityClamped = lastSuccess > 0 && effectiveIncrementalSeconds > Math.max(elapsedSinceLastRpcSec * 2, 60);
+        const useSessionCatchupRpc = effectiveIncrementalSeconds > 600 || wouldBeVelocityClamped;
+
+        if (useSessionCatchupRpc) {
+          const { error: recErr } = await supabaseClient.rpc('record_study_session_leaderboard', {
+            p_user_id: appState.currentUser.id,
+            p_user_name: userName,
+            p_avatar_url: avatarUrl,
+            p_duration_seconds: effectiveIncrementalSeconds,
+            p_subject: currentSub.name || 'Focus Study',
+            p_subject_color: currentSub.color || '#3b82f6',
+            p_study_date: todayKey
+          });
+          if (recErr) {
+            console.warn('Leaderboard catch-up sync error:', recErr);
+            return false;
+          }
+          if (typeof lastLeaderboardSyncedSec !== 'undefined') {
+            if (typeof options.targetSessionSyncedSec === 'number') {
+              lastLeaderboardSyncedSec = Math.max(lastLeaderboardSyncedSec, options.targetSessionSyncedSec);
+            } else {
+              lastLeaderboardSyncedSec += effectiveIncrementalSeconds;
+            }
+          }
+          if (typeof lastLeaderboardRpcSuccessMs !== 'undefined') lastLeaderboardRpcSuccessMs = Date.now();
+          if (typeof saveActiveSessionState === 'function') saveActiveSessionState(true);
+          if (isStudying) {
+            await supabaseClient.rpc('update_study_presence', {
+              p_user_id: appState.currentUser.id,
+              p_user_name: userName,
+              p_avatar_url: avatarUrl,
+              p_is_studying: true,
+              p_current_subject: currentSub.name || 'Focus Study',
+              p_subject_color: currentSub.color || '#3b82f6',
+              p_study_date: todayKey
+            });
+          }
+          return true;
+        }
+
+        const { error: syncErr } = await supabaseClient.rpc('sync_study_progress_leaderboard', {
+          p_user_id: appState.currentUser.id,
+          p_user_name: userName,
+          p_avatar_url: avatarUrl,
+          p_incremental_seconds: effectiveIncrementalSeconds,
+          p_is_studying: isStudying,
+          p_subject: isStudying ? (currentSub.name || 'Focus Study') : '',
+          p_subject_color: isStudying ? (currentSub.color || '#3b82f6') : '#3b82f6',
+          p_study_date: todayKey
+        });
+        if (syncErr) {
+          console.warn('Leaderboard progress sync error:', syncErr);
+          return false;
+        }
+        if (typeof lastLeaderboardSyncedSec !== 'undefined') {
+          if (typeof options.targetSessionSyncedSec === 'number') {
+            lastLeaderboardSyncedSec = Math.max(lastLeaderboardSyncedSec, options.targetSessionSyncedSec);
+          } else {
+            lastLeaderboardSyncedSec += effectiveIncrementalSeconds;
+          }
+        }
+        if (typeof lastLeaderboardRpcSuccessMs !== 'undefined') lastLeaderboardRpcSuccessMs = Date.now();
+        if (typeof saveActiveSessionState === 'function') saveActiveSessionState(true);
+        return true;
+      } else {
+        const { error: presErr } = await supabaseClient.rpc('update_study_presence', {
+          p_user_id: appState.currentUser.id,
+          p_user_name: userName,
+          p_avatar_url: avatarUrl,
+          p_is_studying: isStudying,
+          p_current_subject: isStudying ? (currentSub.name || 'Focus Study') : '',
+          p_subject_color: isStudying ? (currentSub.color || '#3b82f6') : '#3b82f6',
+          p_study_date: todayKey
+        });
+        if (presErr) {
+          console.warn('Leaderboard presence sync error:', presErr);
+          return false;
+        }
+        if (typeof lastLeaderboardRpcSuccessMs !== 'undefined') lastLeaderboardRpcSuccessMs = Date.now();
+        return true;
+      }
+    } catch (err) {
+      console.warn('Leaderboard progress sync error:', err);
+      return false;
+    } finally {
+      if (typeof leaderboardSyncInFlight !== 'undefined') leaderboardSyncInFlight = false;
+      if (typeof leaderboardSyncQueuedDelta !== 'undefined') leaderboardSyncQueuedDelta = false;
     }
-  } catch (err) {
-    console.warn('Leaderboard progress sync error:', err);
+  };
+
+  if (typeof leaderboardSyncChain !== 'undefined') {
+    const next = leaderboardSyncChain.then(runSync, runSync);
+    leaderboardSyncChain = next.catch(() => false);
+    return next;
   }
+  return runSync();
 }
 
 function startPresenceHeartbeat() {
@@ -1086,12 +1167,13 @@ function stopPresenceHeartbeat() {
   updateStudyPresence(false);
 }
 
-async function logSessionToLeaderboard(durationSec, subject) {
-  if (!supabaseClient || !appState.currentUser || durationSec < 10) return;
+async function logSessionToLeaderboard(durationSec, subject, options = {}) {
+  const minDuration = options.forceAllowShort ? 1 : 10;
+  if (!supabaseClient || !appState.currentUser || durationSec < minDuration) return false;
 
   const profile = appState.userProfile || {};
   if (profile.isPublicLeaderboard === false) {
-    return;
+    return false;
   }
 
   const defaultAuthName = appState.currentUser.user_metadata?.full_name || 
@@ -1106,29 +1188,47 @@ async function logSessionToLeaderboard(durationSec, subject) {
   // Strict moderation gate: unapproved custom photos strictly fallback to sticker on recorded sessions
   const avatarUrl = getPublicLeaderboardAvatarUrl(profile);
 
-  try {
-    await supabaseClient.rpc('record_study_session_leaderboard', {
-      p_user_id: appState.currentUser.id,
-      p_user_name: userName,
-      p_avatar_url: avatarUrl,
-      p_duration_seconds: Math.min(Math.max(durationSec, 1), 50400),
-      p_subject: subject?.name || 'Focus Study',
-      p_subject_color: subject?.color || '#3b82f6',
-      p_study_date: getLocalDateStr()
-    });
+  const runLog = async () => {
+    try {
+      const { error } = await supabaseClient.rpc('record_study_session_leaderboard', {
+        p_user_id: appState.currentUser.id,
+        p_user_name: userName,
+        p_avatar_url: avatarUrl,
+        p_duration_seconds: Math.min(Math.max(Math.floor(durationSec), 1), 50400),
+        p_subject: subject?.name || 'Focus Study',
+        p_subject_color: subject?.color || '#3b82f6',
+        p_study_date: getLocalDateStr()
+      });
 
-    // Invalidate local cache and refresh leaderboard view if open
-    leaderboardTimeframeCache.daily = { data: null, timestamp: 0 };
-    leaderboardTimeframeCache.weekly = { data: null, timestamp: 0 };
-    leaderboardTimeframeCache.monthly = { data: null, timestamp: 0 };
+      if (error) {
+        console.warn('Leaderboard session log error:', error);
+        return false;
+      }
 
-    const modal = document.getElementById('leaderboardModalOverlay');
-    if (modal && !modal.classList.contains('hidden')) {
-      fetchLeaderboard(true);
+      if (typeof lastLeaderboardRpcSuccessMs !== 'undefined') lastLeaderboardRpcSuccessMs = Date.now();
+
+      // Invalidate local cache and refresh leaderboard view if open
+      leaderboardTimeframeCache.daily = { data: null, timestamp: 0 };
+      leaderboardTimeframeCache.weekly = { data: null, timestamp: 0 };
+      leaderboardTimeframeCache.monthly = { data: null, timestamp: 0 };
+
+      const modal = document.getElementById('leaderboardModalOverlay');
+      if (modal && !modal.classList.contains('hidden')) {
+        fetchLeaderboard(true);
+      }
+      return true;
+    } catch (err) {
+      console.warn('Leaderboard session log error:', err);
+      return false;
     }
-  } catch (err) {
-    console.warn('Leaderboard session log error:', err);
+  };
+
+  if (typeof leaderboardSyncChain !== 'undefined') {
+    const next = leaderboardSyncChain.then(runLog, runLog);
+    leaderboardSyncChain = next.catch(() => false);
+    return next;
   }
+  return runLog();
 }
 
 let currentLeaderboardPeriod = 'daily'; // 'daily' | 'weekly' | 'monthly'
@@ -1745,15 +1845,14 @@ function startResetCountdownTimer() {
 }
 
 // Window Unload Presence Cleanup
+// NOTE: Do NOT mark is_studying=false on pagehide — mobile browsers and desktop bfcache
+// fire pagehide simply when switching tabs/apps while the stopwatch is still running.
 window.addEventListener('beforeunload', () => {
   if (timerStatus === 'RUNNING') {
-    stopPresenceHeartbeat();
-  }
-});
-
-window.addEventListener('pagehide', () => {
-  if (timerStatus === 'RUNNING') {
-    stopPresenceHeartbeat();
+    if (presenceHeartbeatInterval) {
+      clearInterval(presenceHeartbeatInterval);
+      presenceHeartbeatInterval = null;
+    }
   }
 });
 

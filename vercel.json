@@ -4,7 +4,8 @@
     { "source": "/study", "destination": "/", "permanent": true },
     { "source": "/study.html", "destination": "/", "permanent": true },
     { "source": "/demo", "destination": "/", "permanent": true },
-    { "source": "/demo.html", "destination": "/", "permanent": true }
+    { "source": "/demo.html", "destination": "/", "permanent": true },
+    { "source": "/download", "destination": "https://github.com/JAIstudio-source/StudyTimer-releases/releases/latest/download/StudyTimer-release.apk", "permanent": false }
   ],
   "rewrites": [
     { "source": "/app", "destination": "/app.html" },
@@ -12,8 +13,7 @@
     { "source": "/terms", "destination": "/terms.html" },
     { "source": "/about", "destination": "/about.html" },
     { "source": "/contact", "destination": "/contact.html" },
-    { "source": "/google280896fbdb950624.html", "destination": "/google280896fbdb950624" },
-    { "source": "/download", "destination": "/StudyTimer-release.apk" }
+    { "source": "/google280896fbdb950624.html", "destination": "/google280896fbdb950624" }
   ],
   "headers": [
     {

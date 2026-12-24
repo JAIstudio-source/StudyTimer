@@ -399,6 +399,11 @@ let timerInterval = null;
 let timerWorker = null;
 let wakeLockSentinel = null;
 let lastAutoSavedMinute = 0;
+let lastLeaderboardSyncedSec = 0;
+let leaderboardSyncInFlight = false;
+let leaderboardSyncChain = Promise.resolve();
+let lastLeaderboardRpcSuccessMs = 0;
+let leaderboardSyncQueuedDelta = false;
 let defaultPageTitle = (typeof document !== 'undefined' && document.title) ? document.title : 'StudyTimer Web';
 
 // Anti-Cheat & Continuous Study Tracking
@@ -3508,10 +3513,12 @@ function initBackgroundSyncListeners() {
     const bgVideo = document.getElementById('studioBgVideo');
     if (document.visibilityState === 'visible') {
       if (timerStatus === 'RUNNING') {
+        leaderboardSyncQueuedDelta = false;
         tickTimer();
         requestWakeLock();
         if (timerWorker) timerWorker.postMessage('start');
-        if (currentMode !== 'break' && appState.currentUser && supabaseClient && navigator.onLine) {
+        // Avoid racing a presence-only ping (last_active_at = NOW()) ahead of a catch-up delta sync
+        if (!leaderboardSyncQueuedDelta && !leaderboardSyncInFlight && currentMode !== 'break' && appState.currentUser && supabaseClient && navigator.onLine) {
           lastPresencePingMs = Date.now();
           syncStudyProgressToLeaderboard(0);
         }
@@ -3642,6 +3649,7 @@ function saveActiveSessionState(force = false) {
       continuousStudyAccumulatedSec,
       continuousStudyStartTimestamp,
       lastAutoSavedMinute,
+      lastLeaderboardSyncedSec,
       selectedSubjectId: appState.selectedSubject?.id || 'general',
       savedAt: now
     };
@@ -3697,6 +3705,7 @@ function restoreActiveSessionIfAny() {
       timerStatus = 'PAUSED';
       accumulatedElapsedSec = session.accumulatedElapsedSec || 0;
       lastAutoSavedMinute = session.lastAutoSavedMinute !== undefined ? session.lastAutoSavedMinute : Math.floor(accumulatedElapsedSec / 60);
+      lastLeaderboardSyncedSec = session.lastLeaderboardSyncedSec !== undefined ? Math.max(0, Number(session.lastLeaderboardSyncedSec) || 0) : (lastAutoSavedMinute * 60);
       timerStartTimestamp = null;
       if (currentMode === 'stopwatch') {
         stopwatchElapsed = accumulatedElapsedSec;
@@ -3716,6 +3725,7 @@ function restoreActiveSessionIfAny() {
       const lastSavedMs = Number(session.savedAt) || Number(session.timerStartTimestamp) || now;
       const elapsedSinceLastSaveSec = Math.max(0, Math.floor((now - lastSavedMs) / 1000));
       lastAutoSavedMinute = session.lastAutoSavedMinute !== undefined ? session.lastAutoSavedMinute : Math.floor(savedAccumulated / 60);
+      lastLeaderboardSyncedSec = session.lastLeaderboardSyncedSec !== undefined ? Math.max(0, Number(session.lastLeaderboardSyncedSec) || 0) : (lastAutoSavedMinute * 60);
 
       // Anti-Cheat: If stopwatch exceeded the 4h hard session cap or sat unattended past the 3.5h+5m window,
       // auto-pause at the last verified safe duration instead of crediting hours/days spent away.
@@ -3892,8 +3902,16 @@ function tickTimer() {
       // If user is logged in, auto-save to cloud & leaderboard progress
       if (appState.currentUser && supabaseClient && navigator.onLine) {
         pushDataToCloud(true);
-        lastPresencePingMs = Date.now();
-        syncStudyProgressToLeaderboard(deltaSec);
+        const syncedTargetSec = currentMinute * 60;
+        const unsyncedLbSec = Math.max(0, syncedTargetSec - lastLeaderboardSyncedSec);
+        if (unsyncedLbSec > 0) {
+          leaderboardSyncQueuedDelta = true;
+          lastPresencePingMs = Date.now();
+          syncStudyProgressToLeaderboard(unsyncedLbSec, {
+            dailyTotalBeforeDelta: currentDailyTotal,
+            targetSessionSyncedSec: syncedTargetSec
+          });
+        }
 
         const syncStatusPill = document.getElementById('syncStatusPill');
         const syncStatusText = document.getElementById('syncStatusText');
@@ -3913,11 +3931,24 @@ function tickTimer() {
   }
 
   // Worker-driven presence heartbeat (every 60s even when main-thread setInterval is throttled in background)
+  // If any earlier leaderboard delta failed (e.g., transient network drop), retry flushing it instead of sending 0.
   if (timerStatus === 'RUNNING' && currentMode !== 'break' && appState.currentUser && supabaseClient && navigator.onLine) {
     const nowPingMs = Date.now();
-    if ((nowPingMs - lastPresencePingMs) >= 60000) {
+    if ((nowPingMs - lastPresencePingMs) >= 60000 && !leaderboardSyncInFlight) {
       lastPresencePingMs = nowPingMs;
-      syncStudyProgressToLeaderboard(0);
+      const retryTargetSec = Math.floor(totalElapsedSec / 60) * 60;
+      const pendingLbSec = Math.max(0, retryTargetSec - lastLeaderboardSyncedSec);
+      if (pendingLbSec >= 60) {
+        const todayKey = getLocalDateStr();
+        const currentDailyTotal = Math.max(0, Number(appState.dailyFocusTotals[todayKey]) || 0);
+        leaderboardSyncQueuedDelta = true;
+        syncStudyProgressToLeaderboard(pendingLbSec, {
+          dailyTotalBeforeDelta: Math.max(0, currentDailyTotal - pendingLbSec),
+          targetSessionSyncedSec: retryTargetSec
+        });
+      } else {
+        syncStudyProgressToLeaderboard(0);
+      }
     }
   }
 }
@@ -4225,6 +4256,8 @@ function resetTimer(resetCycles = false) {
   accumulatedElapsedSec = 0;
   stopwatchElapsed = 0;
   lastAutoSavedMinute = 0;
+  lastLeaderboardSyncedSec = 0;
+  leaderboardSyncQueuedDelta = false;
   timeRemaining = getModeDurationSec();
   clearActiveSessionState();
 
@@ -4404,17 +4437,21 @@ function finishSession(isAutoFinished = false) {
     subject.studiedSeconds = (Number(subject.studiedSeconds) || 0) + allowedDeltaSec;
     checkAndUpdateStreak();
 
-    // 4. Reset Timer Engine and clear active elapsed seconds
+    // 4. Capture exact unconfirmed leaderboard seconds before resetting timer state
+    const confirmedLbSecBeforeReset = Math.max(0, Math.min(studiedDurationSec, lastLeaderboardSyncedSec));
+    const unsavedLeaderboardSec = Math.max(0, studiedDurationSec - confirmedLbSecBeforeReset);
+
+    // 5. Reset Timer Engine and clear active elapsed seconds
     stopInterval();
     timerStatus = 'IDLE';
     accumulatedElapsedSec = 0;
     timerStartTimestamp = null;
     resetTimer();
 
-    // 5. Cloud & Leaderboard Sync (send ONLY the unsaved remainder if minutes were already auto-synced)
-    if (alreadyAutoSavedSec > 0) {
-      if (allowedDeltaSec > 0) {
-        syncStudyProgressToLeaderboard(allowedDeltaSec);
+    // 6. Cloud & Leaderboard Sync (send ONLY the unconfirmed leaderboard delta — survives throttled/failed background pings)
+    if (confirmedLbSecBeforeReset > 0) {
+      if (unsavedLeaderboardSec > 0) {
+        logSessionToLeaderboard(unsavedLeaderboardSec, subject, { forceAllowShort: true });
       } else {
         updateStudyPresence(false);
       }
@@ -8402,59 +8439,136 @@ async function updateStudyPresence(isStudying = false) {
   }
 }
 
-async function syncStudyProgressToLeaderboard(incrementalSeconds = 0) {
-  if (!supabaseClient || !appState.currentUser) return;
+async function syncStudyProgressToLeaderboard(incrementalSeconds = 0, options = {}) {
+  if (!supabaseClient || !appState.currentUser) return false;
   const profile = appState.userProfile || {};
-  if (profile.isPublicLeaderboard === false) return;
+  if (profile.isPublicLeaderboard === false) return false;
 
-  const defaultAuthName = appState.currentUser.user_metadata?.full_name || 
-                          appState.currentUser.user_metadata?.name || 
-                          appState.currentUser.email?.split('@')[0] || 
-                          'Student';
-  const isPendingOrRejected = profile.profileStatus === 'pending' || profile.profileStatus === 'rejected';
+  const runSync = async () => {
+    const defaultAuthName = appState.currentUser.user_metadata?.full_name || 
+                            appState.currentUser.user_metadata?.name || 
+                            appState.currentUser.email?.split('@')[0] || 
+                            'Student';
+    const isPendingOrRejected = profile.profileStatus === 'pending' || profile.profileStatus === 'rejected';
 
-  // Strict moderation gate: unapproved names NEVER go to daily_leaderboard table
-  const userName = (isPendingOrRejected 
-    ? (appState.approvedDisplayName || defaultAuthName)
-    : (profile.displayName || defaultAuthName)
-  ).slice(0, 50);
+    // Strict moderation gate: unapproved names NEVER go to daily_leaderboard table
+    const userName = (isPendingOrRejected 
+      ? (appState.approvedDisplayName || defaultAuthName)
+      : (profile.displayName || defaultAuthName)
+    ).slice(0, 50);
 
-  const currentSub = appState.selectedSubject || { name: 'Focus Study', color: '#3b82f6' };
-  // Strict moderation gate: unapproved custom photos strictly fallback to sticker on public progress sync
-  const avatarUrl = getPublicLeaderboardAvatarUrl(profile);
+    const currentSub = appState.selectedSubject || { name: 'Focus Study', color: '#3b82f6' };
+    // Strict moderation gate: unapproved custom photos strictly fallback to sticker on public progress sync
+    const avatarUrl = getPublicLeaderboardAvatarUrl(profile);
 
-  const isStudying = timerStatus === 'RUNNING' && currentMode !== 'break';
-  const todayKey = getLocalDateStr();
-  const currentDailyTotal = (appState.dailyFocusTotals && appState.dailyFocusTotals[todayKey]) || 0;
-  // Enforce 16h daily hard cap on leaderboard increments
-  const effectiveIncrementalSeconds = currentDailyTotal >= MAX_DAILY_LEADERBOARD_SECONDS ? 0 : Math.min(Math.max(incrementalSeconds, 0), 600);
+    const isStudying = timerStatus === 'RUNNING' && currentMode !== 'break';
+    const todayKey = getLocalDateStr();
+    const currentDailyTotal = options.dailyTotalBeforeDelta !== undefined
+      ? Math.max(0, Number(options.dailyTotalBeforeDelta) || 0)
+      : ((appState.dailyFocusTotals && appState.dailyFocusTotals[todayKey]) || 0);
+    const remainingDailySec = Math.max(0, MAX_DAILY_LEADERBOARD_SECONDS - currentDailyTotal);
+    const requestedSec = Math.max(0, Math.floor(Number(incrementalSeconds) || 0));
+    const effectiveIncrementalSeconds = Math.min(requestedSec, remainingDailySec, MAX_STOPWATCH_SESSION_SEC);
 
-  try {
-    if (effectiveIncrementalSeconds > 0) {
-      await supabaseClient.rpc('sync_study_progress_leaderboard', {
-        p_user_id: appState.currentUser.id,
-        p_user_name: userName,
-        p_avatar_url: avatarUrl,
-        p_incremental_seconds: effectiveIncrementalSeconds,
-        p_is_studying: isStudying,
-        p_subject: isStudying ? (currentSub.name || 'Focus Study') : '',
-        p_subject_color: isStudying ? (currentSub.color || '#3b82f6') : '#3b82f6',
-        p_study_date: todayKey
-      });
-    } else {
-      await supabaseClient.rpc('update_study_presence', {
-        p_user_id: appState.currentUser.id,
-        p_user_name: userName,
-        p_avatar_url: avatarUrl,
-        p_is_studying: isStudying,
-        p_current_subject: isStudying ? (currentSub.name || 'Focus Study') : '',
-        p_subject_color: isStudying ? (currentSub.color || '#3b82f6') : '#3b82f6',
-        p_study_date: todayKey
-      });
+    leaderboardSyncInFlight = true;
+    try {
+      if (effectiveIncrementalSeconds > 0) {
+        const elapsedSinceLastRpcSec = lastLeaderboardRpcSuccessMs > 0
+          ? Math.max(1, Math.floor((Date.now() - lastLeaderboardRpcSuccessMs) / 1000))
+          : effectiveIncrementalSeconds;
+        // sync_study_progress_leaderboard clamps at 600s and at MAX(elapsed * 2, 60).
+        // When waking from a long background throttle/sleep, route the catch-up delta through
+        // record_study_session_leaderboard (up to 14h, no velocity clamp) then restore live presence.
+        const wouldBeVelocityClamped = lastLeaderboardRpcSuccessMs > 0 && effectiveIncrementalSeconds > Math.max(elapsedSinceLastRpcSec * 2, 60);
+        const useSessionCatchupRpc = effectiveIncrementalSeconds > 600 || wouldBeVelocityClamped;
+
+        if (useSessionCatchupRpc) {
+          const { error: recErr } = await supabaseClient.rpc('record_study_session_leaderboard', {
+            p_user_id: appState.currentUser.id,
+            p_user_name: userName,
+            p_avatar_url: avatarUrl,
+            p_duration_seconds: effectiveIncrementalSeconds,
+            p_subject: currentSub.name || 'Focus Study',
+            p_subject_color: currentSub.color || '#3b82f6',
+            p_study_date: todayKey
+          });
+          if (recErr) {
+            console.warn('Leaderboard catch-up sync error:', recErr);
+            return false;
+          }
+          if (typeof options.targetSessionSyncedSec === 'number') {
+            lastLeaderboardSyncedSec = Math.max(lastLeaderboardSyncedSec, options.targetSessionSyncedSec);
+          } else {
+            lastLeaderboardSyncedSec += effectiveIncrementalSeconds;
+          }
+          lastLeaderboardRpcSuccessMs = Date.now();
+          saveActiveSessionState(true);
+          if (isStudying) {
+            await supabaseClient.rpc('update_study_presence', {
+              p_user_id: appState.currentUser.id,
+              p_user_name: userName,
+              p_avatar_url: avatarUrl,
+              p_is_studying: true,
+              p_current_subject: currentSub.name || 'Focus Study',
+              p_subject_color: currentSub.color || '#3b82f6',
+              p_study_date: todayKey
+            });
+          }
+          return true;
+        }
+
+        const { error: syncErr } = await supabaseClient.rpc('sync_study_progress_leaderboard', {
+          p_user_id: appState.currentUser.id,
+          p_user_name: userName,
+          p_avatar_url: avatarUrl,
+          p_incremental_seconds: effectiveIncrementalSeconds,
+          p_is_studying: isStudying,
+          p_subject: isStudying ? (currentSub.name || 'Focus Study') : '',
+          p_subject_color: isStudying ? (currentSub.color || '#3b82f6') : '#3b82f6',
+          p_study_date: todayKey
+        });
+        if (syncErr) {
+          console.warn('Leaderboard progress sync error:', syncErr);
+          return false;
+        }
+        if (typeof options.targetSessionSyncedSec === 'number') {
+          lastLeaderboardSyncedSec = Math.max(lastLeaderboardSyncedSec, options.targetSessionSyncedSec);
+        } else {
+          lastLeaderboardSyncedSec += effectiveIncrementalSeconds;
+        }
+        lastLeaderboardRpcSuccessMs = Date.now();
+        saveActiveSessionState(true);
+        return true;
+      } else {
+        const { error: presErr } = await supabaseClient.rpc('update_study_presence', {
+          p_user_id: appState.currentUser.id,
+          p_user_name: userName,
+          p_avatar_url: avatarUrl,
+          p_is_studying: isStudying,
+          p_current_subject: isStudying ? (currentSub.name || 'Focus Study') : '',
+          p_subject_color: isStudying ? (currentSub.color || '#3b82f6') : '#3b82f6',
+          p_study_date: todayKey
+        });
+        if (presErr) {
+          console.warn('Leaderboard presence sync error:', presErr);
+          return false;
+        }
+        lastLeaderboardRpcSuccessMs = Date.now();
+        return true;
+      }
+    } catch (err) {
+      console.warn('Leaderboard progress sync error:', err);
+      return false;
+    } finally {
+      leaderboardSyncInFlight = false;
+      leaderboardSyncQueuedDelta = false;
     }
-  } catch (err) {
-    console.warn('Leaderboard progress sync error:', err);
-  }
+  };
+
+  // Serialize RPC calls so presence-only pings never reset last_active_at ahead of a delta sync
+  const next = leaderboardSyncChain.then(runSync, runSync);
+  leaderboardSyncChain = next.catch(() => false);
+  return next;
 }
 
 function startPresenceHeartbeat() {
@@ -8478,12 +8592,13 @@ function stopPresenceHeartbeat() {
   updateStudyPresence(false);
 }
 
-async function logSessionToLeaderboard(durationSec, subject) {
-  if (!supabaseClient || !appState.currentUser || durationSec < 10) return;
+async function logSessionToLeaderboard(durationSec, subject, options = {}) {
+  const minDuration = options.forceAllowShort ? 1 : 10;
+  if (!supabaseClient || !appState.currentUser || durationSec < minDuration) return false;
 
   const profile = appState.userProfile || {};
   if (profile.isPublicLeaderboard === false) {
-    return;
+    return false;
   }
 
   const defaultAuthName = appState.currentUser.user_metadata?.full_name || 
@@ -8498,29 +8613,44 @@ async function logSessionToLeaderboard(durationSec, subject) {
   // Strict moderation gate: unapproved custom photos strictly fallback to sticker on recorded sessions
   const avatarUrl = getPublicLeaderboardAvatarUrl(profile);
 
-  try {
-    await supabaseClient.rpc('record_study_session_leaderboard', {
-      p_user_id: appState.currentUser.id,
-      p_user_name: userName,
-      p_avatar_url: avatarUrl,
-      p_duration_seconds: Math.min(Math.max(durationSec, 1), 50400),
-      p_subject: subject?.name || 'Focus Study',
-      p_subject_color: subject?.color || '#3b82f6',
-      p_study_date: getLocalDateStr()
-    });
+  const runLog = async () => {
+    try {
+      const { error } = await supabaseClient.rpc('record_study_session_leaderboard', {
+        p_user_id: appState.currentUser.id,
+        p_user_name: userName,
+        p_avatar_url: avatarUrl,
+        p_duration_seconds: Math.min(Math.max(Math.floor(durationSec), 1), 50400),
+        p_subject: subject?.name || 'Focus Study',
+        p_subject_color: subject?.color || '#3b82f6',
+        p_study_date: getLocalDateStr()
+      });
 
-    // Invalidate local cache and refresh leaderboard view if open
-    leaderboardTimeframeCache.daily = { data: null, timestamp: 0 };
-    leaderboardTimeframeCache.weekly = { data: null, timestamp: 0 };
-    leaderboardTimeframeCache.monthly = { data: null, timestamp: 0 };
+      if (error) {
+        console.warn('Leaderboard session log error:', error);
+        return false;
+      }
 
-    const modal = document.getElementById('leaderboardModalOverlay');
-    if (modal && !modal.classList.contains('hidden')) {
-      fetchLeaderboard(true);
+      lastLeaderboardRpcSuccessMs = Date.now();
+
+      // Invalidate local cache and refresh leaderboard view if open
+      leaderboardTimeframeCache.daily = { data: null, timestamp: 0 };
+      leaderboardTimeframeCache.weekly = { data: null, timestamp: 0 };
+      leaderboardTimeframeCache.monthly = { data: null, timestamp: 0 };
+
+      const modal = document.getElementById('leaderboardModalOverlay');
+      if (modal && !modal.classList.contains('hidden')) {
+        fetchLeaderboard(true);
+      }
+      return true;
+    } catch (err) {
+      console.warn('Leaderboard session log error:', err);
+      return false;
     }
-  } catch (err) {
-    console.warn('Leaderboard session log error:', err);
-  }
+  };
+
+  const next = leaderboardSyncChain.then(runLog, runLog);
+  leaderboardSyncChain = next.catch(() => false);
+  return next;
 }
 
 let currentLeaderboardPeriod = 'daily'; // 'daily' | 'weekly' | 'monthly'
@@ -9193,15 +9323,14 @@ function startResetCountdownTimer() {
 }
 
 // Window Unload Presence Cleanup
+// NOTE: Do NOT mark is_studying=false on pagehide — mobile browsers and desktop bfcache
+// fire pagehide simply when switching tabs/apps while the stopwatch is still running.
 window.addEventListener('beforeunload', () => {
   if (timerStatus === 'RUNNING') {
-    stopPresenceHeartbeat();
-  }
-});
-
-window.addEventListener('pagehide', () => {
-  if (timerStatus === 'RUNNING') {
-    stopPresenceHeartbeat();
+    if (presenceHeartbeatInterval) {
+      clearInterval(presenceHeartbeatInterval);
+      presenceHeartbeatInterval = null;
+    }
   }
 });
 

@@ -410,7 +410,7 @@ function handleAutoDownloadParam() {
     if (params.get('download') === 'true' || params.get('download') === 'apk') {
       setTimeout(() => {
         const link = document.createElement('a');
-        link.href = 'https://raw.githubusercontent.com/JAIstudio-source/StudyTimer/main/StudyTimer-release.apk';
+        link.href = 'https://github.com/JAIstudio-source/StudyTimer-releases/releases/latest/download/StudyTimer-release.apk';
         link.download = 'StudyTimer.apk';
         document.body.appendChild(link);
         link.click();

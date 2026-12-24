@@ -24,7 +24,8 @@
 | :--- | :--- |
 | 🌐 **Official Website (StudyTimer Web)** | [https://studytimer.site](https://studytimer.site/) |
 | 📱 **Android App Page** | [https://studytimer.site/app](https://studytimer.site/app) |
-| 📥 **Direct APK Download** | [StudyTimer-release.apk (v3.4.0)](https://raw.githubusercontent.com/JAIstudio-source/StudyTimer/main/StudyTimer-release.apk) |
+| 📥 **Direct APK Download** | [StudyTimer-release.apk (v3.4.1)](https://github.com/JAIstudio-source/StudyTimer-releases/releases/latest/download/StudyTimer-release.apk) |
+| 📚 **Releases & User Guide** | [StudyTimer-releases](https://github.com/JAIstudio-source/StudyTimer-releases) |
 | 📖 **Privacy Policy** | [Privacy Policy](https://studytimer.site/privacy.html) |
 | 📜 **Terms of Service** | [Terms of Service](https://studytimer.site/terms.html) |
 | 🗑️ **Account & Data Deletion** | [Self-Serve Deletion Portal](https://studytimer.site/delete-account.html) |
@@ -117,33 +118,18 @@ In accordance with our strict engineering and privacy mandates:
 ## 🚀 Getting Started
 
 ### Install on Android
-1. Download [`StudyTimer-release.apk`](https://raw.githubusercontent.com/JAIstudio-source/StudyTimer/main/StudyTimer-release.apk) directly to your Android device.
+1. Download [`StudyTimer-release.apk`](https://github.com/JAIstudio-source/StudyTimer-releases/releases/latest/download/StudyTimer-release.apk) directly to your Android device.
 2. Tap the downloaded APK to install (enable "Install unknown apps" if prompted).
 3. Open StudyTimer and start your first focus session immediately — zero account required.
-
-### Local Development (Website & StudyTimer Web)
-```bash
-# Clone the repository
-git clone https://github.com/JAIstudio-source/StudyTimer.git
-cd StudyTimer
-
-# Install test dependencies
-npm install
-
-# Run automated readiness & security test suite
-npm test
-
-# Serve locally
-npx serve . -l 3000
-```
+4. For more help, see the [User Guide](https://github.com/JAIstudio-source/StudyTimer-releases/blob/main/GUIDE.md).
 
 ---
 
 ## 📬 Support & Community
 
 - **Official Email**: `studytimer737@gmail.com`
-- **Issue Tracker**: [GitHub Issues](https://github.com/JAIstudio-source/StudyTimer/issues)
-- **Organization**: StudyTimer / JAI Studio
+- **Releases & Guide**: [StudyTimer-releases](https://github.com/JAIstudio-source/StudyTimer-releases)
+- **Contact**: [studytimer.site/contact](https://studytimer.site/contact)
 
 ---
 

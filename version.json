@@ -3,5 +3,5 @@
     "url": "https://studytimer.site/?download=true",
     "versionCode": 56,
     "versionName": "3.4.2",
-    "releaseNotes": "Improved background notification reliability for festival greetings and leaderboard rank alerts (no persistent background process), switched update checker to studytimer.site, updated attribution to Jai, and minor improvements."
+    "releaseNotes": "new weekly cards\nnew search feature in settings\nimproved UI\nfixed known bugs"
 }

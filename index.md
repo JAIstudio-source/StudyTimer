@@ -1,6 +1,6 @@
 # StudyTimer - Free Online Study Timer & Android Focus App
 
-> Track your study progress and every focus session with StudyTimer Web (`https://studytimer.site/`) and StudyTimer for Android (v3.4.0). Configurable Pomodoro intervals, PYQ Question Practice (JEE, NEET, CA Foundation), Goal Matrix, daily streak calendars, live student leaderboards, and deep focus analytics. 100% free and ad-free.
+> Track your study progress and every focus session with StudyTimer Web (`https://studytimer.site/`) and StudyTimer for Android (v3.4.2). Configurable Pomodoro intervals, PYQ Question Practice (JEE, NEET, CA Foundation), Goal Matrix, daily streak calendars, live student leaderboards, and deep focus analytics. 100% free and ad-free.
 
 ## Quick Links
 - **Download Free APK:** https://studytimer.site/StudyTimer-release.apk

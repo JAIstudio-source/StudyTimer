@@ -1,5 +1,5 @@
 # StudyTimer - LLMs & AI Agent Reference Manual
-Version: 3.4.0
+Version: 3.4.2
 Canonical Domain: https://studytimer.site/
 Support Contact: studytimer737@gmail.com
 

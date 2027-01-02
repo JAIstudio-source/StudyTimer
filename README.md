@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-v3.4.0-emerald?style=flat-square&color=10b981" alt="Version 3.4.0" />
+  <img src="https://img.shields.io/badge/version-v3.4.2-emerald?style=flat-square&color=10b981" alt="Version 3.4.2" />
   <img src="https://img.shields.io/badge/android-9.0_%E2%80%94_16.0-blue?style=flat-square&color=3b82f6" alt="Android Compatibility" />
   <img src="https://img.shields.io/badge/ads-0%25_zero_ads-purple?style=flat-square&color=8b5cf6" alt="Zero Ads" />
   <img src="https://img.shields.io/badge/privacy-offline_first-success?style=flat-square&color=059669" alt="Offline First" />
@@ -24,7 +24,7 @@
 | :--- | :--- |
 | 🌐 **Official Website (StudyTimer Web)** | [https://studytimer.site](https://studytimer.site/) |
 | 📱 **Android App Page** | [https://studytimer.site/app](https://studytimer.site/app) |
-| 📥 **Direct APK Download** | [StudyTimer-release.apk (v3.4.1)](https://github.com/JAIstudio-source/StudyTimer-releases/releases/latest/download/StudyTimer-release.apk) |
+| 📥 **Direct APK Download** | [StudyTimer-release.apk (v3.4.2)](https://github.com/JAIstudio-source/StudyTimer-releases/releases/latest/download/StudyTimer-release.apk) |
 | 📚 **Releases & User Guide** | [StudyTimer-releases](https://github.com/JAIstudio-source/StudyTimer-releases) |
 | 📖 **Privacy Policy** | [Privacy Policy](https://studytimer.site/privacy.html) |
 | 📜 **Terms of Service** | [Terms of Service](https://studytimer.site/terms.html) |
@@ -134,5 +134,5 @@ In accordance with our strict engineering and privacy mandates:
 ---
 
 <p align="center">
-  <sub>© 2026 StudyTimer. Made with care for students everywhere.</sub>
+  <sub>© 2027 StudyTimer. Made with care for students everywhere.</sub>
 </p>
